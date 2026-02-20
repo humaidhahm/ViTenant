@@ -1,0 +1,228 @@
+"use client";
+import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+
+interface Message {
+  id: string;
+  content: string;
+  createdAt: string;
+  senderAlias: string;
+  isOwn: boolean;
+}
+
+interface Props {
+  conversationId: string;
+  initialMessages: Message[];
+  otherAlias: string;
+  currentUserAlias: string;
+  currentUserId: string;
+  otherUserId: string;
+}
+
+export function ChatWindow({
+  conversationId,
+  initialMessages,
+  otherAlias,
+  currentUserAlias,
+  otherUserId,
+}: Props) {
+  const [messages, setMessages] = useState<Message[]>(initialMessages);
+  const [input, setInput] = useState("");
+  const [sending, setSending] = useState(false);
+  const [showActions, setShowActions] = useState(false);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+
+  // Scroll to bottom
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  // Pusher realtime subscription
+  useEffect(() => {
+    const key = process.env.NEXT_PUBLIC_PUSHER_KEY;
+    const cluster = process.env.NEXT_PUBLIC_PUSHER_CLUSTER;
+    if (!key || !cluster || key === "your-pusher-key") return;
+
+    let pusherClient: any;
+    async function setupPusher() {
+      const PusherClient = (await import("pusher-js")).default;
+      pusherClient = new PusherClient(key!, { cluster: cluster! });
+      const channel = pusherClient.subscribe(`conversation-${conversationId}`);
+      channel.bind("new-message", (data: any) => {
+        setMessages((prev) => {
+          if (prev.find((m) => m.id === data.id)) return prev;
+          return [
+            ...prev,
+            {
+              id: data.id,
+              content: data.content,
+              createdAt: data.createdAt,
+              senderAlias: data.sender.alias,
+              isOwn: data.sender.alias === currentUserAlias,
+            },
+          ];
+        });
+      });
+    }
+    setupPusher();
+    return () => {
+      pusherClient?.unsubscribe(`conversation-${conversationId}`);
+    };
+  }, [conversationId, currentUserAlias]);
+
+  async function sendMessage(e: React.FormEvent) {
+    e.preventDefault();
+    if (!input.trim()) return;
+    setSending(true);
+    const content = input.trim();
+    setInput("");
+
+    const res = await fetch(`/api/conversations/${conversationId}/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content }),
+    });
+
+    if (res.ok) {
+      const msg = await res.json();
+      setMessages((prev) => {
+        if (prev.find((m) => m.id === msg.id)) return prev;
+        return [
+          ...prev,
+          {
+            id: msg.id,
+            content: msg.content,
+            createdAt: msg.createdAt,
+            senderAlias: msg.sender?.alias ?? currentUserAlias,
+            isOwn: true,
+          },
+        ];
+      });
+    }
+    setSending(false);
+  }
+
+  async function blockUser() {
+    if (!confirm(`Block ${otherAlias}? You won't be able to message each other.`)) return;
+    await fetch("/api/moderation/block", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ blockedId: otherUserId }),
+    });
+    router.push("/chat");
+  }
+
+  async function reportUser() {
+    const reason = prompt(`Reason for reporting ${otherAlias}:`);
+    if (!reason?.trim()) return;
+    await fetch("/api/moderation/report", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reportedId: otherUserId, reason }),
+    });
+    alert("Report submitted. Thank you.");
+    setShowActions(false);
+  }
+
+  return (
+    <div className="max-w-2xl mx-auto px-4 py-6 flex flex-col" style={{ height: "calc(100vh - 4rem)" }}>
+      {/* Header */}
+      <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-4">
+        <div className="flex items-center gap-3">
+          <Link href="/chat" className="text-slate-400 hover:text-white">
+            ← 
+          </Link>
+          <div className="w-9 h-9 rounded-full bg-blue-700 flex items-center justify-center text-white font-bold text-sm">
+            {otherAlias[0]}
+          </div>
+          <div>
+            <p className="text-blue-400 font-mono font-medium">{otherAlias}</p>
+            <p className="text-xs text-slate-500">Anonymous identity</p>
+          </div>
+        </div>
+        <div className="relative">
+          <button
+            onClick={() => setShowActions(!showActions)}
+            className="p-2 text-slate-500 hover:text-white"
+          >
+            ⋯
+          </button>
+          {showActions && (
+            <div className="absolute right-0 top-full mt-1 bg-slate-800 border border-slate-700 rounded-lg shadow-xl z-10 min-w-[150px]">
+              <button
+                onClick={reportUser}
+                className="block w-full text-left px-4 py-2.5 text-sm text-yellow-400 hover:bg-slate-700"
+              >
+                ⚠ Report
+              </button>
+              <button
+                onClick={blockUser}
+                className="block w-full text-left px-4 py-2.5 text-sm text-red-400 hover:bg-slate-700"
+              >
+                🚫 Block
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Privacy notice */}
+      <div className="bg-blue-950/30 border border-blue-900 rounded-lg px-3 py-2 mb-4 text-xs text-blue-300 text-center">
+        🔒 This is an anonymous chat. No real names or contact info shared.
+      </div>
+
+      {/* Messages */}
+      <div className="flex-1 overflow-y-auto space-y-3 pb-4">
+        {messages.length === 0 && (
+          <p className="text-center text-slate-600 text-sm py-10">
+            No messages yet. Say hi!
+          </p>
+        )}
+        {messages.map((msg) => (
+          <div
+            key={msg.id}
+            className={`flex ${msg.isOwn ? "justify-end" : "justify-start"}`}
+          >
+            <div
+              className={`max-w-[75%] px-4 py-2.5 rounded-2xl text-sm ${
+                msg.isOwn
+                  ? "bg-blue-600 text-white rounded-br-sm"
+                  : "bg-slate-800 text-slate-100 rounded-bl-sm"
+              }`}
+            >
+              {!msg.isOwn && (
+                <p className="text-blue-300 font-mono text-xs mb-0.5">{msg.senderAlias}</p>
+              )}
+              <p className="whitespace-pre-wrap break-words">{msg.content}</p>
+              <p className={`text-xs mt-1 ${msg.isOwn ? "text-blue-200" : "text-slate-500"}`}>
+                {new Date(msg.createdAt).toLocaleTimeString("en-IN", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </p>
+            </div>
+          </div>
+        ))}
+        <div ref={bottomRef} />
+      </div>
+
+      {/* Input */}
+      <form onSubmit={sendMessage} className="flex gap-2 pt-4 border-t border-slate-800">
+        <input
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Type a message…"
+          className="input flex-1"
+          maxLength={2000}
+          disabled={sending}
+          autoFocus
+        />
+        <button type="submit" disabled={sending || !input.trim()} className="btn-primary px-5">
+          {sending ? "…" : "Send"}
+        </button>
+      </form>
+    </div>
+  );
+}

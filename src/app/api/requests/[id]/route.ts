@@ -1,0 +1,76 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { createAuditLog } from "@/lib/audit";
+
+interface Params {
+  params: Promise<{ id: string }>;
+}
+
+export async function PATCH(req: NextRequest, { params }: Params) {
+  const { id } = await params;
+  const session = await getServerSession(authOptions);
+  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const { status } = await req.json(); // "accepted" | "rejected"
+  if (!["accepted", "rejected"].includes(status)) {
+    return NextResponse.json({ error: "Invalid status." }, { status: 400 });
+  }
+
+  const request = await prisma.joinRequest.findUnique({
+    where: { id },
+    include: { listing: true },
+  });
+
+  if (!request) return NextResponse.json({ error: "Not found." }, { status: 404 });
+  if (request.receiverId !== session.user.id) {
+    return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+  }
+  if (request.status !== "pending") {
+    return NextResponse.json({ error: "Request already resolved." }, { status: 409 });
+  }
+
+  // If accepting: update beds
+  if (status === "accepted") {
+    const listing = request.listing;
+    if (listing.bedsFilled >= listing.bedsTotal) {
+      return NextResponse.json({ error: "No beds available." }, { status: 409 });
+    }
+    await prisma.listing.update({
+      where: { id: listing.id },
+      data: { bedsFilled: { increment: 1 } },
+    });
+    // Create a conversation
+    const existingConv = await prisma.conversation.findFirst({
+      where: {
+        OR: [
+          { initiatorId: session.user.id, participantId: request.senderId },
+          { initiatorId: request.senderId, participantId: session.user.id },
+        ],
+      },
+    });
+    if (!existingConv) {
+      await prisma.conversation.create({
+        data: {
+          initiatorId: session.user.id,
+          participantId: request.senderId,
+        },
+      });
+    }
+  }
+
+  const updated = await prisma.joinRequest.update({
+    where: { id },
+    data: { status },
+  });
+
+  await createAuditLog({
+    userId: session.user.id,
+    action: `request_${status}`,
+    req,
+    metadata: { requestId: id },
+  });
+
+  return NextResponse.json(updated);
+}

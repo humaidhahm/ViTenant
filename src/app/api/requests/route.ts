@@ -1,0 +1,96 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { checkJoinRequestRateLimit, incrementJoinRequestCount } from "@/lib/rateLimit";
+import { createAuditLog } from "@/lib/audit";
+
+export async function GET(req: NextRequest) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const url = new URL(req.url);
+  const type = url.searchParams.get("type") ?? "received"; // received | sent
+
+  const requests = await prisma.joinRequest.findMany({
+    where:
+      type === "sent"
+        ? { senderId: session.user.id }
+        : { receiverId: session.user.id },
+    include: {
+      listing: { select: { id: true, title: true } },
+      sender: { select: { alias: true } },
+      receiver: { select: { alias: true } },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+
+  return NextResponse.json(requests);
+}
+
+export async function POST(req: NextRequest) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const userId = session.user.id;
+
+  // Rate limit
+  const allowed = await checkJoinRequestRateLimit(userId);
+  if (!allowed) {
+    return NextResponse.json(
+      { error: "You've reached the maximum of 5 join requests per day." },
+      { status: 429 }
+    );
+  }
+
+  const { listingId, receiverId, message } = await req.json();
+
+  if (!listingId || !receiverId || !message?.trim()) {
+    return NextResponse.json({ error: "Missing required fields." }, { status: 400 });
+  }
+
+  // Cannot request your own listing
+  if (receiverId === userId) {
+    return NextResponse.json({ error: "You cannot request to join your own listing." }, { status: 400 });
+  }
+
+  // Duplicate check
+  const existing = await prisma.joinRequest.findFirst({
+    where: { listingId, senderId: userId, status: "pending" },
+  });
+  if (existing) {
+    return NextResponse.json({ error: "You already have a pending request for this listing." }, { status: 409 });
+  }
+
+  // Blocked check
+  const isBlocked = await prisma.block.findFirst({
+    where: { OR: [{ blockerId: receiverId, blockedId: userId }, { blockerId: userId, blockedId: receiverId }] },
+  });
+  if (isBlocked) {
+    return NextResponse.json({ error: "Unable to send request." }, { status: 403 });
+  }
+
+  // NRI restriction: NRI users cannot join non-NRI listings
+  const [sender, listing] = await Promise.all([
+    prisma.user.findUnique({ where: { id: userId }, select: { isNri: true } }),
+    prisma.listing.findUnique({
+      where: { id: listingId },
+      include: { owner: { select: { isNri: true } } },
+    }),
+  ]);
+  if (sender?.isNri && !listing?.owner?.isNri) {
+    return NextResponse.json(
+      { error: "NRI students can only send join requests to NRI rooms." },
+      { status: 403 }
+    );
+  }
+
+  const request = await prisma.joinRequest.create({
+    data: { listingId, senderId: userId, receiverId, message: message.trim() },
+  });
+
+  await incrementJoinRequestCount(userId);
+  await createAuditLog({ userId, action: "send_join_request", req, metadata: { listingId } });
+
+  return NextResponse.json(request, { status: 201 });
+}

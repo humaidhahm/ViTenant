@@ -1,0 +1,126 @@
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { RequestActions } from "@/components/RequestActions";
+import Link from "next/link";
+
+export default async function RequestsPage() {
+  const session = await getServerSession(authOptions);
+  if (!session?.user) redirect("/login");
+
+  const userId = session.user.id;
+
+  const [received, sent] = await Promise.all([
+    prisma.joinRequest.findMany({
+      where: { receiverId: userId },
+      include: {
+        listing: { select: { id: true, title: true } },
+        sender: { select: { alias: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.joinRequest.findMany({
+      where: { senderId: userId },
+      include: {
+        listing: { select: { id: true, title: true } },
+        receiver: { select: { alias: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    }),
+  ]);
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 py-10">
+      <h1 className="text-3xl font-bold text-white mb-8">Join Requests</h1>
+
+      <div className="space-y-10">
+        {/* Received requests */}
+        <section>
+          <h2 className="text-xl font-semibold text-white mb-4">
+            Received Requests{" "}
+            {received.filter((r) => r.status === "pending").length > 0 && (
+              <span className="badge bg-yellow-900 text-yellow-300 border border-yellow-800 ml-2">
+                {received.filter((r) => r.status === "pending").length} pending
+              </span>
+            )}
+          </h2>
+          {received.length === 0 ? (
+            <p className="text-slate-500">No requests received yet.</p>
+          ) : (
+            <div className="space-y-3">
+              {received.map((r) => (
+                <div key={r.id} className="card">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-blue-400 font-mono text-sm">{r.sender.alias}</span>
+                        <StatusBadge status={r.status} />
+                      </div>
+                      <Link
+                        href={`/listings/${r.listing.id}`}
+                        className="text-slate-300 text-sm hover:text-white"
+                      >
+                        {r.listing.title}
+                      </Link>
+                      <p className="text-slate-400 text-sm mt-2 italic">"{r.message}"</p>
+                      <p className="text-xs text-slate-600 mt-1">
+                        {new Date(r.createdAt).toLocaleDateString("en-IN")}
+                      </p>
+                    </div>
+                    {r.status === "pending" && (
+                      <RequestActions requestId={r.id} />
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Sent requests */}
+        <section>
+          <h2 className="text-xl font-semibold text-white mb-4">Sent Requests</h2>
+          {sent.length === 0 ? (
+            <p className="text-slate-500">No requests sent yet.</p>
+          ) : (
+            <div className="space-y-3">
+              {sent.map((r) => (
+                <div key={r.id} className="card">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-slate-300 text-sm">To: </span>
+                    <span className="text-blue-400 font-mono text-sm">{r.receiver.alias}</span>
+                    <StatusBadge status={r.status} />
+                  </div>
+                  <Link
+                    href={`/listings/${r.listing.id}`}
+                    className="text-slate-300 text-sm hover:text-white"
+                  >
+                    {r.listing.title}
+                  </Link>
+                  <p className="text-slate-400 text-sm mt-2 italic">"{r.message}"</p>
+                  <p className="text-xs text-slate-600 mt-1">
+                    {new Date(r.createdAt).toLocaleDateString("en-IN")}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const map: Record<string, string> = {
+    pending: "bg-yellow-950 text-yellow-300 border-yellow-800",
+    accepted: "bg-green-950 text-green-300 border-green-800",
+    rejected: "bg-red-950 text-red-300 border-red-800",
+  };
+  return (
+    <span className={`badge border text-xs ${map[status] ?? ""}`}>
+      {status.charAt(0).toUpperCase() + status.slice(1)}
+    </span>
+  );
+}

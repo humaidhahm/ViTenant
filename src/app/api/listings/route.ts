@@ -1,0 +1,83 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { z } from "zod";
+import { createAuditLog } from "@/lib/audit";
+
+const createSchema = z.object({
+  blockName: z.string().min(1).max(120),
+  hostelType: z.enum(["Men's Hostel", "Ladies Hostel"]),
+  ac: z.enum(["AC", "Non-AC"]),
+  bedsTotal: z.number().int().min(1).max(20),
+  bedsFilled: z.number().int().min(0).max(20),
+  description: z.string().max(1000).optional(),
+});
+
+export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url);
+  const q = searchParams.get("q") ?? undefined;
+  const location = searchParams.get("location") ?? undefined;
+
+  const listings = await prisma.listing.findMany({
+    where: {
+      isActive: true,
+      ...(q
+        ? {
+            OR: [
+              { title: { contains: q, mode: "insensitive" } },
+              { roomConfiguration: { contains: q, mode: "insensitive" } },
+            ],
+          }
+        : {}),
+      ...(location
+        ? { locationDescription: { contains: location, mode: "insensitive" } }
+        : {}),
+    },
+    include: { owner: { select: { alias: true } } },
+    orderBy: { createdAt: "desc" },
+  });
+
+  return NextResponse.json(listings);
+}
+
+export async function POST(req: NextRequest) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const body = await req.json();
+  const parsed = createSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.message }, { status: 400 });
+  }
+
+  const { blockName, hostelType, ac, description, bedsTotal, bedsFilled } = parsed.data;
+
+  if (bedsFilled > bedsTotal) {
+    return NextResponse.json({ error: "Beds filled cannot exceed total beds." }, { status: 400 });
+  }
+
+  const listing = await prisma.listing.create({
+    data: {
+      ownerId: session.user.id,
+      title: `${ac} Room – ${blockName} (${hostelType})`,
+      description,
+      roomConfiguration: `${ac} · ${hostelType}`,
+      bedsTotal,
+      bedsFilled,
+      locationDescription: blockName,
+      availableFrom: new Date(),
+    },
+  });
+
+  await createAuditLog({
+    userId: session.user.id,
+    action: "create_listing",
+    req,
+    metadata: { listingId: listing.id },
+  });
+
+  return NextResponse.json(listing, { status: 201 });
+}

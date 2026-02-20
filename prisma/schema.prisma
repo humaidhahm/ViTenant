@@ -1,0 +1,194 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  alias         String    @unique
+  gender        String?
+  yearOfStudy   Int?
+  branch        String?
+  isNri         Boolean   @default(false)
+  bio           String?
+  createdAt     DateTime  @default(now())
+  verified      Boolean   @default(false)
+  isBlocked     Boolean   @default(false)
+  aliasRegenCount Int     @default(0)
+
+  // NextAuth fields
+  emailVerified DateTime?
+  sessions      Session[]
+  accounts      Account[]
+
+  // App relations
+  listings      Listing[]
+  sentRequests  JoinRequest[]  @relation("SentRequests")
+  receivedRequests JoinRequest[] @relation("ReceivedRequests")
+  initiatedChats  Conversation[] @relation("InitiatedChats")
+  participatedChats Conversation[] @relation("ParticipatedChats")
+  messages      Message[]
+  reports       Report[]  @relation("ReporterReports")
+  reportedBy    Report[]  @relation("ReportedReports")
+  blocks        Block[]   @relation("BlockerBlocks")
+  blockedBy     Block[]   @relation("BlockedBlocks")
+  auditLogs     AuditLog[]
+  otpTokens     OtpToken[]
+  joinRequestRateLimits JoinRequestRateLimit[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  @@unique([identifier, token])
+}
+
+model OtpToken {
+  id        String   @id @default(cuid())
+  email     String
+  token     String
+  expires   DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Listing {
+  id                  String   @id @default(cuid())
+  ownerId             String
+  title               String
+  description         String?  @db.Text
+  roomConfiguration   String
+  bedsTotal           Int
+  bedsFilled          Int      @default(0)
+  locationDescription String
+  availableFrom       DateTime
+  createdAt           DateTime @default(now())
+  isActive            Boolean  @default(true)
+
+  owner        User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  joinRequests JoinRequest[]
+}
+
+model JoinRequest {
+  id          String   @id @default(cuid())
+  listingId   String
+  senderId    String
+  receiverId  String
+  message     String   @db.Text
+  status      String   @default("pending") // pending | accepted | rejected
+  createdAt   DateTime @default(now())
+
+  listing     Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  sender      User     @relation("SentRequests", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver    User     @relation("ReceivedRequests", fields: [receiverId], references: [id], onDelete: Cascade)
+}
+
+model Conversation {
+  id          String    @id @default(cuid())
+  initiatorId String
+  participantId String
+  createdAt   DateTime  @default(now())
+  isActive    Boolean   @default(true)
+
+  initiator   User      @relation("InitiatedChats", fields: [initiatorId], references: [id], onDelete: Cascade)
+  participant User      @relation("ParticipatedChats", fields: [participantId], references: [id], onDelete: Cascade)
+  messages    Message[]
+
+  @@unique([initiatorId, participantId])
+}
+
+model Message {
+  id             String      @id @default(cuid())
+  conversationId String
+  senderId       String
+  content        String      @db.Text
+  createdAt      DateTime    @default(now())
+  isRevealed     Boolean     @default(false)
+
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+}
+
+model Report {
+  id         String   @id @default(cuid())
+  reporterId String
+  reportedId String
+  reason     String   @db.Text
+  createdAt  DateTime @default(now())
+  resolved   Boolean  @default(false)
+
+  reporter   User     @relation("ReporterReports", fields: [reporterId], references: [id], onDelete: Cascade)
+  reported   User     @relation("ReportedReports", fields: [reportedId], references: [id], onDelete: Cascade)
+}
+
+model Block {
+  id        String   @id @default(cuid())
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+
+  blocker   User     @relation("BlockerBlocks", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked   User     @relation("BlockedBlocks", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  userId      String?
+  action      String
+  ipAddress   String?
+  deviceFingerprint String?
+  metadata    String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model JoinRequestRateLimit {
+  id        String   @id @default(cuid())
+  userId    String
+  date      String   // YYYY-MM-DD
+  count     Int      @default(0)
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+}
