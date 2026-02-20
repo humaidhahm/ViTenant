@@ -84,7 +84,7 @@ export default async function ListingDetailPage({ params }: Props) {
             )}
           </div>
 
-          {/* Details */}
+          {/* Details + Location merged */}
           <div className="card">
             <h2 className="text-lg font-semibold text-white mb-4">Room Details</h2>
             <div className="grid grid-cols-2 gap-4">
@@ -113,12 +113,7 @@ export default async function ListingDetailPage({ params }: Props) {
                 })}
               />
             </div>
-          </div>
-
-          {/* Location */}
-          <div className="card">
-            <h2 className="text-lg font-semibold text-white mb-3">Location</h2>
-            <div className="flex items-start gap-2 text-slate-300">
+            <div className="mt-4 pt-4 border-t border-slate-800 flex items-start gap-2 text-slate-300">
               <span className="text-xl mt-0.5">📍</span>
               <p>{listing.locationDescription}</p>
             </div>

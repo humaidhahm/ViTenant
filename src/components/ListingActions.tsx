@@ -6,47 +6,90 @@ interface Props {
   listingId: string;
 }
 
+type ModalType = "deactivate" | "delete" | null;
+
 export function ListingActions({ listingId }: Props) {
   const [loading, setLoading] = useState(false);
+  const [modal, setModal] = useState<ModalType>(null);
   const router = useRouter();
 
-  async function deactivate() {
-    if (!confirm("Mark this room as inactive?")) return;
+  async function handleConfirm() {
     setLoading(true);
-    await fetch(`/api/listings/${listingId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ isActive: false }),
-    });
+    if (modal === "deactivate") {
+      await fetch(`/api/listings/${listingId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isActive: false }),
+      });
+    } else if (modal === "delete") {
+      await fetch(`/api/listings/${listingId}`, { method: "DELETE" });
+    }
     setLoading(false);
-    router.push("/dashboard");
-  }
-
-  async function deleteListing() {
-    if (!confirm("Delete this room permanently?")) return;
-    setLoading(true);
-    await fetch(`/api/listings/${listingId}`, { method: "DELETE" });
-    setLoading(false);
+    setModal(null);
     router.push("/dashboard");
   }
 
   return (
-    <div className="card space-y-3">
-      <p className="text-xs text-slate-400 font-medium">Owner Actions</p>
-      <button
-        onClick={deactivate}
-        disabled={loading}
-        className="btn-secondary w-full py-2 text-sm"
-      >
-        Deactivate Room
-      </button>
-      <button
-        onClick={deleteListing}
-        disabled={loading}
-        className="btn-danger w-full py-2 text-sm"
-      >
-        Delete Room
-      </button>
-    </div>
+    <>
+      <div className="card space-y-3">
+        <p className="text-xs text-slate-400 font-medium">Owner Actions</p>
+        <button
+          onClick={() => setModal("deactivate")}
+          disabled={loading}
+          className="btn-secondary w-full py-2 text-sm"
+        >
+          Deactivate Room
+        </button>
+        <button
+          onClick={() => setModal("delete")}
+          disabled={loading}
+          className="btn-danger w-full py-2 text-sm"
+        >
+          Delete Room
+        </button>
+      </div>
+
+      {modal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+          <div
+            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            onClick={() => !loading && setModal(null)}
+          />
+          <div className="relative bg-slate-900 border border-slate-700 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+            <div className="text-center mb-5">
+              <div className="text-4xl mb-3">{modal === "delete" ? "🗑️" : "⏸️"}</div>
+              <h2 className="text-lg font-bold text-white mb-1">
+                {modal === "delete" ? "Delete this room?" : "Deactivate this room?"}
+              </h2>
+              <p className="text-slate-400 text-sm">
+                {modal === "delete"
+                  ? "This is permanent and cannot be undone. All join requests will also be removed."
+                  : "Your room will be hidden from browse. You can re-activate it later from your dashboard."}
+              </p>
+            </div>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setModal(null)}
+                disabled={loading}
+                className="btn-secondary flex-1 py-2 text-sm"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleConfirm}
+                disabled={loading}
+                className={`flex-1 py-2 text-sm rounded-lg font-semibold transition-colors ${
+                  modal === "delete"
+                    ? "bg-red-600 hover:bg-red-500 text-white"
+                    : "bg-slate-600 hover:bg-slate-500 text-white"
+                }`}
+              >
+                {loading ? "Please wait..." : modal === "delete" ? "Yes, delete" : "Yes, deactivate"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
