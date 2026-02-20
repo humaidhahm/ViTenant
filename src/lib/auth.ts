@@ -50,7 +50,7 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    async jwt({ token, user, trigger }) {
+    async jwt({ token, user, trigger: _trigger }) {
       // On first sign-in `user` is populated; also refresh on "update" trigger
       const userId = (user?.id ?? token.sub ?? token.id) as string | undefined;
       if (userId) {
