@@ -6,6 +6,7 @@ import { Navbar } from "@/components/Navbar";
 import { GlobalChatPopup } from "@/components/GlobalChatPopup";
 import { Footer } from "@/components/Footer";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import ClickSpark from "@/components/ClickSpark";
 
 const inter = Inter({ subsets: ["latin"], display: "swap" });
 
@@ -39,10 +40,12 @@ export default function RootLayout({
     <html lang="en">
       <body className={inter.className}>
         <Providers>
-          <Navbar />
-          <main className="min-h-screen">{children}</main>
-          <Footer />
-          <GlobalChatPopup />
+          <ClickSpark sparkColor="#3b82f6" sparkSize={12} sparkRadius={22} sparkCount={8} duration={450}>
+            <Navbar />
+            <main className="min-h-screen">{children}</main>
+            <Footer />
+            <GlobalChatPopup />
+          </ClickSpark>
           <SpeedInsights />
         </Providers>
       </body>

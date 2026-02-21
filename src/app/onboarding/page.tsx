@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Home } from "lucide-react";
+import Stepper, { Step } from "@/components/Stepper";
 
 const YEARS = [
   { value: 1, label: "1st Year" },
@@ -21,24 +22,22 @@ const GENDERS = [
 export default function OnboardingPage() {
   const router = useRouter();
   const { update } = useSession();
-  const [yearOfStudy, setYearOfStudy] = useState<number | null>(null);
-  const [gender, setGender] = useState("");
-  const [isNri, setIsNri] = useState<boolean | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [loadingTip] = useState(() => [
-    "Finding your perfect match…",
-    "Setting up your profile…",
-    "Almost ready…",
-    "Connecting you to campus…",
-  ][Math.floor(Math.random() * 4)]);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!yearOfStudy || !gender || isNri === null) {
-      setError("Please fill in all fields.");
-      return;
-    }
+  const [currentStep, setCurrentStep] = useState(1);
+  const [yearOfStudy, setYearOfStudy] = useState<number | null>(null);
+  const [gender, setGender]           = useState("");
+  const [isNri, setIsNri]             = useState<boolean | null>(null);
+  const [loading, setLoading]         = useState(false);
+  const [error, setError]             = useState("");
+
+  // Gate "Continue" per step
+  const canAdvance =
+    currentStep === 1 ? yearOfStudy !== null :
+    currentStep === 2 ? gender !== ""        :
+    currentStep === 3 ? isNri !== null       : false;
+
+  async function handleFinish() {
+    if (!yearOfStudy || !gender || isNri === null) return;
     setLoading(true);
     setError("");
     try {
@@ -53,7 +52,6 @@ export default function OnboardingPage() {
         setLoading(false);
         return;
       }
-      // Refresh the JWT token so onboardingComplete becomes true, then redirect
       await update();
       router.push("/dashboard");
     } catch {
@@ -63,28 +61,35 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 px-4">
-      <div className="w-full max-w-md">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <Home className="w-12 h-12 text-blue-400 mx-auto mb-3" />
-          <h1 className="text-3xl font-bold text-white">Welcome to ViTenant</h1>
-          <p className="text-slate-400 mt-2">Tell us a bit about yourself to get started.</p>
-        </div>
+    <div className="min-h-screen flex flex-col items-center justify-center bg-slate-950 px-4 py-12">
+      {/* Header */}
+      <div className="text-center mb-8">
+        <Home className="w-11 h-11 text-blue-400 mx-auto mb-3" />
+        <h1 className="text-3xl font-bold text-white">Welcome to ViTenant</h1>
+        <p className="text-slate-400 mt-2 text-sm">A few quick questions before you dive in.</p>
+      </div>
 
-        <form onSubmit={handleSubmit} className="card space-y-6">
-          {/* Year of Study */}
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-3">
-              Year of Study
-            </label>
+      <div className="w-full max-w-md">
+        <Stepper
+          onStepChange={setCurrentStep}
+          onFinalStepCompleted={handleFinish}
+          disableStepIndicators
+          nextButtonProps={{ disabled: !canAdvance || loading }}
+          nextButtonText="Continue"
+          backButtonText="Back"
+        >
+          {/* ── Step 1: Year of Study ──────────────────── */}
+          <Step>
+            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 1 of 3</p>
+            <h2 className="text-xl font-bold text-white mb-1">Year of Study</h2>
+            <p className="text-sm text-slate-400 mb-5">Which year are you currently in?</p>
             <div className="grid grid-cols-5 gap-2">
               {YEARS.map((y) => (
                 <div key={y.value} className="flex flex-col items-center gap-1">
                   <button
                     type="button"
                     onClick={() => setYearOfStudy(y.value)}
-                    className={`w-full py-2.5 rounded-lg text-sm font-semibold border transition-all ${
+                    className={`w-full py-3 rounded-xl text-sm font-semibold border transition-all ${
                       yearOfStudy === y.value
                         ? "bg-blue-600 border-blue-500 text-white"
                         : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
@@ -92,26 +97,26 @@ export default function OnboardingPage() {
                   >
                     {y.label}
                   </button>
-                  {(y as any).note && (
-                    <span className="text-[10px] text-slate-500 leading-none">{(y as any).note}</span>
+                  {(y as { note?: string }).note && (
+                    <span className="text-[10px] text-slate-500 leading-none">{(y as { note?: string }).note}</span>
                   )}
                 </div>
               ))}
             </div>
-          </div>
+          </Step>
 
-          {/* Gender */}
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-3">
-              Gender
-            </label>
+          {/* ── Step 2: Gender ────────────────────────── */}
+          <Step>
+            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 2 of 3</p>
+            <h2 className="text-xl font-bold text-white mb-1">Your Gender</h2>
+            <p className="text-sm text-slate-400 mb-5">This helps us match compatible roommates.</p>
             <div className="grid grid-cols-2 gap-3">
               {GENDERS.map((g) => (
                 <button
                   key={g.value}
                   type="button"
                   onClick={() => setGender(g.value)}
-                  className={`py-3 rounded-lg text-sm font-semibold border transition-all ${
+                  className={`py-4 rounded-xl text-sm font-semibold border transition-all ${
                     gender === g.value
                       ? g.active
                       : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
@@ -121,21 +126,21 @@ export default function OnboardingPage() {
                 </button>
               ))}
             </div>
-          </div>
+          </Step>
 
-          {/* NRI Status */}
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">
-              Are you an NRI student?
-            </label>
-            <p className="text-xs text-slate-500 mb-3">
-              NRI students are matched only within the NRI pool. Non-NRI students can also contact NRI students.
+          {/* ── Step 3: NRI Status ───────────────────── */}
+          <Step>
+            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 3 of 3</p>
+            <h2 className="text-xl font-bold text-white mb-1">NRI Status</h2>
+            <p className="text-sm text-slate-400 mb-1">Are you an NRI student?</p>
+            <p className="text-xs text-slate-500 mb-5">
+              NRI students are matched within the NRI pool. Non-NRI students can still contact NRI listings.
             </p>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setIsNri(true)}
-                className={`py-3 rounded-lg text-sm font-semibold border transition-all ${
+                className={`py-4 rounded-xl text-sm font-semibold border transition-all ${
                   isNri === true
                     ? "bg-amber-600 border-amber-500 text-white"
                     : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
@@ -146,36 +151,26 @@ export default function OnboardingPage() {
               <button
                 type="button"
                 onClick={() => setIsNri(false)}
-                className={`py-3 rounded-lg text-sm font-semibold border transition-all ${
+                className={`py-4 rounded-xl text-sm font-semibold border transition-all ${
                   isNri === false
                     ? "bg-blue-600 border-blue-500 text-white"
                     : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
                 }`}
               >
-                No, I&apos;m not NRI
+                No, not NRI
               </button>
             </div>
-          </div>
-
-          {error && (
-            <p className="text-red-400 text-sm bg-red-950 border border-red-900 rounded-lg px-4 py-3">
-              {error}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading || !yearOfStudy || !gender || isNri === null}
-            className="btn-primary w-full py-3 text-base disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {loading ? (
-            <span className="flex items-center justify-center gap-2">
-              <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-              {loadingTip}
-            </span>
-          ) : "Continue to Dashboard →"}
-          </button>
-        </form>
+            {loading && (
+              <div className="mt-5 flex items-center justify-center gap-2 text-sm text-slate-400">
+                <span className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+                Setting up your profile…
+              </div>
+            )}
+            {error && (
+              <p className="mt-4 text-red-400 text-sm bg-red-950 border border-red-900 rounded-lg px-4 py-3">{error}</p>
+            )}
+          </Step>
+        </Stepper>
       </div>
     </div>
   );
