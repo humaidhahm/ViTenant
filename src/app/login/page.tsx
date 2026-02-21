@@ -12,6 +12,7 @@ function LoginContent() {
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
+  const [redirectingToSignup, setRedirectingToSignup] = useState(false);
 
   // If already signed in, go to dashboard
   useEffect(() => {
@@ -35,6 +36,27 @@ function LoginContent() {
     );
   }
 
+  if (redirectingToSignup) {
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4">
+        <div className="card max-w-md w-full text-center">
+          <div className="text-5xl mb-4">👋</div>
+          <h1 className="text-2xl font-bold text-white mb-2">New here?</h1>
+          <p className="text-slate-400 mb-1">
+            No account found for
+          </p>
+          <p className="text-blue-400 font-mono text-sm mb-4">{email}</p>
+          <p className="text-slate-500 text-sm">
+            Taking you to sign up…
+          </p>
+          <div className="mt-4 flex justify-center">
+            <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -52,7 +74,11 @@ function LoginContent() {
       });
       const { exists } = await check.json();
       if (!exists) {
-        router.push(`/signup?email=${encodeURIComponent(email)}`);
+        setRedirectingToSignup(true);
+        setLoading(false);
+        setTimeout(() => {
+          router.push(`/signup?email=${encodeURIComponent(email)}`);
+        }, 1800);
         return;
       }
 

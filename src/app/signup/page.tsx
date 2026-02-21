@@ -22,6 +22,7 @@ function SignupContent() {
   }, [status, session, router]);
 
   // Pre-fill email if redirected from login page
+  const redirectedFromLogin = !!searchParams.get("email");
   useEffect(() => {
     const pre = searchParams.get("email");
     if (pre) setEmail(pre);
@@ -102,6 +103,19 @@ function SignupContent() {
           <h1 className="text-3xl font-bold text-white mb-2">Join ViTenant</h1>
           <p className="text-slate-400">Find roommates at VIT anonymously</p>
         </div>
+
+        {/* New-user notice when redirected from login */}
+        {redirectedFromLogin && (
+          <div className="bg-amber-950/50 border border-amber-700 rounded-lg px-4 py-3 mb-5 flex items-start gap-3">
+            <span className="text-amber-400 text-lg mt-0.5">👋</span>
+            <div>
+              <p className="text-amber-300 text-sm font-medium">Looks like you&apos;re new here!</p>
+              <p className="text-amber-400/80 text-xs mt-0.5">
+                No account found for <span className="font-mono text-amber-300">{email}</span>. Create one below — it only takes a second.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* What you get */}
         <div className="bg-blue-950/40 border border-blue-900 rounded-lg p-4 mb-6 space-y-2">
