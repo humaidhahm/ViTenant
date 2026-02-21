@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 
 const YEARS = [
   { value: 1, label: "1st Year" },
@@ -18,6 +19,7 @@ const GENDERS = [
 
 export default function OnboardingPage() {
   const router = useRouter();
+  const { update } = useSession();
   const [yearOfStudy, setYearOfStudy] = useState<number | null>(null);
   const [gender, setGender] = useState("");
   const [isNri, setIsNri] = useState<boolean | null>(null);
@@ -50,9 +52,9 @@ export default function OnboardingPage() {
         setLoading(false);
         return;
       }
-      // Force session refresh then redirect
+      // Refresh the JWT token so onboardingComplete becomes true, then redirect
+      await update();
       router.push("/dashboard");
-      router.refresh();
     } catch {
       setError("Network error. Please try again.");
       setLoading(false);
