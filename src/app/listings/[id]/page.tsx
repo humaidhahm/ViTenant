@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { JoinRequestForm } from "@/components/JoinRequestForm";
 import { ListingActions } from "@/components/ListingActions";
+import { MapPin, Lock, Ban, CheckCircle2, Check, ShieldCheck } from "lucide-react";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -130,7 +131,7 @@ export default async function ListingDetailPage({ params }: Props) {
               />
             </div>
             <div className="mt-4 pt-4 border-t border-slate-800 flex items-start gap-2 text-slate-300">
-              <span className="text-xl mt-0.5">📍</span>
+              <MapPin className="w-4 h-4 text-slate-400 mt-0.5 shrink-0" />
               <p>{listing.locationDescription}</p>
             </div>
           </div>
@@ -190,7 +191,7 @@ export default async function ListingDetailPage({ params }: Props) {
             <div className="card">
               {nriBlocked ? (
                 <div className="text-center py-3">
-                  <span className="text-2xl">🔒</span>
+                  <Lock className="w-8 h-8 text-amber-400 mx-auto mb-2" />
                   <p className="text-amber-400 font-medium text-sm mt-2">NRI Restriction</p>
                   <p className="text-slate-500 text-xs mt-1">
                     NRI students can only join rooms posted by other NRI students.
@@ -198,7 +199,7 @@ export default async function ListingDetailPage({ params }: Props) {
                 </div>
               ) : genderBlocked ? (
                 <div className="text-center py-3">
-                  <span className="text-2xl">🚫</span>
+                  <Ban className="w-8 h-8 text-red-400 mx-auto mb-2" />
                   <p className="text-red-400 font-medium text-sm mt-2">
                     {isMensRoom ? "Men's Hostel only" : "Ladies Hostel only"}
                   </p>
@@ -211,7 +212,7 @@ export default async function ListingDetailPage({ params }: Props) {
               ) : bedsAvailable > 0 || alreadyAccepted ? (
                 alreadyAccepted ? (
                   <div className="text-center py-3">
-                    <div className="text-3xl mb-2">🎉</div>
+                    <CheckCircle2 className="w-10 h-10 text-green-400 mx-auto mb-2" />
                     <p className="text-green-400 font-semibold text-sm">You have a confirmed slot!</p>
                     <p className="text-slate-400 text-xs mt-1">You're confirmed in this room.</p>
                     {/* Slot visualiser for tenant */}
@@ -231,7 +232,9 @@ export default async function ListingDetailPage({ params }: Props) {
                   </div>
                 ) : alreadyRequested ? (
                   <div className="text-center py-2">
-                    <p className="text-yellow-400 font-medium text-sm">✓ Request sent</p>
+                    <p className="text-yellow-400 font-medium text-sm flex items-center justify-center gap-1.5">
+                      <Check className="w-4 h-4" /> Request sent
+                    </p>
                     <p className="text-slate-500 text-xs mt-1">Waiting for owner response</p>
                   </div>
                 ) : (
@@ -253,7 +256,7 @@ export default async function ListingDetailPage({ params }: Props) {
           {/* Privacy notice */}
           <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
             <div className="flex items-start gap-2">
-              <span className="text-green-400">🔒</span>
+              <ShieldCheck className="w-4 h-4 text-green-400 mt-0.5 shrink-0" />
               <div>
                 <p className="text-xs font-medium text-slate-300">Privacy Protected</p>
                 <p className="text-xs text-slate-500 mt-0.5">

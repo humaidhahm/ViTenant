@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { RequestActions } from "@/components/RequestActions";
 import Link from "next/link";
+import { CheckCircle2 } from "lucide-react";
 
 export default async function RequestsPage() {
   const session = await getServerSession(authOptions);
@@ -118,7 +119,7 @@ export default async function RequestsPage() {
                   {r.status === "accepted" && (
                     <div className="flex items-center justify-between mb-3 pb-3 border-b border-green-900/50">
                       <div className="flex items-center gap-2">
-                        <span className="text-xl">🎉</span>
+                        <CheckCircle2 className="w-5 h-5 text-green-400" />
                         <span className="text-green-400 font-semibold text-sm">Your request was accepted!</span>
                       </div>
                       <Link href="/chat" className="text-xs bg-green-700 hover:bg-green-600 text-white px-3 py-1.5 rounded-lg font-medium transition-colors">

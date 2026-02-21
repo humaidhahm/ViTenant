@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { CheckCircle2, PauseCircle, Trash2, Check } from "lucide-react";
 
 interface Props {
   listingId: string;
@@ -61,21 +62,21 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description }
 
   const modalConfig = {
     markFilled: {
-      icon: "✅",
+      icon: <CheckCircle2 className="w-10 h-10 text-green-400 mx-auto mb-3" />,
       title: "Mark room as filled?",
       body: "This will set all beds as occupied. You can still edit the count later.",
       confirmLabel: "Yes, mark filled",
       confirmClass: "bg-green-600 hover:bg-green-500 text-white",
     },
     deactivate: {
-      icon: "⏸️",
+      icon: <PauseCircle className="w-10 h-10 text-slate-400 mx-auto mb-3" />,
       title: "Deactivate this room?",
       body: "Your room will be hidden from browse. You can re-activate it later from your dashboard.",
       confirmLabel: "Yes, deactivate",
       confirmClass: "bg-slate-600 hover:bg-slate-500 text-white",
     },
     delete: {
-      icon: "🗑️",
+      icon: <Trash2 className="w-10 h-10 text-red-400 mx-auto mb-3" />,
       title: "Delete this room?",
       body: "This is permanent and cannot be undone. All join requests will also be removed.",
       confirmLabel: "Yes, delete",
@@ -95,7 +96,11 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description }
           className="btn-primary w-full py-2 text-sm"
           title={alreadyFull ? "Room is already full" : undefined}
         >
-          {alreadyFull ? "✓ Room is Full" : "Mark as Filled"}
+          {alreadyFull ? (
+            <span className="flex items-center justify-center gap-1.5">
+              <Check className="w-4 h-4" /> Room is Full
+            </span>
+          ) : "Mark as Filled"}
         </button>
         <button
           onClick={() => setShowEdit(true)}
@@ -193,7 +198,7 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description }
           />
           <div className="relative bg-slate-900 border border-slate-700 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
             <div className="text-center mb-5">
-              <div className="text-4xl mb-3">{cfg.icon}</div>
+              {cfg.icon}
               <h2 className="text-lg font-bold text-white mb-1">{cfg.title}</h2>
               <p className="text-slate-400 text-sm">{cfg.body}</p>
             </div>

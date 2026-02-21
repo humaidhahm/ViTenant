@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Check } from "lucide-react";
 
 interface Props {
   listingId: string;
@@ -36,7 +37,9 @@ export function JoinRequestForm({ listingId, receiverId }: Props) {
   if (sent) {
     return (
       <div className="text-center py-2">
-        <p className="text-green-400 font-medium">✓ Request sent!</p>
+        <p className="text-green-400 font-medium flex items-center justify-center gap-1.5">
+          <Check className="w-4 h-4" /> Request sent!
+        </p>
         <p className="text-slate-500 text-xs mt-1">The owner will review your request.</p>
       </div>
     );

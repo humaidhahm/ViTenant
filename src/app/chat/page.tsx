@@ -4,6 +4,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
+import { MessageCircle, Phone } from "lucide-react";
 
 interface ConvUser { id: string; alias: string; }
 interface Message { id: string; content: string; createdAt: string; }
@@ -17,7 +18,7 @@ interface Conversation {
 }
 
 function stripPhone(content: string) {
-  if (content.startsWith("📱__PHONE__:")) return "📱 Shared a phone number";
+  if (content.startsWith("📱__PHONE__:")) return "Shared a phone number";
   return content;
 }
 
@@ -71,7 +72,7 @@ export default function ChatPage() {
 
       {conversations.length === 0 ? (
         <div className="text-center py-16">
-          <div className="text-5xl mb-4">💬</div>
+          <MessageCircle className="w-16 h-16 text-slate-600 mx-auto mb-4" />
           <p className="text-slate-400">No conversations yet.</p>
           <p className="text-slate-500 text-sm mt-2">
             Accept a join request or get accepted to start chatting.

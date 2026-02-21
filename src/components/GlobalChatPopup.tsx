@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useSession } from "next-auth/react";
+import { MessageCircle, Phone, Lock, AlertTriangle, X } from "lucide-react";
 
 interface Conversation {
   id: string;
@@ -256,16 +257,16 @@ export function GlobalChatPopup() {
               </div>
             ) : (
               <div className="flex items-center gap-2">
-                <span className="text-lg">💬</span>
+                <MessageCircle className="w-4 h-4 text-blue-400" />
                 <span className="text-white font-semibold text-sm">Messages</span>
               </div>
             )}
             <button
               onClick={() => setOpen(false)}
-              className="text-slate-500 hover:text-white text-lg leading-none shrink-0 ml-2"
+              className="text-slate-500 hover:text-white shrink-0 ml-2"
               aria-label="Close"
             >
-              ✕
+              <X className="w-4 h-4" />
             </button>
           </div>
 
@@ -278,7 +279,7 @@ export function GlobalChatPopup() {
                 </div>
               ) : conversations.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-center px-6">
-                  <span className="text-4xl mb-3">💬</span>
+                  <MessageCircle className="w-10 h-10 text-slate-600 mb-3" />
                   <p className="text-slate-400 text-sm">No conversations yet.</p>
                   <p className="text-slate-600 text-xs mt-1">
                     Accept a join request to start chatting.
@@ -330,8 +331,8 @@ export function GlobalChatPopup() {
             <>
               {/* Privacy banner */}
               <div className="px-3 py-1.5 bg-blue-950/40 border-b border-blue-900/50 shrink-0">
-                <p className="text-xs text-blue-400 text-center">
-                  🔒 Anonymous chat — aliases only
+                <p className="text-xs text-blue-400 text-center flex items-center justify-center gap-1.5">
+                  <Lock className="w-3 h-3" /> Anonymous chat — aliases only
                 </p>
               </div>
 
@@ -364,7 +365,7 @@ export function GlobalChatPopup() {
                         <p className="whitespace-pre-wrap break-words leading-snug">
                           {msg.content.startsWith("📱__PHONE__:") ? (
                             <span className="flex items-center gap-2">
-                              <span className="text-lg">📱</span>
+                              <Phone className="w-4 h-4 shrink-0" />
                               <span>
                                 <span className="block text-xs font-semibold opacity-75 mb-0.5">Phone Number</span>
                                 <span className="font-mono font-bold tracking-wide">
@@ -399,10 +400,10 @@ export function GlobalChatPopup() {
                 <button
                   type="button"
                   onClick={() => setShowPhoneModal(true)}
-                  className="shrink-0 text-slate-400 hover:text-green-400 transition-colors text-base"
+                  className="shrink-0 text-slate-400 hover:text-green-400 transition-colors"
                   title="Share phone number"
                 >
-                  📱
+                  <Phone className="w-4 h-4" />
                 </button>
                 <input
                   ref={inputRef}
@@ -425,10 +426,12 @@ export function GlobalChatPopup() {
               {showPhoneModal && (
                 <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/70 backdrop-blur-sm rounded-2xl px-4">
                   <div className="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full shadow-2xl">
-                    <div className="text-2xl mb-2 text-center">📱</div>
+                    <div className="flex justify-center mb-2">
+                      <Phone className="w-7 h-7 text-green-400" />
+                    </div>
                     <h3 className="text-white font-bold text-base text-center mb-3">Share Phone Number</h3>
                     <div className="bg-yellow-950/60 border border-yellow-800 rounded-lg px-3 py-2.5 mb-3 text-xs text-yellow-300 leading-relaxed">
-                      <p className="font-semibold mb-1">⚠️ Disclaimer</p>
+                      <p className="font-semibold mb-1 flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5" /> Disclaimer</p>
                       <p>
                         Sharing is <strong>voluntary</strong>. Once sent it cannot be unsent.
                         ViTenant is not responsible for misuse of contact info shared between users.

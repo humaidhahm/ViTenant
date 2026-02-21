@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Bug } from "lucide-react";
 
 export function Footer() {
   return (
@@ -16,7 +17,7 @@ export function Footer() {
             href="/feedback"
             className="hover:text-red-400 transition-colors flex items-center gap-1.5"
           >
-            🐛 Report a Bug
+            <Bug className="w-3.5 h-3.5" /> Report a Bug
           </Link>
           <Link href="/listings" className="hover:text-slate-300 transition-colors">
             Browse Rooms

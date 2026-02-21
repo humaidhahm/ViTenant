@@ -1,7 +1,8 @@
-import { prisma } from "@/lib/prisma";
+﻿import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { Home, Lock, MapPin, Calendar } from "lucide-react";
 
 interface SearchParams {
   q?: string;
@@ -94,7 +95,7 @@ export default async function ListingsPage({
 
       {listings.length === 0 ? (
         <div className="text-center py-20">
-          <div className="text-5xl mb-4">🏠</div>
+          <Home className="w-16 h-16 text-slate-600 mx-auto mb-4" />
           <p className="text-slate-400 text-lg">No rooms found.</p>
           {session?.user && (
             <Link href="/listings/create" className="btn-primary mt-4 inline-block">
@@ -116,7 +117,7 @@ export default async function ListingsPage({
               <div key={listing.id} className="relative">
                 {isLockedForMe && (
                   <div className="absolute inset-0 rounded-xl bg-slate-950/60 z-10 flex flex-col items-center justify-center gap-2 pointer-events-none">
-                    <span className="text-2xl">🔒</span>
+                    <Lock className="w-6 h-6 text-slate-400" />
                     <span className="text-xs text-slate-400 font-medium text-center px-4">
                       NRI students can only join NRI listings
                     </span>
@@ -163,10 +164,10 @@ export default async function ListingsPage({
 
                   <div className="space-y-1.5 text-sm text-slate-400">
                     <div className="flex items-center gap-1.5">
-                      <span>📍</span> {listing.locationDescription}
+                      <MapPin className="w-3.5 h-3.5 shrink-0" /> {listing.locationDescription}
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span>📅</span> Available from{" "}
+                      <Calendar className="w-3.5 h-3.5 shrink-0" /> Available from{" "}
                       {new Date(listing.availableFrom).toLocaleDateString("en-IN", {
                         day: "numeric",
                         month: "short",

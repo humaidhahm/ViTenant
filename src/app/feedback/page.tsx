@@ -1,11 +1,12 @@
-"use client";
+﻿"use client";
 import { useState } from "react";
 import Link from "next/link";
+import { Bug, Lightbulb, MessageCircle, CheckCircle2 } from "lucide-react";
 
 const TYPES = [
-  { value: "Bug", label: "🐛 Bug Report", desc: "Something is broken or not working" },
-  { value: "Suggestion", label: "💡 Suggestion", desc: "An idea to improve the app" },
-  { value: "Other", label: "💬 Other", desc: "General feedback or questions" },
+  { value: "Bug", label: "Bug Report", icon: <Bug className="w-5 h-5" />, desc: "Something is broken or not working" },
+  { value: "Suggestion", label: "Suggestion", icon: <Lightbulb className="w-5 h-5" />, desc: "An idea to improve the app" },
+  { value: "Other", label: "Other", icon: <MessageCircle className="w-5 h-5" />, desc: "General feedback or questions" },
 ];
 
 export default function FeedbackPage() {
@@ -41,10 +42,10 @@ export default function FeedbackPage() {
     return (
       <div className="min-h-screen flex items-center justify-center px-4">
         <div className="text-center max-w-sm">
-          <div className="text-6xl mb-4">✅</div>
+          <CheckCircle2 className="w-16 h-16 text-green-400 mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-white mb-2">Thanks for the feedback!</h1>
           <p className="text-slate-400 mb-8">
-            We've received your report and will look into it.
+            We&apos;ve received your report and will look into it.
           </p>
           <Link href="/" className="btn-primary px-8 py-3">
             Back to Home
@@ -58,7 +59,7 @@ export default function FeedbackPage() {
     <div className="max-w-xl mx-auto px-4 py-12">
       <div className="mb-8">
         <Link href="/" className="text-slate-500 hover:text-slate-300 text-sm">
-          ← Back
+          &larr; Back
         </Link>
         <h1 className="text-3xl font-bold text-white mt-4 mb-1">Report a Bug / Feedback</h1>
         <p className="text-slate-400 text-sm">
@@ -82,8 +83,8 @@ export default function FeedbackPage() {
                     : "border-slate-700 bg-slate-800/40 text-slate-400 hover:border-slate-600"
                 }`}
               >
-                <div className="text-lg mb-0.5">{t.label.split(" ")[0]}</div>
-                <div className="text-xs font-medium">{t.label.split(" ").slice(1).join(" ")}</div>
+                <div className="mb-0.5">{t.icon}</div>
+                <div className="text-xs font-medium">{t.label}</div>
                 <div className="text-xs text-slate-500 mt-0.5 leading-tight">{t.desc}</div>
               </button>
             ))}
@@ -117,8 +118,8 @@ export default function FeedbackPage() {
             onChange={(e) => setDescription(e.target.value)}
             placeholder={
               type === "Bug"
-                ? "Steps to reproduce, what you expected vs what happened…"
-                : "Tell us more…"
+                ? "Steps to reproduce, what you expected vs what happened"
+                : "Tell us more"
             }
             className="input min-h-[140px] resize-none"
             maxLength={2000}
@@ -138,7 +139,7 @@ export default function FeedbackPage() {
           disabled={submitting || !title.trim() || !description.trim()}
           className="btn-primary w-full py-3"
         >
-          {submitting ? "Sending…" : "Submit Feedback"}
+          {submitting ? "Sending" : "Submit Feedback"}
         </button>
       </form>
     </div>

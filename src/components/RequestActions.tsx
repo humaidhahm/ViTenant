@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Check } from "lucide-react";
 
 interface Props {
   requestId: string;
@@ -33,7 +34,9 @@ export function RequestActions({ requestId }: Props) {
     return (
       <div className="shrink-0 flex flex-col items-end gap-2">
         <div className="bg-green-950/60 border border-green-800 rounded-lg px-3 py-2 text-right">
-          <p className="text-green-400 text-xs font-semibold">✓ Accepted!</p>
+          <p className="text-green-400 text-xs font-semibold flex items-center gap-1">
+              <Check className="w-3.5 h-3.5" /> Accepted!
+            </p>
           <p className="text-green-500/80 text-xs mt-0.5">A chat has been opened</p>
         </div>
         <Link

@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { AlertTriangle, Ban, Lock, Phone } from "lucide-react";
 
 interface Message {
   id: string;
@@ -208,15 +209,15 @@ export function ChatWindow({
             <div className="absolute right-0 top-full mt-1 bg-slate-800 border border-slate-700 rounded-lg shadow-xl z-10 min-w-[150px]">
               <button
                 onClick={reportUser}
-                className="block w-full text-left px-4 py-2.5 text-sm text-yellow-400 hover:bg-slate-700"
+                className="block w-full text-left px-4 py-2.5 text-sm text-yellow-400 hover:bg-slate-700 flex items-center gap-2"
               >
-                ⚠ Report
+                <AlertTriangle className="w-3.5 h-3.5" /> Report
               </button>
               <button
                 onClick={blockUser}
-                className="block w-full text-left px-4 py-2.5 text-sm text-red-400 hover:bg-slate-700"
+                className="block w-full text-left px-4 py-2.5 text-sm text-red-400 hover:bg-slate-700 flex items-center gap-2"
               >
-                🚫 Block
+                <Ban className="w-3.5 h-3.5" /> Block
               </button>
             </div>
           )}
@@ -224,8 +225,8 @@ export function ChatWindow({
       </div>
 
       {/* Privacy notice */}
-      <div className="bg-blue-950/30 border border-blue-900 rounded-lg px-3 py-2 mb-4 text-xs text-blue-300 text-center">
-        🔒 This is an anonymous chat. No real names or contact info shared.
+      <div className="bg-blue-950/30 border border-blue-900 rounded-lg px-3 py-2 mb-4 text-xs text-blue-300 text-center flex items-center justify-center gap-1.5">
+        <Lock className="w-3 h-3 shrink-0" /> This is an anonymous chat. No real names or contact info shared.
       </div>
 
       {/* Messages */}
@@ -252,7 +253,7 @@ export function ChatWindow({
               )}
               {msg.content.startsWith("📱__PHONE__:") ? (
                 <div className="flex items-center gap-2">
-                  <span className="text-lg">📱</span>
+                  <Phone className="w-4 h-4 shrink-0" />
                   <div>
                     <p className="text-xs font-semibold opacity-75 mb-0.5">Phone Number</p>
                     <p className="font-mono font-bold text-base tracking-wide">
@@ -283,7 +284,7 @@ export function ChatWindow({
           className="shrink-0 p-2 text-slate-400 hover:text-green-400 transition-colors"
           title="Share phone number"
         >
-          📱
+          <Phone className="w-5 h-5" />
         </button>
         <input
           value={input}
@@ -302,12 +303,14 @@ export function ChatWindow({
       {showPhoneModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
           <div className="bg-slate-900 border border-slate-700 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
-            <div className="text-3xl mb-3 text-center">📱</div>
+            <div className="flex justify-center mb-3">
+              <Phone className="w-8 h-8 text-green-400" />
+            </div>
             <h3 className="text-white font-bold text-lg text-center mb-1">Share Phone Number</h3>
 
             {/* Disclaimer */}
             <div className="bg-yellow-950/50 border border-yellow-800 rounded-lg px-4 py-3 mb-4 text-xs text-yellow-300 leading-relaxed">
-              <p className="font-semibold mb-1">⚠️ Disclaimer</p>
+              <p className="font-semibold mb-1 flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5" /> Disclaimer</p>
               <p>
                 Sharing your phone number is <strong>entirely voluntary</strong>. Once sent, it is
                 visible to the other person and cannot be unsent. ViTenant is not responsible for

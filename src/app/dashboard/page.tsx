@@ -1,8 +1,9 @@
-import { getServerSession } from "next-auth";
+﻿import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
+import { Home, Search, MessageCircle, Check } from "lucide-react";
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
@@ -63,7 +64,7 @@ export default async function DashboardPage() {
         </div>
         <div>
           <h1 className="text-2xl font-bold text-white">
-            Hey, <span className="text-blue-400 font-mono">{user?.alias}</span> 👋
+            Hey, <span className="text-blue-400 font-mono">{user?.alias}</span>
           </h1>
           <p className="text-slate-400 text-sm">Your private campus identity</p>
         </div>
@@ -72,20 +73,20 @@ export default async function DashboardPage() {
       {/* Getting started — only for genuinely new users */}
       {isNewUser && (
         <div className="mb-8 card border-blue-800 bg-blue-950/20">
-          <h2 className="text-lg font-semibold text-white mb-1">Welcome to ViTenant 🎉</h2>
-          <p className="text-slate-400 text-sm mb-5">Here's how to get started:</p>
+          <h2 className="text-lg font-semibold text-white mb-1">Welcome to ViTenant</h2>
+          <p className="text-slate-400 text-sm mb-5">Here is how to get started:</p>
           <div className="grid sm:grid-cols-3 gap-4">
             {[
-              { step: "1", icon: "🏠", title: "Post your room", desc: "List your hostel block, AC preference, and available beds.", href: "/listings/create", cta: "Post a room" },
-              { step: "2", icon: "🔍", title: "Browse rooms", desc: "Find available rooms and send a join request to the owner.", href: "/listings", cta: "Browse" },
-              { step: "3", icon: "💬", title: "Chat anonymously", desc: "Once a request is accepted, a private chat opens automatically.", href: "/chat", cta: "Open chat" },
+              { step: "1", icon: <Home className="w-5 h-5" />, title: "Post your room", desc: "List your hostel block, AC preference, and available beds.", href: "/listings/create", cta: "Post a room" },
+              { step: "2", icon: <Search className="w-5 h-5" />, title: "Browse rooms", desc: "Find available rooms and send a join request to the owner.", href: "/listings", cta: "Browse" },
+              { step: "3", icon: <MessageCircle className="w-5 h-5" />, title: "Chat anonymously", desc: "Once a request is accepted, a private chat opens automatically.", href: "/chat", cta: "Open chat" },
             ].map(({ step, icon, title, desc, href, cta }) => (
               <a key={step} href={href} className="block p-4 bg-slate-800 hover:bg-slate-700 rounded-xl transition-colors">
-                <div className="text-2xl mb-2">{icon}</div>
+                <div className="text-blue-400 mb-2">{icon}</div>
                 <p className="text-xs text-blue-400 font-mono mb-1">Step {step}</p>
                 <p className="text-white font-medium text-sm mb-1">{title}</p>
                 <p className="text-slate-400 text-xs mb-3">{desc}</p>
-                <span className="text-xs text-blue-400 font-medium">{cta} →</span>
+                <span className="text-xs text-blue-400 font-medium">{cta} &rarr;</span>
               </a>
             ))}
           </div>
@@ -97,13 +98,15 @@ export default async function DashboardPage() {
         <StatCard label="My Rooms" value={myListingsWithTenants.length} />
         <StatCard label="Pending Requests" value={pendingRequests.length} highlight={pendingRequests.length > 0} />
         <StatCard label="Conversations" value={conversations.length} />
-        <StatCard label="Status" value={user?.verified ? "✓ Verified" : "Unverified"} />
+        <StatCard label="Status" value={user?.verified ? "Verified" : "Unverified"} verified={user?.verified} />
       </div>
 
       {/* My accepted room slots (tenant view) */}
       {myAcceptedSlots.length > 0 && (
         <div className="mb-8">
-          <h2 className="text-lg font-semibold text-white mb-3">🏠 My Room</h2>
+          <h2 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
+            <Home className="w-5 h-5 text-blue-400" /> My Room
+          </h2>
           <div className="space-y-3">
             {myAcceptedSlots.map((slot) => {
               const l = slot.listing;
@@ -116,10 +119,11 @@ export default async function DashboardPage() {
                 >
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-green-400 text-xs font-semibold">✓ Confirmed slot</span>
+                      <Check className="w-3.5 h-3.5 text-green-400" />
+                      <span className="text-green-400 text-xs font-semibold">Confirmed slot</span>
                     </div>
                     <p className="text-white font-medium text-sm">{l.title}</p>
-                    <p className="text-slate-400 text-xs mt-0.5">{l.locationDescription} · Posted by {l.owner.alias}</p>
+                    <p className="text-slate-400 text-xs mt-0.5">{l.locationDescription} &middot; Posted by {l.owner.alias}</p>
                   </div>
                   <div className="text-right shrink-0 ml-4">
                     <div className="flex gap-1 justify-end mb-1">
@@ -232,11 +236,21 @@ export default async function DashboardPage() {
   );
 }
 
-function StatCard({ label, value, highlight }: { label: string; value: string | number; highlight?: boolean }) {
+function StatCard({ label, value, highlight, verified }: { label: string; value: string | number; highlight?: boolean; verified?: boolean }) {
   return (
     <div className={`card text-center ${highlight ? "border-yellow-800 bg-yellow-950/20" : ""}`}>
-      <div className={`text-2xl font-bold ${highlight ? "text-yellow-400" : "text-white"}`}>
-        {value}
+      <div className={`text-2xl font-bold flex items-center justify-center gap-1.5 ${highlight ? "text-yellow-400" : "text-white"}`}>
+        {verified !== undefined ? (
+          verified ? (
+            <span className="flex items-center gap-1 text-green-400 text-lg">
+              <Check className="w-4 h-4" /> Verified
+            </span>
+          ) : (
+            <span className="text-slate-400 text-lg">Unverified</span>
+          )
+        ) : (
+          value
+        )}
       </div>
       <div className="text-xs text-slate-400 mt-1">{label}</div>
     </div>

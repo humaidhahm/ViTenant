@@ -1,8 +1,10 @@
+import { Mail } from "lucide-react";
+
 export default function VerifyEmailPage() {
   return (
     <div className="min-h-screen flex items-center justify-center px-4">
       <div className="card max-w-md w-full text-center">
-        <div className="text-5xl mb-4">📧</div>
+        <Mail className="w-14 h-14 text-blue-400 mx-auto mb-4" />
         <h1 className="text-2xl font-bold text-white mb-2">Check your email</h1>
         <p className="text-slate-400 mb-4">
           A sign-in link has been sent to your VIT email address.

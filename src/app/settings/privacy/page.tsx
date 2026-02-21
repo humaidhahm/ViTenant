@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { Pencil, Check } from "lucide-react";
 
 interface UserProfile {
   alias: string;
@@ -132,9 +133,9 @@ export default function PrivacySettingsPage() {
           {!editingAlias && (
             <button
               onClick={() => { setAliasInput(profile.alias); setEditingAlias(true); setAliasError(""); }}
-              className="btn-secondary text-sm px-4 py-2"
+              className="btn-secondary text-sm px-4 py-2 flex items-center gap-1.5"
             >
-              ✏ Edit
+              <Pencil className="w-3.5 h-3.5" /> Edit
             </button>
           )}
         </div>
@@ -175,7 +176,9 @@ export default function PrivacySettingsPage() {
         )}
 
         {aliasSaved && !editingAlias && (
-          <p className="text-green-400 text-xs mt-2">✓ Username updated!</p>
+          <p className="text-green-400 text-xs mt-2 flex items-center gap-1">
+            <Check className="w-3.5 h-3.5" /> Username updated!
+          </p>
         )}
 
         {/* Keep regen as a secondary option */}
@@ -273,7 +276,11 @@ export default function PrivacySettingsPage() {
           <button type="submit" disabled={saving} className="btn-primary px-8 py-2.5">
             {saving ? "Saving…" : "Save Changes"}
           </button>
-          {saved && <p className="text-green-400 text-sm">✓ Saved!</p>}
+          {saved && (
+            <p className="text-green-400 text-sm flex items-center gap-1">
+              <Check className="w-4 h-4" /> Saved!
+            </p>
+          )}
         </div>
       </form>
 
@@ -289,7 +296,7 @@ export default function PrivacySettingsPage() {
             "All chats are anonymous by default",
           ].map((item) => (
             <li key={item} className="flex items-start gap-2">
-              <span className="text-green-400 shrink-0">✓</span>
+              <Check className="w-4 h-4 text-green-400 shrink-0 mt-0.5" />
               {item}
             </li>
           ))}

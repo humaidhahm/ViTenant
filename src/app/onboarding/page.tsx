@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { Home } from "lucide-react";
 
 const YEARS = [
   { value: 1, label: "1st Year" },
@@ -66,7 +67,7 @@ export default function OnboardingPage() {
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="text-5xl mb-3">🏠</div>
+          <Home className="w-12 h-12 text-blue-400 mx-auto mb-3" />
           <h1 className="text-3xl font-bold text-white">Welcome to ViTenant</h1>
           <p className="text-slate-400 mt-2">Tell us a bit about yourself to get started.</p>
         </div>

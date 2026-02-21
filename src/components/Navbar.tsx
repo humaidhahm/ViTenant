@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
 import { useState } from "react";
+import { Bug } from "lucide-react";
 
 export function Navbar() {
   const { data: session, status } = useSession();
@@ -36,8 +37,8 @@ export function Navbar() {
               <Link href="/chat" className="text-slate-300 hover:text-white transition-colors">
                 Chat
               </Link>
-              <Link href="/feedback" className="text-slate-400 hover:text-red-400 transition-colors text-sm">
-                🐛 Report Bug
+              <Link href="/feedback" className="text-slate-400 hover:text-red-400 transition-colors text-sm flex items-center gap-1.5">
+                <Bug className="w-3.5 h-3.5" /> Report Bug
               </Link>
               <div className="flex items-center gap-3 pl-3 border-l border-slate-700">
                 <div className="flex flex-col items-end">
@@ -102,7 +103,7 @@ export function Navbar() {
               <Link href="/requests" className="block text-slate-300" onClick={() => setMenuOpen(false)}>Requests</Link>
               <Link href="/chat" className="block text-slate-300" onClick={() => setMenuOpen(false)}>Chat</Link>
               <Link href="/settings/privacy" className="block text-slate-300" onClick={() => setMenuOpen(false)}>Settings</Link>
-              <Link href="/feedback" className="block text-red-400 hover:text-red-300" onClick={() => setMenuOpen(false)}>🐛 Report a Bug</Link>
+              <Link href="/feedback" className="flex items-center gap-1.5 text-red-400 hover:text-red-300" onClick={() => setMenuOpen(false)}><Bug className="w-4 h-4" /> Report a Bug</Link>
               <button onClick={() => signOut({ callbackUrl: "/" })} className="text-red-400 text-sm">
                 Sign out
               </button>
