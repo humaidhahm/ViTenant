@@ -4,6 +4,7 @@ import "./globals.css";
 import { Providers } from "./providers";
 import { Navbar } from "@/components/Navbar";
 import { GlobalChatPopup } from "@/components/GlobalChatPopup";
+import { Analytics } from "@vercel/analytics/next";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -26,6 +27,7 @@ export default function RootLayout({
           <main className="min-h-screen">{children}</main>
           <GlobalChatPopup />
         </Providers>
+        <Analytics />
       </body>
     </html>
   );
