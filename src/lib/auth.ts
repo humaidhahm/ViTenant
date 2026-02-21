@@ -96,31 +96,35 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    async jwt({ token, user, trigger: _trigger }) {
-      // On first sign-in `user` is populated; also refresh on "update" trigger
-      const userId = (user?.id ?? token.sub ?? token.id) as string | undefined;
-      if (userId) {
-        token.id = userId;
-        const dbUser = await prisma.user.findUnique({
-          where: { id: userId },
-          select: {
-            alias: true,
-            verified: true,
-            isBlocked: true,
-            isNri: true,
-            gender: true,
-            yearOfStudy: true,
-          },
-        });
-        token.alias = dbUser?.alias;
-        token.verified = dbUser?.verified;
-        token.isBlocked = dbUser?.isBlocked;
-        token.isNri = dbUser?.isNri ?? false;
-        token.gender = dbUser?.gender ?? null;
-        token.yearOfStudy = dbUser?.yearOfStudy ?? null;
-        token.onboardingComplete =
-          dbUser?.gender != null && dbUser?.yearOfStudy != null;
+    async jwt({ token, user, trigger }) {
+      // Only hit the DB on first sign-in (user is populated) or explicit update trigger
+      if (user || trigger === "update") {
+        const userId = (user?.id ?? token.sub ?? token.id) as string | undefined;
+        if (userId) {
+          token.id = userId;
+          const dbUser = await prisma.user.findUnique({
+            where: { id: userId },
+            select: {
+              alias: true,
+              verified: true,
+              isBlocked: true,
+              isNri: true,
+              gender: true,
+              yearOfStudy: true,
+            },
+          });
+          token.alias = dbUser?.alias;
+          token.verified = dbUser?.verified;
+          token.isBlocked = dbUser?.isBlocked;
+          token.isNri = dbUser?.isNri ?? false;
+          token.gender = dbUser?.gender ?? null;
+          token.yearOfStudy = dbUser?.yearOfStudy ?? null;
+          token.onboardingComplete =
+            dbUser?.gender != null && dbUser?.yearOfStudy != null;
+        }
       }
+      // Ensure id is always carried forward from token itself
+      if (!token.id) token.id = token.sub;
       return token;
     },
     async session({ session, token }) {
@@ -180,6 +184,7 @@ export const authOptions: NextAuthOptions = {
   },
   session: {
     strategy: "jwt",
+    maxAge: 30 * 24 * 60 * 60, // 30 days
   },
 };
 
