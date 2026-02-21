@@ -1,32 +1,13 @@
-"use client";
+﻿"use client";
 import { signIn, useSession } from "next-auth/react";
-import { useState, useEffect, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 
-type Method = "magic" | "otp";
-type OtpStep = "email" | "code";
-
-function LoginContent() {
-  const searchParams = useSearchParams();
-  const router = useRouter();
+export default function LoginPage() {
   const { data: session, status } = useSession();
-
-  // shared
-  const [email, setEmail] = useState("");
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [method, setMethod] = useState<Method>("magic");
-
-  // magic link
-  const [magicLoading, setMagicLoading] = useState(false);
-  const [magicSent, setMagicSent] = useState(false);
-  const [redirectingToSignup, setRedirectingToSignup] = useState(false);
-
-  // otp
-  const [otpStep, setOtpStep] = useState<OtpStep>("email");
-  const [otpCode, setOtpCode] = useState("");
-  const [otpSending, setOtpSending] = useState(false);
-  const [otpVerifying, setOtpVerifying] = useState(false);
 
   useEffect(() => {
     if (status === "authenticated") {
@@ -35,338 +16,66 @@ function LoginContent() {
     }
   }, [status, session, router]);
 
-  useEffect(() => {
-    const pre = searchParams.get("email");
-    if (pre) setEmail(pre);
-  }, [searchParams]);
-
-  useEffect(() => {
-    setError("");
-    setOtpStep("email");
-    setOtpCode("");
-  }, [method]);
-
   if (status === "loading" || status === "authenticated") {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-7 h-7 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-slate-400 text-sm">Finding your account…</p>
-        </div>
+        <div className="w-7 h-7 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
-  if (redirectingToSignup) {
-    return (
-      <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="card max-w-md w-full text-center">
-          <div className="text-5xl mb-4">👋</div>
-          <h1 className="text-2xl font-bold text-white mb-2">New here?</h1>
-          <p className="text-slate-400 mb-1">No account found for</p>
-          <p className="text-blue-400 font-mono text-sm mb-4">{email}</p>
-          <p className="text-slate-500 text-sm">Taking you to sign up…</p>
-          <div className="mt-4 flex justify-center">
-            <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (magicSent) {
-    return (
-      <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="card max-w-md w-full text-center">
-          <div className="text-5xl mb-4">📬</div>
-          <h1 className="text-2xl font-bold text-white mb-2">Check your inbox</h1>
-          <p className="text-slate-400 mb-4">
-            We sent a magic sign-in link to{" "}
-            <span className="text-blue-400 font-mono">{email}</span>
-          </p>
-          <p className="text-slate-500 text-sm">
-            The link expires in 24 hours. Check your spam folder if you don&apos;t see it.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  async function handleMagicLink(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleGoogle() {
+    setLoading(true);
     setError("");
-    if (!email.endsWith("@vitstudent.ac.in")) {
-      setError("Only @vitstudent.ac.in email addresses are allowed.");
-      return;
-    }
-    setMagicLoading(true);
     try {
-      const check = await fetch("/api/auth/check-user", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-      const { exists } = await check.json();
-      if (!exists) {
-        setRedirectingToSignup(true);
-        setMagicLoading(false);
-        setTimeout(() => router.push(`/signup?email=${encodeURIComponent(email)}`), 1800);
-        return;
-      }
-      const res = await signIn("email", {
-        email,
-        redirect: false,
-        callbackUrl: `${window.location.origin}/dashboard`,
-      });
-      if (res?.error) setError("Something went wrong. Please try again.");
-      else setMagicSent(true);
+      await signIn("google", { callbackUrl: "/dashboard" });
     } catch {
-      setError("Server error — please try again later.");
-    } finally {
-      setMagicLoading(false);
-    }
-  }
-
-  async function handleSendOtp(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-    if (!email.endsWith("@vitstudent.ac.in")) {
-      setError("Only @vitstudent.ac.in email addresses are allowed.");
-      return;
-    }
-    setOtpSending(true);
-    try {
-      const res = await fetch("/api/auth/send-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, purpose: "login" }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        if (data.error === "no_account") {
-          setRedirectingToSignup(true);
-          setTimeout(() => router.push(`/signup?email=${encodeURIComponent(email)}`), 1800);
-          return;
-        }
-        setError(data.error ?? "Failed to send code. Try again.");
-        return;
-      }
-      setOtpStep("code");
-    } catch {
-      setError("Server error — please try again later.");
-    } finally {
-      setOtpSending(false);
-    }
-  }
-
-  async function handleVerifyOtp(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-    if (otpCode.length !== 6) {
-      setError("Please enter the 6-digit code from your email.");
-      return;
-    }
-    setOtpVerifying(true);
-    try {
-      const res = await signIn("otp", {
-        email,
-        otp: otpCode,
-        redirect: false,
-        callbackUrl: `${window.location.origin}/dashboard`,
-      });
-      if (res?.error) setError("Invalid or expired code. Please try again.");
-      // success → session change triggers the useEffect redirect
-    } catch {
-      setError("Server error — please try again later.");
-    } finally {
-      setOtpVerifying(false);
+      setError("Something went wrong. Please try again.");
+      setLoading(false);
     }
   }
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="card max-w-md w-full">
-        <div className="text-center mb-6">
-          <h1 className="text-3xl font-bold text-white mb-2">Welcome to ViTenant</h1>
-          <p className="text-slate-400">Sign in with your VIT student email</p>
-        </div>
+      <div className="card max-w-md w-full text-center">
+        <div className="text-5xl mb-4"></div>
+        <h1 className="text-3xl font-bold text-white mb-2">Welcome to ViTenant</h1>
+        <p className="text-slate-400 mb-8">VIT&apos;s anonymous roommate finder</p>
 
-        {/* Method switcher */}
-        <div className="flex gap-2 mb-5 bg-slate-800 rounded-xl p-1">
-          <button
-            type="button"
-            onClick={() => setMethod("magic")}
-            className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-all ${
-              method === "magic"
-                ? "bg-slate-700 text-white shadow"
-                : "text-slate-400 hover:text-white"
-            }`}
-          >
-            ✨ Magic Link
-          </button>
-          <button
-            type="button"
-            onClick={() => setMethod("otp")}
-            className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-all ${
-              method === "otp"
-                ? "bg-slate-700 text-white shadow"
-                : "text-slate-400 hover:text-white"
-            }`}
-          >
-            🔢 Email OTP
-          </button>
-        </div>
+        {error && (
+          <div className="bg-red-950 border border-red-800 text-red-300 px-4 py-3 rounded-lg text-sm mb-5">
+            {error}
+          </div>
+        )}
 
-        {/* Method description */}
-        <div className="bg-slate-800/60 rounded-lg px-4 py-3 mb-5 text-xs text-slate-400 leading-relaxed">
-          {method === "magic" ? (
-            <>
-              <span className="text-slate-300 font-medium">Magic Link — </span>
-              we email you a one-click sign-in link. No password needed — just click it and you&apos;re in instantly.
-            </>
+        <button
+          onClick={handleGoogle}
+          disabled={loading}
+          className="w-full flex items-center justify-center gap-3 bg-white hover:bg-gray-100 text-gray-900 font-semibold py-3 px-4 rounded-xl transition-colors disabled:opacity-60"
+        >
+          {loading ? (
+            <div className="w-5 h-5 border-2 border-gray-400 border-t-transparent rounded-full animate-spin" />
           ) : (
-            <>
-              <span className="text-slate-300 font-medium">Email OTP — </span>
-              we email you a 6-digit code valid for 10 minutes. Enter it here to verify your identity.
-            </>
+            <svg className="w-5 h-5" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            </svg>
           )}
-        </div>
+          {loading ? "Redirecting" : "Continue with Google"}
+        </button>
 
-        {/* Magic Link form */}
-        {method === "magic" && (
-          <form onSubmit={handleMagicLink} className="space-y-5">
-            <div>
-              <label className="label">VIT Email Address</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="yourname@vitstudent.ac.in"
-                className="input"
-                required
-                autoFocus
-              />
-              <p className="text-xs text-slate-500 mt-1.5">
-                Only @vitstudent.ac.in addresses are accepted
-              </p>
-            </div>
-            {error && (
-              <div className="bg-red-950 border border-red-800 text-red-300 px-4 py-3 rounded-lg text-sm">
-                {error}
-              </div>
-            )}
-            <button type="submit" disabled={magicLoading} className="btn-primary w-full py-3">
-              {magicLoading ? "Sending link…" : "Send Magic Link"}
-            </button>
-          </form>
-        )}
-
-        {/* OTP form */}
-        {method === "otp" && (
-          <>
-            {otpStep === "email" && (
-              <form onSubmit={handleSendOtp} className="space-y-5">
-                <div>
-                  <label className="label">VIT Email Address</label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="yourname@vitstudent.ac.in"
-                    className="input"
-                    required
-                    autoFocus
-                  />
-                  <p className="text-xs text-slate-500 mt-1.5">
-                    Only @vitstudent.ac.in addresses are accepted
-                  </p>
-                </div>
-                {error && (
-                  <div className="bg-red-950 border border-red-800 text-red-300 px-4 py-3 rounded-lg text-sm">
-                    {error}
-                  </div>
-                )}
-                <button type="submit" disabled={otpSending} className="btn-primary w-full py-3">
-                  {otpSending ? "Sending code…" : "Send 6-Digit Code"}
-                </button>
-              </form>
-            )}
-
-            {otpStep === "code" && (
-              <form onSubmit={handleVerifyOtp} className="space-y-5">
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="label mb-0">Verification Code</label>
-                    <button
-                      type="button"
-                      onClick={() => { setOtpStep("email"); setOtpCode(""); setError(""); }}
-                      className="text-xs text-slate-500 hover:text-slate-300"
-                    >
-                      ← Change email
-                    </button>
-                  </div>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]{6}"
-                    maxLength={6}
-                    value={otpCode}
-                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
-                    placeholder="123456"
-                    className="input text-center text-2xl tracking-[0.5em] font-mono"
-                    required
-                    autoFocus
-                  />
-                  <p className="text-xs text-slate-500 mt-1.5">
-                    Check your inbox at <span className="text-slate-300">{email}</span> · expires in 10 min
-                  </p>
-                </div>
-                {error && (
-                  <div className="bg-red-950 border border-red-800 text-red-300 px-4 py-3 rounded-lg text-sm">
-                    {error}
-                  </div>
-                )}
-                <button
-                  type="submit"
-                  disabled={otpVerifying || otpCode.length !== 6}
-                  className="btn-primary w-full py-3"
-                >
-                  {otpVerifying ? "Verifying…" : "Verify & Sign In"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setOtpStep("email"); setOtpCode(""); setError(""); }}
-                  className="w-full text-sm text-slate-500 hover:text-slate-300 text-center"
-                >
-                  Didn&apos;t receive it? Resend code
-                </button>
-              </form>
-            )}
-          </>
-        )}
-
-        <p className="text-center text-slate-500 text-sm mt-6">
-          New here?{" "}
-          <Link href="/signup" className="text-blue-400 hover:text-blue-300">
-            Create an account
-          </Link>
+        <p className="text-xs text-slate-500 mt-5">
+          Only <span className="text-slate-400">@vitstudent.ac.in</span> accounts are accepted.
+          Non-VIT accounts will be rejected after sign-in.
         </p>
 
-        <div className="mt-6 pt-5 border-t border-slate-800">
-          <div className="flex items-start gap-3 text-xs text-slate-500">
-            <span className="text-base">🔒</span>
-            <p>We never store passwords. Your real identity is never shown publicly.</p>
-          </div>
+        <div className="mt-6 pt-5 border-t border-slate-800 flex items-start gap-3 text-xs text-slate-500 text-left">
+          <span className="text-base"></span>
+          <p>Your real identity is never shown publicly. You&apos;re assigned a random alias.</p>
         </div>
       </div>
     </div>
-  );
-}
-
-export default function LoginPage() {
-  return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="text-slate-400">Loading…</div></div>}>
-      <LoginContent />
-    </Suspense>
   );
 }
