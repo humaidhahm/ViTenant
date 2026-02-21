@@ -31,6 +31,9 @@ export function ChatWindow({
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [showActions, setShowActions] = useState(false);
+  const [showPhoneModal, setShowPhoneModal] = useState(false);
+  const [phoneInput, setPhoneInput] = useState("");
+  const [phoneSending, setPhoneSending] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
@@ -102,6 +105,27 @@ export function ChatWindow({
       });
     }
     setSending(false);
+  }
+
+  async function sendPhoneNumber() {
+    const cleaned = phoneInput.trim();
+    if (!cleaned) return;
+    setPhoneSending(true);
+    const content = `📱__PHONE__:${cleaned}`;
+    const res = await fetch(`/api/conversations/${conversationId}/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content }),
+    });
+    if (res.ok) {
+      const msg = await res.json();
+      setMessages((prev) =>
+        prev.find((m) => m.id === msg.id) ? prev : [...prev, { ...msg, senderAlias: currentUserAlias, isOwn: true }]
+      );
+    }
+    setPhoneSending(false);
+    setShowPhoneModal(false);
+    setPhoneInput("");
   }
 
   async function blockUser() {
@@ -195,7 +219,19 @@ export function ChatWindow({
               {!msg.isOwn && (
                 <p className="text-blue-300 font-mono text-xs mb-0.5">{msg.senderAlias}</p>
               )}
-              <p className="whitespace-pre-wrap break-words">{msg.content}</p>
+              {msg.content.startsWith("📱__PHONE__:") ? (
+                <div className="flex items-center gap-2">
+                  <span className="text-lg">📱</span>
+                  <div>
+                    <p className="text-xs font-semibold opacity-75 mb-0.5">Phone Number</p>
+                    <p className="font-mono font-bold text-base tracking-wide">
+                      {msg.content.replace("📱__PHONE__:", "")}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <p className="whitespace-pre-wrap break-words">{msg.content}</p>
+              )}
               <p className={`text-xs mt-1 ${msg.isOwn ? "text-blue-200" : "text-slate-500"}`}>
                 {new Date(msg.createdAt).toLocaleTimeString("en-IN", {
                   hour: "2-digit",
@@ -210,6 +246,14 @@ export function ChatWindow({
 
       {/* Input */}
       <form onSubmit={sendMessage} className="flex gap-2 pt-4 border-t border-slate-800">
+        <button
+          type="button"
+          onClick={() => setShowPhoneModal(true)}
+          className="shrink-0 p-2 text-slate-400 hover:text-green-400 transition-colors"
+          title="Share phone number"
+        >
+          📱
+        </button>
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -223,6 +267,52 @@ export function ChatWindow({
           {sending ? "…" : "Send"}
         </button>
       </form>
+
+      {/* Phone number modal */}
+      {showPhoneModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+            <div className="text-3xl mb-3 text-center">📱</div>
+            <h3 className="text-white font-bold text-lg text-center mb-1">Share Phone Number</h3>
+
+            {/* Disclaimer */}
+            <div className="bg-yellow-950/50 border border-yellow-800 rounded-lg px-4 py-3 mb-4 text-xs text-yellow-300 leading-relaxed">
+              <p className="font-semibold mb-1">⚠️ Disclaimer</p>
+              <p>
+                Sharing your phone number is <strong>entirely voluntary</strong>. Once sent, it is
+                visible to the other person and cannot be unsent. ViTenant is not responsible for
+                any misuse of personal contact information shared between users.
+              </p>
+            </div>
+
+            <input
+              type="tel"
+              value={phoneInput}
+              onChange={(e) => setPhoneInput(e.target.value)}
+              placeholder="e.g. +91 98765 43210"
+              className="input w-full mb-4"
+              maxLength={20}
+              autoFocus
+            />
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => { setShowPhoneModal(false); setPhoneInput(""); }}
+                className="btn-secondary flex-1 py-2.5"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={sendPhoneNumber}
+                disabled={phoneSending || !phoneInput.trim()}
+                className="btn-primary flex-1 py-2.5"
+              >
+                {phoneSending ? "Sending…" : "Share"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

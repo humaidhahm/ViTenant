@@ -49,6 +49,9 @@ export function GlobalChatPopup() {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [showPhoneModal, setShowPhoneModal] = useState(false);
+  const [phoneInput, setPhoneInput] = useState("");
+  const [phoneSending, setPhoneSending] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -144,7 +147,24 @@ export function GlobalChatPopup() {
     }
     setSending(false);
   }
-
+  // ── Send phone number ─────────────────────────────────────────
+  async function sendPhoneNumber() {
+    if (!phoneInput.trim() || !activeConv) return;
+    setPhoneSending(true);
+    const content = `📱__PHONE__:${phoneInput.trim()}`;
+    const res = await fetch(`/api/conversations/${activeConv.id}/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content }),
+    });
+    if (res.ok) {
+      const msg = await res.json();
+      setMessages((prev) => (prev.find((m) => m.id === msg.id) ? prev : [...prev, msg]));
+    }
+    setPhoneSending(false);
+    setShowPhoneModal(false);
+    setPhoneInput("");
+  }
   // ── Open a conversation ───────────────────────────────────────────
   function openConversation(conv: Conversation) {
     setLastSeen(conv.id);
@@ -179,7 +199,7 @@ export function GlobalChatPopup() {
       {/* ── Popup panel ─────────────────────────────────────────── */}
       {open && (
         <div
-          className="w-80 sm:w-96 rounded-2xl shadow-2xl border border-slate-700 bg-slate-950 flex flex-col overflow-hidden"
+          className="w-80 sm:w-96 rounded-2xl shadow-2xl border border-slate-700 bg-slate-950 flex flex-col overflow-hidden relative"
           style={{ height: 480 }}
         >
           {/* Header */}
@@ -308,7 +328,17 @@ export function GlobalChatPopup() {
                           </p>
                         )}
                         <p className="whitespace-pre-wrap break-words leading-snug">
-                          {msg.content}
+                          {msg.content.startsWith("📱__PHONE__:") ? (
+                            <span className="flex items-center gap-2">
+                              <span className="text-lg">📱</span>
+                              <span>
+                                <span className="block text-xs font-semibold opacity-75 mb-0.5">Phone Number</span>
+                                <span className="font-mono font-bold tracking-wide">
+                                  {msg.content.replace("📱__PHONE__:", "")}
+                                </span>
+                              </span>
+                            </span>
+                          ) : msg.content}
                         </p>
                         <p
                           className={`text-xs mt-0.5 ${
@@ -332,6 +362,14 @@ export function GlobalChatPopup() {
                 onSubmit={sendMessage}
                 className="flex gap-2 px-3 py-3 border-t border-slate-800 shrink-0"
               >
+                <button
+                  type="button"
+                  onClick={() => setShowPhoneModal(true)}
+                  className="shrink-0 text-slate-400 hover:text-green-400 transition-colors text-base"
+                  title="Share phone number"
+                >
+                  📱
+                </button>
                 <input
                   ref={inputRef}
                   value={input}
@@ -349,6 +387,47 @@ export function GlobalChatPopup() {
                   {sending ? "…" : "↑"}
                 </button>
               </form>
+
+              {/* Phone number modal */}
+              {showPhoneModal && (
+                <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/70 backdrop-blur-sm rounded-2xl px-4">
+                  <div className="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full shadow-2xl">
+                    <div className="text-2xl mb-2 text-center">📱</div>
+                    <h3 className="text-white font-bold text-base text-center mb-3">Share Phone Number</h3>
+                    <div className="bg-yellow-950/60 border border-yellow-800 rounded-lg px-3 py-2.5 mb-3 text-xs text-yellow-300 leading-relaxed">
+                      <p className="font-semibold mb-1">⚠️ Disclaimer</p>
+                      <p>
+                        Sharing is <strong>voluntary</strong>. Once sent it cannot be unsent.
+                        ViTenant is not responsible for misuse of contact info shared between users.
+                      </p>
+                    </div>
+                    <input
+                      type="tel"
+                      value={phoneInput}
+                      onChange={(e) => setPhoneInput(e.target.value)}
+                      placeholder="e.g. +91 98765 43210"
+                      className="w-full bg-slate-800 text-white text-sm rounded-xl px-3 py-2 outline-none focus:ring-1 focus:ring-blue-600 placeholder-slate-600 mb-3"
+                      maxLength={20}
+                      autoFocus
+                    />
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => { setShowPhoneModal(false); setPhoneInput(""); }}
+                        className="flex-1 py-2 rounded-xl border border-slate-600 text-slate-300 text-sm hover:bg-slate-800 transition-colors"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={sendPhoneNumber}
+                        disabled={phoneSending || !phoneInput.trim()}
+                        className="flex-1 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white text-sm font-medium transition-colors"
+                      >
+                        {phoneSending ? "…" : "Share"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </>
           )}
         </div>
