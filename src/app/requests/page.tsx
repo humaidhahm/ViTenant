@@ -16,7 +16,7 @@ export default async function RequestsPage() {
       where: { receiverId: userId },
       include: {
         listing: { select: { id: true, title: true } },
-        sender: { select: { alias: true } },
+        sender: { select: { alias: true, gender: true, yearOfStudy: true, isNri: true, branch: true, bio: true } },
       },
       orderBy: { createdAt: "desc" },
     }),
@@ -57,13 +57,39 @@ export default async function RequestsPage() {
                         <span className="text-blue-400 font-mono text-sm">{r.sender.alias}</span>
                         <StatusBadge status={r.status} />
                       </div>
+                      {/* Sender profile details */}
+                      <div className="flex flex-wrap gap-2 my-2">
+                        {r.sender.gender && (
+                          <span className="text-xs bg-slate-800 border border-slate-700 text-slate-300 px-2 py-0.5 rounded-full">
+                            {r.sender.gender}
+                          </span>
+                        )}
+                        {r.sender.yearOfStudy && (
+                          <span className="text-xs bg-slate-800 border border-slate-700 text-slate-300 px-2 py-0.5 rounded-full">
+                            Year {r.sender.yearOfStudy}
+                          </span>
+                        )}
+                        {r.sender.branch && (
+                          <span className="text-xs bg-slate-800 border border-slate-700 text-slate-300 px-2 py-0.5 rounded-full">
+                            {r.sender.branch}
+                          </span>
+                        )}
+                        {r.sender.isNri && (
+                          <span className="text-xs bg-amber-950 border border-amber-800 text-amber-300 px-2 py-0.5 rounded-full">
+                            NRI
+                          </span>
+                        )}
+                      </div>
+                      {r.sender.bio && (
+                        <p className="text-slate-500 text-xs italic mb-2">&ldquo;{r.sender.bio}&rdquo;</p>
+                      )}
                       <Link
                         href={`/listings/${r.listing.id}`}
                         className="text-slate-300 text-sm hover:text-white"
                       >
                         {r.listing.title}
                       </Link>
-                      <p className="text-slate-400 text-sm mt-2 italic">"{r.message}"</p>
+                      <p className="text-slate-400 text-sm mt-2 italic">&ldquo;{r.message}&rdquo;</p>
                       <p className="text-xs text-slate-600 mt-1">
                         {new Date(r.createdAt).toLocaleDateString("en-IN")}
                       </p>
