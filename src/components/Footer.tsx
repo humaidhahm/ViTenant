@@ -24,6 +24,9 @@ export function Footer() {
           <Link href="/settings/privacy" className="hover:text-slate-300 transition-colors">
             Settings
           </Link>
+          <Link href="/terms" className="hover:text-slate-300 transition-colors">
+            Terms &amp; Privacy
+          </Link>
         </div>
       </div>
     </footer>

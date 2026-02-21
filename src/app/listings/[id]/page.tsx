@@ -136,6 +136,7 @@ export default async function ListingDetailPage({ params }: Props) {
               listingId={listing.id}
               bedsTotal={listing.bedsTotal}
               bedsFilled={listing.bedsFilled}
+              description={listing.description}
             />
           ) : session?.user ? (
             <div className="card">

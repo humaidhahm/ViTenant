@@ -33,6 +33,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     data: {
       ...(body.isActive !== undefined && { isActive: body.isActive }),
       ...(body.bedsFilled !== undefined && { bedsFilled: body.bedsFilled }),
+      ...(body.bedsTotal !== undefined && { bedsTotal: body.bedsTotal }),
       ...(body.title !== undefined && { title: body.title }),
       ...(body.description !== undefined && { description: body.description }),
     },
