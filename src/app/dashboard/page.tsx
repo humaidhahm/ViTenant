@@ -14,12 +14,10 @@ export default async function DashboardPage() {
 
   const userId = session.user.id;
 
-  const [user, myListings, pendingRequests, conversations, myAcceptedSlots, myListingsWithTenants] = await Promise.all([
+  // NOTE: myListingsWithTenants already covers everything myListings used to
+  // provide — merging them saves a round-trip to the database.
+  const [user, pendingRequests, conversations, myAcceptedSlots, myListingsWithTenants] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId }, select: { alias: true, verified: true, isNri: true } }),
-    prisma.listing.findMany({
-      where: { ownerId: userId, isActive: true },
-      orderBy: { createdAt: "desc" },
-    }),
     prisma.joinRequest.findMany({
       where: { receiverId: userId, status: "pending" },
       include: { listing: true, sender: { select: { alias: true } } },
@@ -53,7 +51,7 @@ export default async function DashboardPage() {
   ]);
 
   const isNewUser =
-    myListings.length === 0 && pendingRequests.length === 0 && conversations.length === 0 && myAcceptedSlots.length === 0;
+    myListingsWithTenants.length === 0 && pendingRequests.length === 0 && conversations.length === 0 && myAcceptedSlots.length === 0;
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-10">

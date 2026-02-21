@@ -14,7 +14,12 @@ export async function GET(_req: NextRequest, { params }: Params) {
     include: { owner: { select: { alias: true } } },
   });
   if (!listing) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  return NextResponse.json(listing);
+  return NextResponse.json(listing, {
+    headers: {
+      // Individual listings can be cached briefly at the edge
+      "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60",
+    },
+  });
 }
 
 export async function PATCH(req: NextRequest, { params }: Params) {

@@ -1,9 +1,17 @@
 import Pusher from "pusher";
 
-export const pusherServer = new Pusher({
-  appId: process.env.PUSHER_APP_ID!,
-  key: process.env.PUSHER_KEY!,
-  secret: process.env.PUSHER_SECRET!,
-  cluster: process.env.PUSHER_CLUSTER!,
-  useTLS: true,
-});
+// Global singleton — prevents multiple Pusher server instances during dev
+// hot-reloads (same pattern as the Prisma singleton).
+const globalForPusher = globalThis as unknown as { pusherServer: Pusher };
+
+export const pusherServer =
+  globalForPusher.pusherServer ??
+  new Pusher({
+    appId: process.env.PUSHER_APP_ID!,
+    key: process.env.PUSHER_KEY!,
+    secret: process.env.PUSHER_SECRET!,
+    cluster: process.env.PUSHER_CLUSTER!,
+    useTLS: true,
+  });
+
+if (process.env.NODE_ENV !== "production") globalForPusher.pusherServer = pusherServer;

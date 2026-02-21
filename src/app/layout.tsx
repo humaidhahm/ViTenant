@@ -7,7 +7,7 @@ import { GlobalChatPopup } from "@/components/GlobalChatPopup";
 import { Footer } from "@/components/Footer";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   title: "ViTenant – VIT Roommate Finder",

@@ -4,21 +4,60 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
 import { generateAlias } from "@/lib/alias";
 import { Adapter } from "next-auth/adapters";
+import { randomUUID } from "crypto";
 
-// Wrap the adapter so new users always get an alias at creation time
+// Wrap the adapter so new users always get an alias at creation time.
+// NOTE: We override createUser and linkAccount with direct Prisma calls instead
+// of delegating to baseAdapter, because @auth/prisma-adapter v2 is designed for
+// Auth.js v5 and passes extra fields (e.g. refresh_token_expires_in) that our
+// next-auth v4 schema doesn't have — causing Prisma to throw OAuthCreateAccount.
 const baseAdapter = PrismaAdapter(prisma) as Adapter;
 const customAdapter: Adapter = {
   ...baseAdapter,
+
   async createUser(data: Parameters<NonNullable<Adapter["createUser"]>>[0]) {
+    // Generate a unique alias
     let alias = "";
     let attempts = 0;
     while (attempts < 20) {
-      alias = generateAlias();
-      const conflict = await prisma.user.findUnique({ where: { alias } });
-      if (!conflict) break;
+      const candidate = generateAlias();
+      const conflict = await prisma.user.findUnique({ where: { alias: candidate } });
+      if (!conflict) { alias = candidate; break; }
       attempts++;
     }
-    return baseAdapter.createUser!({ ...data, alias, verified: true } as any);
+    // UUID fallback — guaranteed unique, user can change it later in Settings
+    if (!alias) alias = `VIT_${randomUUID().replace(/-/g, "").slice(0, 10)}`;
+
+    // Write directly — avoids v2 adapter injecting unknown fields into Prisma
+    return prisma.user.create({
+      data: {
+        email: data.email,
+        emailVerified: data.emailVerified ?? null,
+        alias,
+        verified: true,
+      },
+    }) as any;
+  },
+
+  async linkAccount(account: Parameters<NonNullable<Adapter["linkAccount"]>>[0]) {
+    // Explicitly pick only the fields our Account schema defines so that any
+    // extra fields the v2 adapter injects (e.g. refresh_token_expires_in) are
+    // silently dropped instead of causing a Prisma unknown-field error.
+    await prisma.account.create({
+      data: {
+        userId:            account.userId,
+        type:              account.type,
+        provider:          account.provider,
+        providerAccountId: account.providerAccountId,
+        refresh_token:     account.refresh_token   ?? null,
+        access_token:      account.access_token    ?? null,
+        expires_at:        account.expires_at      ?? null,
+        token_type:        account.token_type      ?? null,
+        scope:             account.scope           ?? null,
+        id_token:          account.id_token        ?? null,
+        session_state:     (account.session_state as string | null) ?? null,
+      },
+    });
   },
 };
 

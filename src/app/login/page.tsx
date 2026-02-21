@@ -1,13 +1,26 @@
 ﻿"use client";
 import { signIn, useSession } from "next-auth/react";
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
-export default function LoginPage() {
+function LoginContent() {
   const { data: session, status } = useSession();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  // Map NextAuth error codes to human-readable messages
+  useEffect(() => {
+    const err = searchParams.get("error");
+    if (err === "AccessDenied") {
+      setError("Only @vitstudent.ac.in Google accounts are allowed. Please sign in with your VIT email.");
+    } else if (err === "OAuthCreateAccount") {
+      setError("We couldn't create your account. Please try signing in again. If this keeps happening, contact support.");
+    } else if (err) {
+      setError("Sign-in failed. Please try again.");
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (status === "authenticated") {
@@ -77,5 +90,18 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+// Suspense wrapper required because LoginContent uses useSearchParams()
+export default function LoginPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="w-7 h-7 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+      </div>
+    }>
+      <LoginContent />
+    </Suspense>
   );
 }

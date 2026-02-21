@@ -35,6 +35,9 @@ export function ChatWindow({
   const [phoneInput, setPhoneInput] = useState("");
   const [phoneSending, setPhoneSending] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+  // True once a Pusher WebSocket subscription is active — suppresses the
+  // fallback polling interval so we don’t make redundant API calls.
+  const pusherActiveRef = useRef(false);
   const router = useRouter();
 
   // Scroll to bottom on new messages
@@ -42,32 +45,8 @@ export function ChatWindow({
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // ── Poll for new messages every 3s (smart merge — never wipes optimistic) ──
-  useEffect(() => {
-    const interval = setInterval(async () => {
-      const res = await fetch(`/api/conversations/${conversationId}/messages`);
-      if (!res.ok) return;
-      const data: Array<{ id: string; content: string; createdAt: string; sender: { alias: string } }> = await res.json();
-      setMessages((prev) => {
-        // Keep temp (optimistic) messages; add any real ones not yet present
-        const realIds = new Set(data.map((m) => m.id));
-        const temps = prev.filter((m) => m.id.startsWith("temp-"));
-        const merged = data.map((m) => ({
-          id: m.id,
-          content: m.content,
-          createdAt: m.createdAt,
-          senderAlias: m.sender.alias,
-          isOwn: m.sender.alias === currentUserAlias,
-        }));
-        // Append any optimistic messages that haven't been confirmed yet
-        const pendingTemps = temps.filter((t) => !realIds.has(t.id));
-        return [...merged, ...pendingTemps];
-      });
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [conversationId, currentUserAlias]);
-
-  // Pusher realtime (used if env vars are set)
+  // ── Pusher realtime (used if env vars are set) — must be set up before the
+  //    polling interval so the ref is flipped before the first poll fires. ──
   useEffect(() => {
     const key = process.env.NEXT_PUBLIC_PUSHER_KEY;
     const cluster = process.env.NEXT_PUBLIC_PUSHER_CLUSTER;
@@ -78,6 +57,7 @@ export function ChatWindow({
       const PusherClient = (await import("pusher-js")).default;
       pusherClient = new PusherClient(key!, { cluster: cluster! });
       const channel = pusherClient.subscribe(`conversation-${conversationId}`);
+      pusherActiveRef.current = true; // disable fallback poll
       channel.bind("new-message", (data: any) => {
         setMessages((prev) => {
           if (prev.find((m) => m.id === data.id)) return prev;
@@ -95,7 +75,36 @@ export function ChatWindow({
       });
     }
     setupPusher();
-    return () => pusherClient?.unsubscribe(`conversation-${conversationId}`);
+    return () => {
+      pusherActiveRef.current = false;
+      pusherClient?.unsubscribe(`conversation-${conversationId}`);
+    };
+  }, [conversationId, currentUserAlias]);
+
+  // ── Fallback poll every 3 s — skipped when Pusher WebSocket is active ──
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      if (pusherActiveRef.current) return; // Pusher handles real-time, skip
+      const res = await fetch(`/api/conversations/${conversationId}/messages`);
+      if (!res.ok) return;
+      const data: Array<{ id: string; content: string; createdAt: string; sender: { alias: string } }> = await res.json();
+      setMessages((prev) => {
+        // Keep temp (optimistic) messages; add any real ones not yet present
+        const realIds = new Set(data.map((m) => m.id));
+        const temps = prev.filter((m) => m.id.startsWith("temp-"));
+        const merged = data.map((m) => ({
+          id: m.id,
+          content: m.content,
+          createdAt: m.createdAt,
+          senderAlias: m.sender.alias,
+          isOwn: m.sender.alias === currentUserAlias,
+        }));
+        // Append any optimistic messages that haven’t been confirmed yet
+        const pendingTemps = temps.filter((t) => !realIds.has(t.id));
+        return [...merged, ...pendingTemps];
+      });
+    }, 3000);
+    return () => clearInterval(interval);
   }, [conversationId, currentUserAlias]);
 
   async function sendMessage(e: React.FormEvent) {

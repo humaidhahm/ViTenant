@@ -58,7 +58,7 @@ export default function TermsPage() {
           <ul className="list-disc list-inside space-y-1.5 text-slate-400">
             <li>To provide and operate the platform (authentication, listings, chat).</li>
             <li>To match room seekers with room posters.</li>
-            <li>To send transactional emails (e.g., OTP codes) — no marketing emails.</li>
+            <li>To send transactional emails (e.g., join request and acceptance notifications) — no marketing emails.</li>
           </ul>
           <p className="mt-3">
             We do <span className="text-white font-medium">not</span> sell, rent, or share your

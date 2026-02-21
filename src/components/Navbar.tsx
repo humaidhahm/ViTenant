@@ -65,7 +65,7 @@ export function Navbar() {
               <Link href="/listings" className="text-slate-300 hover:text-white transition-colors">
                 Browse
               </Link>
-              <Link href="/signup" className="text-sm text-slate-300 border border-slate-600 hover:border-slate-400 hover:text-white transition-colors px-4 py-2 rounded-lg">
+              <Link href="/login" className="text-sm text-slate-300 border border-slate-600 hover:border-slate-400 hover:text-white transition-colors px-4 py-2 rounded-lg">
                 Sign up
               </Link>
               <Link href="/login" className="btn-primary text-sm">
@@ -111,7 +111,7 @@ export function Navbar() {
           ) : (
             <>
               <Link href="/listings" className="block text-slate-300" onClick={() => setMenuOpen(false)}>Browse</Link>
-              <Link href="/signup" className="block text-center border border-slate-600 text-slate-300 text-sm py-2 rounded-lg" onClick={() => setMenuOpen(false)}>Sign up</Link>
+              <Link href="/login" className="block text-center border border-slate-600 text-slate-300 text-sm py-2 rounded-lg" onClick={() => setMenuOpen(false)}>Sign up</Link>
               <Link href="/login" className="block btn-primary text-sm text-center" onClick={() => setMenuOpen(false)}>Sign in</Link>
             </>
           )}

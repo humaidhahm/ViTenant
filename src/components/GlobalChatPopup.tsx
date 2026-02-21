@@ -98,9 +98,9 @@ export function GlobalChatPopup() {
       if (res.ok) {
         const data = await res.json();
         setMessages(data);
-        // mark as read
+        // mark as read — this conversation contributed 1 to the count
         setLastSeen(convId);
-        setUnreadCount((prev) => Math.max(0, prev));
+        setUnreadCount((prev) => Math.max(0, prev - 1));
       }
     } finally {
       if (!silent) setLoadingMsgs(false);
@@ -202,13 +202,11 @@ export function GlobalChatPopup() {
   }
   // ── Open a conversation ───────────────────────────────────────────
   function openConversation(conv: Conversation) {
+    // Determine if this conversation was actually unread BEFORE marking it seen
+    const last = conv.messages[0];
+    const wasUnread = !!last && new Date(last.createdAt).getTime() > getLastSeen(conv.id);
     setLastSeen(conv.id);
-    setUnreadCount((prev) => {
-      // recompute after marking seen
-      const last = conv.messages[0];
-      if (last && new Date(last.createdAt).getTime() > 0) return Math.max(0, prev - 1);
-      return prev;
-    });
+    if (wasUnread) setUnreadCount((prev) => Math.max(0, prev - 1));
     setActiveConv(conv);
     setMessages([]);
     setView("chat");

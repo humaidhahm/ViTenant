@@ -42,7 +42,6 @@ model User {
   blocks        Block[]   @relation("BlockerBlocks")
   blockedBy     Block[]   @relation("BlockedBlocks")
   auditLogs     AuditLog[]
-  otpTokens     OtpToken[]
   joinRequestRateLimits JoinRequestRateLimit[]
 }
 
@@ -78,17 +77,6 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
-model OtpToken {
-  id        String   @id @default(cuid())
-  email     String
-  token     String
-  expires   DateTime
-  used      Boolean  @default(false)
-  createdAt DateTime @default(now())
-  userId    String?
-  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
 model Listing {
   id                  String   @id @default(cuid())
   ownerId             String
@@ -104,6 +92,10 @@ model Listing {
 
   owner        User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   joinRequests JoinRequest[]
+
+  // Indexes for hot queries
+  @@index([isActive, createdAt(sort: Desc)]) // browse: WHERE isActive=true ORDER BY createdAt DESC
+  @@index([ownerId, isActive])               // dashboard / my-listings
 }
 
 model JoinRequest {
@@ -118,6 +110,11 @@ model JoinRequest {
   listing     Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
   sender      User     @relation("SentRequests", fields: [senderId], references: [id], onDelete: Cascade)
   receiver    User     @relation("ReceivedRequests", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  // Indexes for hot queries
+  @@index([receiverId, status])              // requests page — received pending
+  @@index([senderId, status])                // requests page — sent; rate-limit check
+  @@index([listingId, senderId, status])     // duplicate-request guard
 }
 
 model Conversation {
@@ -132,6 +129,8 @@ model Conversation {
   messages    Message[]
 
   @@unique([initiatorId, participantId])
+  // participantId alone needs an index for the OR-based conversation lookup
+  @@index([participantId])
 }
 
 model Message {
@@ -144,6 +143,8 @@ model Message {
 
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt]) // message list ordered by time
 }
 
 model Report {
@@ -156,6 +157,8 @@ model Report {
 
   reporter   User     @relation("ReporterReports", fields: [reporterId], references: [id], onDelete: Cascade)
   reported   User     @relation("ReportedReports", fields: [reportedId], references: [id], onDelete: Cascade)
+
+  @@index([reportedId, resolved]) // auto-ban threshold count
 }
 
 model Block {
@@ -180,6 +183,8 @@ model AuditLog {
   createdAt   DateTime @default(now())
 
   user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId]) // look up audit logs by user
 }
 
 model JoinRequestRateLimit {

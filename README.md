@@ -71,9 +71,8 @@ Visit http://localhost:3000
 | Route | Description |
 |-------|-------------|
 | `/` | Landing page |
-| `/login` | Sign in with VIT email |
-| `/signup` | Create account |
-| `/verify-email` | Email verification notice |
+| `/login` | Sign in with Google (@vitstudent.ac.in only) |
+| `/signup` | Redirects to login |
 | `/dashboard` | User dashboard |
 | `/listings` | Browse room listings |
 | `/listings/create` | Post a new listing |

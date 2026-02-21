@@ -38,7 +38,13 @@ export async function GET(req: NextRequest) {
     orderBy: { createdAt: "desc" },
   });
 
-  return NextResponse.json(listings);
+  return NextResponse.json(listings, {
+    headers: {
+      // Cache for 30 s at the edge; serve stale for up to 60 s while
+      // revalidating in the background — keeps the list feeling snappy.
+      "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60",
+    },
+  });
 }
 
 export async function POST(req: NextRequest) {
