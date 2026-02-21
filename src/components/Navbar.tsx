@@ -40,15 +40,20 @@ export function Navbar() {
                 🐛 Report Bug
               </Link>
               <div className="flex items-center gap-3 pl-3 border-l border-slate-700">
-                <Link
-                  href="/settings/privacy"
-                  className="text-sm text-blue-400 font-mono hover:text-blue-300"
-                >
-                  {(session?.user as any)?.alias ?? session?.user?.email}
-                </Link>
+                <div className="flex flex-col items-end">
+                  <span className="text-sm text-blue-400 font-mono">
+                    {(session?.user as any)?.alias ?? session?.user?.email}
+                  </span>
+                  <Link
+                    href="/settings/privacy"
+                    className="text-xs text-slate-500 hover:text-slate-300 leading-none mt-0.5 transition-colors"
+                  >
+                    Edit profile →
+                  </Link>
+                </div>
                 <button
                   onClick={() => signOut({ callbackUrl: "/" })}
-                  className="text-sm text-slate-400 hover:text-red-400 transition-colors"
+                  className="text-sm text-red-500 hover:text-red-400 transition-colors"
                 >
                   Sign out
                 </button>

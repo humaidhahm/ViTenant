@@ -17,35 +17,32 @@ export default async function ListingsPage({
   const session = await getServerSession(authOptions);
   const { q, location } = sp;
 
-  // Fetch current user's NRI status
-  let currentUserIsNri = false;
-  if (session?.user?.id) {
-    const me = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: { isNri: true },
-    });
-    currentUserIsNri = me?.isNri ?? false;
-  }
-
-  const listings = await prisma.listing.findMany({
-    where: {
-      isActive: true,
-      ...(q
-        ? {
-            OR: [
-              { title: { contains: q, mode: "insensitive" } },
-              { roomConfiguration: { contains: q, mode: "insensitive" } },
-              { description: { contains: q, mode: "insensitive" } },
-            ],
-          }
-        : {}),
-      ...(location
-        ? { locationDescription: { contains: location, mode: "insensitive" } }
-        : {}),
-    },
-    include: { owner: { select: { alias: true, isNri: true } } },
-    orderBy: { createdAt: "desc" },
-  });
+  // Fetch NRI status and listings in parallel
+  const [meRow, listings] = await Promise.all([
+    session?.user?.id
+      ? prisma.user.findUnique({ where: { id: session.user.id }, select: { isNri: true } })
+      : Promise.resolve(null),
+    prisma.listing.findMany({
+      where: {
+        isActive: true,
+        ...(q
+          ? {
+              OR: [
+                { title: { contains: q, mode: "insensitive" } },
+                { roomConfiguration: { contains: q, mode: "insensitive" } },
+                { description: { contains: q, mode: "insensitive" } },
+              ],
+            }
+          : {}),
+        ...(location
+          ? { locationDescription: { contains: location, mode: "insensitive" } }
+          : {}),
+      },
+      include: { owner: { select: { alias: true, isNri: true } } },
+      orderBy: { createdAt: "desc" },
+    }),
+  ]);
+  const currentUserIsNri = meRow?.isNri ?? false;
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">

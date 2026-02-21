@@ -14,7 +14,7 @@ export default async function DashboardPage() {
   const userId = session.user.id;
 
   const [user, myListings, pendingRequests, conversations] = await Promise.all([
-    prisma.user.findUnique({ where: { id: userId } }),
+    prisma.user.findUnique({ where: { id: userId }, select: { alias: true, verified: true, isNri: true } }),
     prisma.listing.findMany({
       where: { ownerId: userId, isActive: true },
       orderBy: { createdAt: "desc" },
@@ -112,14 +112,6 @@ export default async function DashboardPage() {
           )}
         </div>
       </div>
-
-      {/* Quick actions */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
-        <QuickAction href="/listings" label="Browse Rooms" icon="🔍" />
-        <QuickAction href="/listings/create" label="Post a Room" icon="🏠" />
-        <QuickAction href="/chat" label="Open Chat" icon="💬" />
-        <QuickAction href="/settings/privacy" label="Privacy Settings" icon="⚙️" />
-      </div>
     </div>
   );
 }
@@ -132,17 +124,5 @@ function StatCard({ label, value, highlight }: { label: string; value: string | 
       </div>
       <div className="text-xs text-slate-400 mt-1">{label}</div>
     </div>
-  );
-}
-
-function QuickAction({ href, label, icon }: { href: string; label: string; icon: string }) {
-  return (
-    <Link
-      href={href}
-      className="card flex flex-col items-center justify-center gap-2 py-5 hover:border-slate-600 transition-colors text-center"
-    >
-      <span className="text-2xl">{icon}</span>
-      <span className="text-sm text-slate-300">{label}</span>
-    </Link>
   );
 }

@@ -1,27 +1,68 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+"use client";
+
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 
-export default async function ChatPage() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user) redirect("/login");
+interface ConvUser { id: string; alias: string; }
+interface Message { id: string; content: string; createdAt: string; }
+interface Conversation {
+  id: string;
+  initiatorId: string;
+  participantId: string;
+  initiator: ConvUser;
+  participant: ConvUser;
+  messages: Message[];
+}
 
-  const userId = session.user.id;
+function stripPhone(content: string) {
+  if (content.startsWith("📱__PHONE__:")) return "📱 Shared a phone number";
+  return content;
+}
 
-  const conversations = await prisma.conversation.findMany({
-    where: {
-      OR: [{ initiatorId: userId }, { participantId: userId }],
-      isActive: true,
-    },
-    include: {
-      initiator: { select: { id: true, alias: true } },
-      participant: { select: { id: true, alias: true } },
-      messages: { orderBy: { createdAt: "desc" }, take: 1 },
-    },
-    orderBy: { createdAt: "desc" },
-  });
+export default function ChatPage() {
+  const { data: session, status } = useSession();
+  const router = useRouter();
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchConversations = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
+    try {
+      const res = await fetch("/api/conversations");
+      if (res.ok) setConversations(await res.json());
+    } finally {
+      if (!silent) setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (status === "unauthenticated") { router.push("/login"); return; }
+    if (status === "authenticated") fetchConversations();
+  }, [status, router, fetchConversations]);
+
+  // Refresh every 10s silently & on window focus
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    const interval = setInterval(() => fetchConversations(true), 10000);
+    const onFocus = () => fetchConversations(true);
+    window.addEventListener("focus", onFocus);
+    return () => { clearInterval(interval); window.removeEventListener("focus", onFocus); };
+  }, [status, fetchConversations]);
+
+  if (status === "loading" || loading) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-10">
+        <div className="flex items-center gap-3 text-slate-400">
+          <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+          Loading messages…
+        </div>
+      </div>
+    );
+  }
+
+  const userId = (session?.user as any)?.id;
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-10">
@@ -53,15 +94,13 @@ export default async function ChatPage() {
                 <div className="flex-1 min-w-0">
                   <p className="text-blue-400 font-mono font-medium">{other.alias}</p>
                   {lastMsg ? (
-                    <p className="text-slate-400 text-sm truncate">{lastMsg.content}</p>
+                    <p className="text-slate-400 text-sm truncate">{stripPhone(lastMsg.content)}</p>
                   ) : (
                     <p className="text-slate-600 text-sm italic">No messages yet</p>
                   )}
                 </div>
                 <div className="shrink-0 text-xs text-slate-600">
-                  {lastMsg
-                    ? new Date(lastMsg.createdAt).toLocaleDateString("en-IN")
-                    : ""}
+                  {lastMsg ? new Date(lastMsg.createdAt).toLocaleDateString("en-IN") : ""}
                 </div>
               </Link>
             );

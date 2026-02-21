@@ -1,10 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  experimental: {},
-  images: {
-    domains: [],
-  },
+  compress: true,
+  poweredByHeader: false,
 };
 
 export default nextConfig;

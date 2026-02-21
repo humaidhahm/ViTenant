@@ -47,7 +47,6 @@ export function GlobalChatPopup() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loadingMsgs, setLoadingMsgs] = useState(false);
   const [input, setInput] = useState("");
-  const [sending, setSending] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [showPhoneModal, setShowPhoneModal] = useState(false);
   const [phoneInput, setPhoneInput] = useState("");
@@ -91,18 +90,19 @@ export function GlobalChatPopup() {
   }, [status]);
 
   // ── Fetch messages for active conversation ───────────────────────
-  const fetchMessages = useCallback(async (convId: string) => {
-    setLoadingMsgs(true);
+  const fetchMessages = useCallback(async (convId: string, silent = false) => {
+    if (!silent) setLoadingMsgs(true);
     try {
       const res = await fetch(`/api/conversations/${convId}/messages`);
       if (res.ok) {
-        setMessages(await res.json());
+        const data = await res.json();
+        setMessages(data);
         // mark as read
         setLastSeen(convId);
         setUnreadCount((prev) => Math.max(0, prev));
       }
     } finally {
-      setLoadingMsgs(false);
+      if (!silent) setLoadingMsgs(false);
     }
   }, []);
 
@@ -125,17 +125,35 @@ export function GlobalChatPopup() {
   // ── Poll messages every 5s when chat view is active ──────────────
   useEffect(() => {
     if (!activeConv || view !== "chat") return;
-    const interval = setInterval(() => fetchMessages(activeConv.id), 5000);
+    const interval = setInterval(async () => {
+      const res = await fetch(`/api/conversations/${activeConv.id}/messages`);
+      if (!res.ok) return;
+      const data: Message[] = await res.json();
+      setMessages((prev) => {
+        // Keep any un-confirmed optimistic (temp-*) messages
+        const realIds = new Set(data.map((m) => m.id));
+        const pendingTemps = prev.filter((m) => m.id.startsWith("temp-") && !realIds.has(m.id));
+        return [...data, ...pendingTemps];
+      });
+      setLastSeen(activeConv.id);
+    }, 5000);
     return () => clearInterval(interval);
-  }, [activeConv, view, fetchMessages]);
+  }, [activeConv, view]);
 
   // ── Send message ──────────────────────────────────────────────────
   async function sendMessage(e: React.FormEvent) {
     e.preventDefault();
     if (!input.trim() || !activeConv) return;
-    setSending(true);
     const content = input.trim();
     setInput("");
+
+    // Optimistic update — show immediately
+    const tempId = `temp-${Date.now()}`;
+    setMessages((prev) => [
+      ...prev,
+      { id: tempId, content, createdAt: new Date().toISOString(), sender: { alias: currentAlias ?? "" } },
+    ]);
+
     const res = await fetch(`/api/conversations/${activeConv.id}/messages`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -143,27 +161,43 @@ export function GlobalChatPopup() {
     });
     if (res.ok) {
       const msg = await res.json();
-      setMessages((prev) => (prev.find((m) => m.id === msg.id) ? prev : [...prev, msg]));
+      // Replace temp with real message
+      setMessages((prev) =>
+        prev.map((m) => (m.id === tempId ? msg : m))
+      );
+    } else {
+      // Remove optimistic message on failure
+      setMessages((prev) => prev.filter((m) => m.id !== tempId));
     }
-    setSending(false);
   }
   // ── Send phone number ─────────────────────────────────────────
   async function sendPhoneNumber() {
     if (!phoneInput.trim() || !activeConv) return;
     setPhoneSending(true);
     const content = `📱__PHONE__:${phoneInput.trim()}`;
-    const res = await fetch(`/api/conversations/${activeConv.id}/messages`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content }),
-    });
-    if (res.ok) {
-      const msg = await res.json();
-      setMessages((prev) => (prev.find((m) => m.id === msg.id) ? prev : [...prev, msg]));
+    try {
+      const res = await fetch(`/api/conversations/${activeConv.id}/messages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content }),
+      });
+      if (res.status === 401) {
+        // Session expired — don't crash, just close modal
+        setShowPhoneModal(false);
+        setPhoneInput("");
+        return;
+      }
+      if (res.ok) {
+        const msg = await res.json();
+        setMessages((prev) => (prev.find((m) => m.id === msg.id) ? prev : [...prev, msg]));
+      }
+    } catch {
+      // Network error — silently ignore, don't log out
+    } finally {
+      setPhoneSending(false);
+      setShowPhoneModal(false);
+      setPhoneInput("");
     }
-    setPhoneSending(false);
-    setShowPhoneModal(false);
-    setPhoneInput("");
   }
   // ── Open a conversation ───────────────────────────────────────────
   function openConversation(conv: Conversation) {
@@ -237,7 +271,7 @@ export function GlobalChatPopup() {
 
           {/* ── List view ──────────────────────────────────────── */}
           {view === "list" && (
-            <div className="flex-1 overflow-y-auto">
+            <div className="flex-1 overflow-y-auto chat-scroll">
               {loadingConvs ? (
                 <div className="flex items-center justify-center h-full text-slate-500 text-sm">
                   Loading…
@@ -302,7 +336,7 @@ export function GlobalChatPopup() {
               </div>
 
               {/* Messages */}
-              <div className="flex-1 overflow-y-auto px-3 py-3 space-y-2">
+              <div className="flex-1 overflow-y-auto chat-scroll px-3 py-3 space-y-2">
                 {loadingMsgs ? (
                   <div className="flex items-center justify-center h-full text-slate-500 text-sm">
                     Loading…
@@ -377,14 +411,13 @@ export function GlobalChatPopup() {
                   placeholder="Type a message…"
                   className="flex-1 bg-slate-800 text-white text-sm rounded-xl px-3 py-2 outline-none focus:ring-1 focus:ring-blue-600 placeholder-slate-600"
                   maxLength={2000}
-                  disabled={sending}
                 />
                 <button
                   type="submit"
-                  disabled={sending || !input.trim()}
+                  disabled={!input.trim()}
                   className="bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white rounded-xl px-4 py-2 text-sm font-medium transition-colors shrink-0"
                 >
-                  {sending ? "…" : "↑"}
+                  ↑
                 </button>
               </form>
 

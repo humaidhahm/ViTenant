@@ -29,7 +29,6 @@ export function ChatWindow({
 }: Props) {
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [input, setInput] = useState("");
-  const [sending, setSending] = useState(false);
   const [showActions, setShowActions] = useState(false);
   const [showPhoneModal, setShowPhoneModal] = useState(false);
   const [phoneInput, setPhoneInput] = useState("");
@@ -37,12 +36,37 @@ export function ChatWindow({
   const bottomRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  // Scroll to bottom
+  // Scroll to bottom on new messages
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Pusher realtime subscription
+  // ── Poll for new messages every 3s (smart merge — never wipes optimistic) ──
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      const res = await fetch(`/api/conversations/${conversationId}/messages`);
+      if (!res.ok) return;
+      const data: Array<{ id: string; content: string; createdAt: string; sender: { alias: string } }> = await res.json();
+      setMessages((prev) => {
+        // Keep temp (optimistic) messages; add any real ones not yet present
+        const realIds = new Set(data.map((m) => m.id));
+        const temps = prev.filter((m) => m.id.startsWith("temp-"));
+        const merged = data.map((m) => ({
+          id: m.id,
+          content: m.content,
+          createdAt: m.createdAt,
+          senderAlias: m.sender.alias,
+          isOwn: m.sender.alias === currentUserAlias,
+        }));
+        // Append any optimistic messages that haven't been confirmed yet
+        const pendingTemps = temps.filter((t) => !realIds.has(t.id));
+        return [...merged, ...pendingTemps];
+      });
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [conversationId, currentUserAlias]);
+
+  // Pusher realtime (used if env vars are set)
   useEffect(() => {
     const key = process.env.NEXT_PUBLIC_PUSHER_KEY;
     const cluster = process.env.NEXT_PUBLIC_PUSHER_CLUSTER;
@@ -70,17 +94,25 @@ export function ChatWindow({
       });
     }
     setupPusher();
-    return () => {
-      pusherClient?.unsubscribe(`conversation-${conversationId}`);
-    };
+    return () => pusherClient?.unsubscribe(`conversation-${conversationId}`);
   }, [conversationId, currentUserAlias]);
 
   async function sendMessage(e: React.FormEvent) {
     e.preventDefault();
     if (!input.trim()) return;
-    setSending(true);
     const content = input.trim();
     setInput("");
+
+    // Optimistic update — show immediately
+    const tempId = `temp-${Date.now()}`;
+    const optimistic: Message = {
+      id: tempId,
+      content,
+      createdAt: new Date().toISOString(),
+      senderAlias: currentUserAlias,
+      isOwn: true,
+    };
+    setMessages((prev) => [...prev, optimistic]);
 
     const res = await fetch(`/api/conversations/${conversationId}/messages`, {
       method: "POST",
@@ -90,21 +122,18 @@ export function ChatWindow({
 
     if (res.ok) {
       const msg = await res.json();
-      setMessages((prev) => {
-        if (prev.find((m) => m.id === msg.id)) return prev;
-        return [
-          ...prev,
-          {
-            id: msg.id,
-            content: msg.content,
-            createdAt: msg.createdAt,
-            senderAlias: msg.sender?.alias ?? currentUserAlias,
-            isOwn: true,
-          },
-        ];
-      });
+      // Replace optimistic message with real one
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === tempId
+            ? { id: msg.id, content: msg.content, createdAt: msg.createdAt, senderAlias: msg.sender?.alias ?? currentUserAlias, isOwn: true }
+            : m
+        )
+      );
+    } else {
+      // Remove optimistic message on failure
+      setMessages((prev) => prev.filter((m) => m.id !== tempId));
     }
-    setSending(false);
   }
 
   async function sendPhoneNumber() {
@@ -120,7 +149,9 @@ export function ChatWindow({
     if (res.ok) {
       const msg = await res.json();
       setMessages((prev) =>
-        prev.find((m) => m.id === msg.id) ? prev : [...prev, { ...msg, senderAlias: currentUserAlias, isOwn: true }]
+        prev.find((m) => m.id === msg.id)
+          ? prev
+          : [...prev, { id: msg.id, content: msg.content, createdAt: msg.createdAt, senderAlias: currentUserAlias, isOwn: true }]
       );
     }
     setPhoneSending(false);
@@ -260,11 +291,10 @@ export function ChatWindow({
           placeholder="Type a message…"
           className="input flex-1"
           maxLength={2000}
-          disabled={sending}
           autoFocus
         />
-        <button type="submit" disabled={sending || !input.trim()} className="btn-primary px-5">
-          {sending ? "…" : "Send"}
+        <button type="submit" disabled={!input.trim()} className="btn-primary px-5">
+          Send
         </button>
       </form>
 

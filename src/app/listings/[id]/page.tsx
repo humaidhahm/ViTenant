@@ -14,31 +14,28 @@ export default async function ListingDetailPage({ params }: Props) {
   const { id } = await params;
   const session = await getServerSession(authOptions);
 
-  const listing = await prisma.listing.findUnique({
-    where: { id },
-    include: {
-      owner: { select: { id: true, alias: true, isNri: true } },
-      joinRequests: session?.user
-        ? { where: { senderId: session.user.id } }
-        : false,
-    },
-  });
+  // Fetch listing and current user's NRI status in parallel
+  const [listing, meRow] = await Promise.all([
+    prisma.listing.findUnique({
+      where: { id },
+      include: {
+        owner: { select: { id: true, alias: true, isNri: true } },
+        joinRequests: session?.user
+          ? { where: { senderId: session.user.id } }
+          : false,
+      },
+    }),
+    session?.user?.id
+      ? prisma.user.findUnique({ where: { id: session.user.id }, select: { isNri: true } })
+      : Promise.resolve(null),
+  ]);
 
   if (!listing || !listing.isActive) notFound();
 
-  // Fetch current user's NRI status
-  let currentUserIsNri = false;
-  if (session?.user?.id) {
-    const me = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: { isNri: true },
-    });
-    currentUserIsNri = me?.isNri ?? false;
-  }
-
+  const currentUserIsNri = meRow?.isNri ?? false;
   const bedsAvailable = listing.bedsTotal - listing.bedsFilled;
   const isOwner = session?.user?.id === listing.owner.id;
-  const alreadyRequested = (listing.joinRequests as any)?.length > 0;
+  const alreadyRequested = Array.isArray(listing.joinRequests) && listing.joinRequests.length > 0;
   // NRI users cannot join non-NRI listings
   const nriBlocked = session?.user && currentUserIsNri && !listing.owner.isNri;
 
