@@ -36,6 +36,9 @@ export function Navbar() {
               <Link href="/chat" className="text-slate-300 hover:text-white transition-colors">
                 Chat
               </Link>
+              <Link href="/feedback" className="text-slate-400 hover:text-red-400 transition-colors text-sm">
+                🐛 Report Bug
+              </Link>
               <div className="flex items-center gap-3 pl-3 border-l border-slate-700">
                 <Link
                   href="/settings/privacy"
@@ -91,6 +94,7 @@ export function Navbar() {
               <Link href="/requests" className="block text-slate-300" onClick={() => setMenuOpen(false)}>Requests</Link>
               <Link href="/chat" className="block text-slate-300" onClick={() => setMenuOpen(false)}>Chat</Link>
               <Link href="/settings/privacy" className="block text-slate-300" onClick={() => setMenuOpen(false)}>Settings</Link>
+              <Link href="/feedback" className="block text-red-400 hover:text-red-300" onClick={() => setMenuOpen(false)}>🐛 Report a Bug</Link>
               <button onClick={() => signOut({ callbackUrl: "/" })} className="text-red-400 text-sm">
                 Sign out
               </button>
