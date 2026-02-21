@@ -1,5 +1,6 @@
 import { NextAuthOptions } from "next-auth";
 import EmailProvider from "next-auth/providers/email";
+import CredentialsProvider from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
 import { generateAlias } from "@/lib/alias";
@@ -18,6 +19,7 @@ export const authOptions: NextAuthOptions = {
         },
       },
       from: process.env.EMAIL_FROM,
+      maxAge: 24 * 60 * 60,
       async sendVerificationRequest({ identifier: email, url }) {
         // Only allow @vitstudent.ac.in
         if (!email.endsWith("@vitstudent.ac.in")) {
@@ -46,6 +48,50 @@ export const authOptions: NextAuthOptions = {
             </div>
           `,
         });
+      },
+    }),
+    // OTP-based sign-in
+    CredentialsProvider({
+      id: "otp",
+      name: "OTP",
+      credentials: {
+        email: { label: "Email", type: "email" },
+        otp: { label: "Code", type: "text" },
+      },
+      async authorize(credentials) {
+        if (!credentials?.email || !credentials?.otp) return null;
+        const otpToken = await prisma.otpToken.findFirst({
+          where: {
+            email: credentials.email,
+            token: credentials.otp,
+            used: false,
+            expires: { gt: new Date() },
+          },
+        });
+        if (!otpToken) return null;
+        // Mark token as used immediately
+        await prisma.otpToken.update({
+          where: { id: otpToken.id },
+          data: { used: true },
+        });
+        // Find the user — create them if new (OTP signup path)
+        const user = await prisma.user.findUnique({
+          where: { email: credentials.email },
+        });
+        if (user) return { id: user.id, email: user.email };
+        // New user — generate alias and create record
+        let alias = "";
+        let attempts = 0;
+        while (attempts < 20) {
+          alias = generateAlias();
+          const conflict = await prisma.user.findUnique({ where: { alias } });
+          if (!conflict) break;
+          attempts++;
+        }
+        const newUser = await prisma.user.create({
+          data: { email: credentials.email, alias, verified: true },
+        });
+        return { id: newUser.id, email: newUser.email };
       },
     }),
   ],
