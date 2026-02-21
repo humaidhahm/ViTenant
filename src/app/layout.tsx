@@ -13,6 +13,21 @@ export const metadata: Metadata = {
   title: "ViTenant – VIT Roommate Finder",
   description:
     "Find roommates at VIT anonymously and securely. Only for @vitstudent.ac.in students.",
+  metadataBase: new URL("https://vitenant.vercel.app"),
+  openGraph: {
+    title: "ViTenant – VIT Roommate Finder",
+    description:
+      "Find roommates at VIT anonymously. No real names, no phone numbers — just your campus alias. VIT students only.",
+    url: "https://vitenant.vercel.app",
+    siteName: "ViTenant",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "ViTenant – VIT Roommate Finder",
+    description:
+      "Find roommates at VIT anonymously. Only @vitstudent.ac.in emails allowed.",
+  },
 };
 
 export default function RootLayout({
