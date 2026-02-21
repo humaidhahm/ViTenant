@@ -26,18 +26,25 @@ export default async function ListingDetailPage({ params }: Props) {
       },
     }),
     session?.user?.id
-      ? prisma.user.findUnique({ where: { id: session.user.id }, select: { isNri: true } })
+      ? prisma.user.findUnique({ where: { id: session.user.id }, select: { isNri: true, gender: true } })
       : Promise.resolve(null),
   ]);
 
   if (!listing || !listing.isActive) notFound();
 
   const currentUserIsNri = meRow?.isNri ?? false;
+  const currentUserGender = meRow?.gender ?? null;
   const bedsAvailable = listing.bedsTotal - listing.bedsFilled;
   const isOwner = session?.user?.id === listing.owner.id;
   const alreadyRequested = Array.isArray(listing.joinRequests) && listing.joinRequests.some(r => r.status === "pending");
   const alreadyAccepted = Array.isArray(listing.joinRequests) && listing.joinRequests.some(r => r.status === "accepted");
   const nriBlocked = session?.user && currentUserIsNri && !listing.owner.isNri;
+  const isMensRoom = listing.roomConfiguration.includes("Men's Hostel");
+  const isLadiesRoom = listing.roomConfiguration.includes("Ladies Hostel");
+  const genderBlocked = session?.user && !isOwner && (
+    (isMensRoom && currentUserGender !== "Male") ||
+    (isLadiesRoom && currentUserGender !== "Female")
+  );
 
   // Fetch accepted tenants for owner view
   const acceptedTenants = isOwner
@@ -187,6 +194,18 @@ export default async function ListingDetailPage({ params }: Props) {
                   <p className="text-amber-400 font-medium text-sm mt-2">NRI Restriction</p>
                   <p className="text-slate-500 text-xs mt-1">
                     NRI students can only join rooms posted by other NRI students.
+                  </p>
+                </div>
+              ) : genderBlocked ? (
+                <div className="text-center py-3">
+                  <span className="text-2xl">🚫</span>
+                  <p className="text-red-400 font-medium text-sm mt-2">
+                    {isMensRoom ? "Men's Hostel only" : "Ladies Hostel only"}
+                  </p>
+                  <p className="text-slate-500 text-xs mt-1">
+                    {isMensRoom
+                      ? "This room is in a Men's Hostel and is only open to male students."
+                      : "This room is in a Ladies Hostel and is only open to female students."}
                   </p>
                 </div>
               ) : bedsAvailable > 0 || alreadyAccepted ? (

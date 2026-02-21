@@ -71,9 +71,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Unable to send request." }, { status: 403 });
   }
 
-  // NRI restriction: NRI users cannot join non-NRI listings
+  // NRI + gender restrictions
   const [sender, listing] = await Promise.all([
-    prisma.user.findUnique({ where: { id: userId }, select: { isNri: true } }),
+    prisma.user.findUnique({ where: { id: userId }, select: { isNri: true, gender: true } }),
     prisma.listing.findUnique({
       where: { id: listingId },
       include: { owner: { select: { isNri: true } } },
@@ -84,6 +84,24 @@ export async function POST(req: NextRequest) {
       { error: "NRI students can only send join requests to NRI rooms." },
       { status: 403 }
     );
+  }
+
+  // Gender restriction: Men's Hostel → Male only, Ladies Hostel → Female only
+  if (listing?.roomConfiguration) {
+    const isMensRoom = listing.roomConfiguration.includes("Men's Hostel");
+    const isLadiesRoom = listing.roomConfiguration.includes("Ladies Hostel");
+    if (isMensRoom && sender?.gender !== "Male") {
+      return NextResponse.json(
+        { error: "Only male students can join Men's Hostel rooms." },
+        { status: 403 }
+      );
+    }
+    if (isLadiesRoom && sender?.gender !== "Female") {
+      return NextResponse.json(
+        { error: "Only female students can join Ladies Hostel rooms." },
+        { status: 403 }
+      );
+    }
   }
 
   const request = await prisma.joinRequest.create({
