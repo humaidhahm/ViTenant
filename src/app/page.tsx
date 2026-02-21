@@ -34,7 +34,7 @@ export default async function HomePage() {
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           {!isLoggedIn && (
-            <Link href="/signup" className="btn-primary text-lg px-8 py-4">
+            <Link href="/login" className="btn-primary text-lg px-8 py-4">
               Get Started Free
             </Link>
           )}
@@ -112,7 +112,7 @@ export default async function HomePage() {
             Browse Rooms
           </Link>
         ) : (
-          <Link href="/signup" className="btn-primary text-lg px-10 py-4">
+          <Link href="/login" className="btn-primary text-lg px-10 py-4">
             Sign Up with VIT Email
           </Link>
         )}
