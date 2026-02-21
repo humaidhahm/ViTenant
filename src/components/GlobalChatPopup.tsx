@@ -20,6 +20,23 @@ interface Message {
 
 type View = "list" | "chat";
 
+// ── localStorage helpers for unread tracking ─────────────────────
+function getLastSeen(convId: string): number {
+  if (typeof window === "undefined") return 0;
+  return Number(localStorage.getItem(`vitenant_seen_${convId}`) ?? 0);
+}
+function setLastSeen(convId: string) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(`vitenant_seen_${convId}`, String(Date.now()));
+}
+function countUnread(conversations: Conversation[]): number {
+  return conversations.filter((c) => {
+    const last = c.messages[0];
+    if (!last) return false;
+    return new Date(last.createdAt).getTime() > getLastSeen(c.id);
+  }).length;
+}
+
 export function GlobalChatPopup() {
   const { data: session, status } = useSession();
   const [open, setOpen] = useState(false);
@@ -31,6 +48,7 @@ export function GlobalChatPopup() {
   const [loadingMsgs, setLoadingMsgs] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -41,7 +59,11 @@ export function GlobalChatPopup() {
     setLoadingConvs(true);
     try {
       const res = await fetch("/api/conversations");
-      if (res.ok) setConversations(await res.json());
+      if (res.ok) {
+        const data = await res.json();
+        setConversations(data);
+        setUnreadCount(countUnread(data));
+      }
     } finally {
       setLoadingConvs(false);
     }
@@ -51,12 +73,31 @@ export function GlobalChatPopup() {
     if (open && status === "authenticated") fetchConversations();
   }, [open, status, fetchConversations]);
 
+  // ── Poll for unread count every 30s even when popup is closed ──────────
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    const interval = setInterval(async () => {
+      const res = await fetch("/api/conversations");
+      if (res.ok) {
+        const data = await res.json();
+        setConversations(data);
+        setUnreadCount(countUnread(data));
+      }
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [status]);
+
   // ── Fetch messages for active conversation ───────────────────────
   const fetchMessages = useCallback(async (convId: string) => {
     setLoadingMsgs(true);
     try {
       const res = await fetch(`/api/conversations/${convId}/messages`);
-      if (res.ok) setMessages(await res.json());
+      if (res.ok) {
+        setMessages(await res.json());
+        // mark as read
+        setLastSeen(convId);
+        setUnreadCount((prev) => Math.max(0, prev));
+      }
     } finally {
       setLoadingMsgs(false);
     }
@@ -106,6 +147,13 @@ export function GlobalChatPopup() {
 
   // ── Open a conversation ───────────────────────────────────────────
   function openConversation(conv: Conversation) {
+    setLastSeen(conv.id);
+    setUnreadCount((prev) => {
+      // recompute after marking seen
+      const last = conv.messages[0];
+      if (last && new Date(last.createdAt).getTime() > 0) return Math.max(0, prev - 1);
+      return prev;
+    });
     setActiveConv(conv);
     setMessages([]);
     setView("chat");
@@ -309,9 +357,14 @@ export function GlobalChatPopup() {
       {/* ── Toggle button ──────────────────────────────────────────── */}
       <button
         onClick={() => setOpen((o) => !o)}
-        className="w-14 h-14 rounded-full bg-blue-600 hover:bg-blue-500 shadow-lg hover:shadow-blue-500/30 text-white flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95"
+        className="relative w-14 h-14 rounded-full bg-blue-600 hover:bg-blue-500 shadow-lg hover:shadow-blue-500/30 text-white flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95"
         aria-label="Toggle chat"
       >
+        {!open && unreadCount > 0 && (
+          <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center shadow-md">
+            {unreadCount > 9 ? "9+" : unreadCount}
+          </span>
+        )}
         {open ? (
           <svg
             xmlns="http://www.w3.org/2000/svg"

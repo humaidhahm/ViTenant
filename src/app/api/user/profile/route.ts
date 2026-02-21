@@ -31,7 +31,7 @@ export async function PATCH(req: NextRequest) {
   if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await req.json();
-  const { gender, yearOfStudy, branch, isNri, bio, regenAlias } = body;
+  const { gender, yearOfStudy, branch, isNri, bio, regenAlias, customAlias } = body;
 
   if (regenAlias) {
     const user = await prisma.user.findUnique({ where: { id: session.user.id } });
@@ -50,6 +50,27 @@ export async function PATCH(req: NextRequest) {
     const updated = await prisma.user.update({
       where: { id: session.user.id },
       data: { alias, aliasRegenCount: { increment: 1 } },
+    });
+    return NextResponse.json({ alias: updated.alias });
+  }
+
+  if (customAlias !== undefined) {
+    const trimmed = String(customAlias).trim();
+    if (!/^[a-zA-Z0-9_]{3,25}$/.test(trimmed)) {
+      return NextResponse.json(
+        { error: "Username must be 3–25 characters and contain only letters, numbers, or underscores." },
+        { status: 400 }
+      );
+    }
+    const conflict = await prisma.user.findFirst({
+      where: { alias: trimmed, NOT: { id: session.user.id } },
+    });
+    if (conflict) {
+      return NextResponse.json({ error: "That username is already taken." }, { status: 409 });
+    }
+    const updated = await prisma.user.update({
+      where: { id: session.user.id },
+      data: { alias: trimmed },
     });
     return NextResponse.json({ alias: updated.alias });
   }
