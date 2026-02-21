@@ -48,8 +48,8 @@ export function JoinRequestForm({ listingId, receiverId }: Props) {
       <textarea
         value={message}
         onChange={(e) => setMessage(e.target.value)}
-        placeholder="Introduce yourself briefly (anonymously)…"
-        className="input min-h-[80px] resize-none text-sm"
+        placeholder="Introduce yourself briefly (anonymously) — your year, preferences, schedule, etc."
+        className="input min-h-[130px] resize-y text-sm"
         required
         maxLength={500}
       />

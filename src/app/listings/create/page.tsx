@@ -187,7 +187,12 @@ export default function CreateListingPage() {
 
         <div className="flex gap-3 pt-1">
           <button type="submit" disabled={loading} className="btn-primary flex-1 py-3">
-            {loading ? "Posting…" : "Post Room"}
+            {loading ? (
+              <span className="flex items-center justify-center gap-2">
+                <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                Posting your room…
+              </span>
+            ) : "Post Room"}
           </button>
           <button type="button" onClick={() => router.back()} className="btn-secondary px-6">
             Cancel

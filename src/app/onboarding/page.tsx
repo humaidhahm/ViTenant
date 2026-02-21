@@ -8,7 +8,7 @@ const YEARS = [
   { value: 2, label: "2nd Year" },
   { value: 3, label: "3rd Year" },
   { value: 4, label: "4th Year" },
-  { value: 5, label: "5th Year" },
+  { value: 5, label: "5th Year", note: "M.Tech" },
 ];
 
 const GENDERS = [
@@ -23,6 +23,12 @@ export default function OnboardingPage() {
   const [isNri, setIsNri] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [loadingTip] = useState(() => [
+    "Finding your perfect match…",
+    "Setting up your profile…",
+    "Almost ready…",
+    "Connecting you to campus…",
+  ][Math.floor(Math.random() * 4)]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -71,18 +77,22 @@ export default function OnboardingPage() {
             </label>
             <div className="grid grid-cols-5 gap-2">
               {YEARS.map((y) => (
-                <button
-                  key={y.value}
-                  type="button"
-                  onClick={() => setYearOfStudy(y.value)}
-                  className={`py-2.5 rounded-lg text-sm font-semibold border transition-all ${
-                    yearOfStudy === y.value
-                      ? "bg-blue-600 border-blue-500 text-white"
-                      : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
-                  }`}
-                >
-                  {y.label}
-                </button>
+                <div key={y.value} className="flex flex-col items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setYearOfStudy(y.value)}
+                    className={`w-full py-2.5 rounded-lg text-sm font-semibold border transition-all ${
+                      yearOfStudy === y.value
+                        ? "bg-blue-600 border-blue-500 text-white"
+                        : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+                    }`}
+                  >
+                    {y.label}
+                  </button>
+                  {(y as any).note && (
+                    <span className="text-[10px] text-slate-500 leading-none">{(y as any).note}</span>
+                  )}
+                </div>
               ))}
             </div>
           </div>
@@ -155,7 +165,12 @@ export default function OnboardingPage() {
             disabled={loading || !yearOfStudy || !gender || isNri === null}
             className="btn-primary w-full py-3 text-base disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? "Saving…" : "Continue to Dashboard →"}
+            {loading ? (
+            <span className="flex items-center justify-center gap-2">
+              <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              {loadingTip}
+            </span>
+          ) : "Continue to Dashboard →"}
           </button>
         </form>
       </div>

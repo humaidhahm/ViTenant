@@ -56,7 +56,11 @@ export default async function ListingDetailPage({ params }: Props) {
         <div className="md:col-span-2 space-y-6">
           <div className="card">
             <div className="flex flex-wrap gap-2 mb-4">
-              <span className="badge bg-blue-950 text-blue-300 border border-blue-900 text-sm">
+              <span className={`badge text-sm border ${
+                listing.roomConfiguration.includes("Ladies")
+                  ? "bg-pink-950 text-pink-300 border-pink-900"
+                  : "bg-blue-950 text-blue-300 border-blue-900"
+              }`}>
                 {listing.roomConfiguration}
               </span>
               {listing.owner.isNri && (

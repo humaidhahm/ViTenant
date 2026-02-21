@@ -134,7 +134,11 @@ export default async function ListingsPage({
                   {/* Header */}
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center gap-2">
-                      <span className="badge bg-blue-950 text-blue-300 border border-blue-900">
+                      <span className={`badge border ${
+                        listing.roomConfiguration.includes("Ladies")
+                          ? "bg-pink-950 text-pink-300 border-pink-900"
+                          : "bg-blue-950 text-blue-300 border-blue-900"
+                      }`}>
                         {listing.roomConfiguration}
                       </span>
                       {ownerIsNri && (

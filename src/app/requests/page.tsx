@@ -86,7 +86,20 @@ export default async function RequestsPage() {
           ) : (
             <div className="space-y-3">
               {sent.map((r) => (
-                <div key={r.id} className="card">
+                <div key={r.id} className={`card ${
+                  r.status === "accepted" ? "border-green-800 bg-green-950/20" : ""
+                }`}>
+                  {r.status === "accepted" && (
+                    <div className="flex items-center justify-between mb-3 pb-3 border-b border-green-900/50">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xl">🎉</span>
+                        <span className="text-green-400 font-semibold text-sm">Your request was accepted!</span>
+                      </div>
+                      <Link href="/chat" className="text-xs bg-green-700 hover:bg-green-600 text-white px-3 py-1.5 rounded-lg font-medium transition-colors">
+                        Chat now →
+                      </Link>
+                    </div>
+                  )}
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-slate-300 text-sm">To: </span>
                     <span className="text-blue-400 font-mono text-sm">{r.receiver.alias}</span>

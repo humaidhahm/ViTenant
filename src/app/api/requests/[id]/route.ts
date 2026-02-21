@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
+import { sendEmail, requestAcceptedEmail } from "@/lib/mailer";
 
 interface Params {
   params: Promise<{ id: string }>;
@@ -20,7 +21,10 @@ export async function PATCH(req: NextRequest, { params }: Params) {
 
   const request = await prisma.joinRequest.findUnique({
     where: { id },
-    include: { listing: true },
+    include: {
+      listing: true,
+      sender: { select: { email: true, alias: true } },
+    },
   });
 
   if (!request) return NextResponse.json({ error: "Not found." }, { status: 404 });
@@ -71,6 +75,24 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     req,
     metadata: { requestId: id },
   });
+
+  // Email notification to sender on acceptance
+  if (status === "accepted" && request.sender?.email) {
+    try {
+      const owner = await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { alias: true },
+      });
+      const origin = req.headers.get("origin") || process.env.NEXTAUTH_URL || "";
+      const { subject, text, html } = requestAcceptedEmail({
+        senderAlias: request.sender.alias ?? "there",
+        ownerAlias: owner?.alias ?? "the room owner",
+        listingTitle: request.listing.title,
+        chatUrl: `${origin}/chat`,
+      });
+      await sendEmail({ to: request.sender.email, subject, text, html });
+    } catch {}
+  }
 
   return NextResponse.json(updated);
 }
