@@ -29,6 +29,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "already_exists" }, { status: 409 });
     }
 
+    // Rate limit: block if an OTP was sent for this email in the last 60 seconds
+    // (expires = createdAt + 10 min, so expires > now + 9 min means created < 60s ago)
+    const recentOtp = await prisma.otpToken.findFirst({
+      where: { email, used: false, expires: { gt: new Date(Date.now() + 9 * 60 * 1000) } },
+    });
+    if (recentOtp) {
+      return NextResponse.json(
+        { error: "Please wait 60 seconds before requesting another code." },
+        { status: 429 }
+      );
+    }
+
     // Delete any old unused OTPs for this email to keep things clean
     await prisma.otpToken.deleteMany({ where: { email } });
 
