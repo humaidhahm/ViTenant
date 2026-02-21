@@ -5,32 +5,31 @@ import { prisma } from "@/lib/prisma";
 import { generateAlias } from "@/lib/alias";
 import { Adapter } from "next-auth/adapters";
 
+// Wrap the adapter so new users always get an alias at creation time
+const baseAdapter = PrismaAdapter(prisma) as Adapter;
+const customAdapter: Adapter = {
+  ...baseAdapter,
+  async createUser(data: Parameters<NonNullable<Adapter["createUser"]>>[0]) {
+    let alias = "";
+    let attempts = 0;
+    while (attempts < 20) {
+      alias = generateAlias();
+      const conflict = await prisma.user.findUnique({ where: { alias } });
+      if (!conflict) break;
+      attempts++;
+    }
+    return baseAdapter.createUser!({ ...data, alias, verified: true } as any);
+  },
+};
+
 export const authOptions: NextAuthOptions = {
-  adapter: PrismaAdapter(prisma) as Adapter,
+  adapter: customAdapter,
   providers: [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
     }),
   ],
-  events: {
-    // Fires once after a brand-new user record is created by the adapter
-    async createUser({ user }) {
-      if (!user.id) return;
-      let alias = "";
-      let attempts = 0;
-      while (attempts < 20) {
-        alias = generateAlias();
-        const conflict = await prisma.user.findUnique({ where: { alias } });
-        if (!conflict) break;
-        attempts++;
-      }
-      await prisma.user.update({
-        where: { id: user.id },
-        data: { alias, verified: true },
-      });
-    },
-  },
   callbacks: {
     async jwt({ token, user, trigger }) {
       // Only hit the DB on first sign-in (user is populated) or explicit update trigger
