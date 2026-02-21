@@ -13,7 +13,7 @@ export default async function DashboardPage() {
 
   const userId = session.user.id;
 
-  const [user, myListings, pendingRequests, conversations] = await Promise.all([
+  const [user, myListings, pendingRequests, conversations, myAcceptedSlots, myListingsWithTenants] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId }, select: { alias: true, verified: true, isNri: true } }),
     prisma.listing.findMany({
       where: { ownerId: userId, isActive: true },
@@ -33,10 +33,26 @@ export default async function DashboardPage() {
       orderBy: { createdAt: "desc" },
       take: 5,
     }),
+    // Rooms this user has been accepted into (as a tenant)
+    prisma.joinRequest.findMany({
+      where: { senderId: userId, status: "accepted" },
+      include: { listing: { include: { owner: { select: { alias: true } } } } },
+    }),
+    // For each of the owner's listings, fetch accepted tenants
+    prisma.listing.findMany({
+      where: { ownerId: userId, isActive: true },
+      include: {
+        joinRequests: {
+          where: { status: "accepted" },
+          include: { sender: { select: { alias: true } } },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    }),
   ]);
 
   const isNewUser =
-    myListings.length === 0 && pendingRequests.length === 0 && conversations.length === 0;
+    myListings.length === 0 && pendingRequests.length === 0 && conversations.length === 0 && myAcceptedSlots.length === 0;
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-10">
@@ -78,11 +94,54 @@ export default async function DashboardPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <StatCard label="My Rooms" value={myListings.length} />
+        <StatCard label="My Rooms" value={myListingsWithTenants.length} />
         <StatCard label="Pending Requests" value={pendingRequests.length} highlight={pendingRequests.length > 0} />
         <StatCard label="Conversations" value={conversations.length} />
         <StatCard label="Status" value={user?.verified ? "✓ Verified" : "Unverified"} />
       </div>
+
+      {/* My accepted room slots (tenant view) */}
+      {myAcceptedSlots.length > 0 && (
+        <div className="mb-8">
+          <h2 className="text-lg font-semibold text-white mb-3">🏠 My Room</h2>
+          <div className="space-y-3">
+            {myAcceptedSlots.map((slot) => {
+              const l = slot.listing;
+              const available = l.bedsTotal - l.bedsFilled;
+              return (
+                <Link
+                  key={slot.id}
+                  href={`/listings/${l.id}`}
+                  className="flex items-center justify-between p-4 card hover:border-green-700 transition-colors border-green-900 bg-green-950/10"
+                >
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-green-400 text-xs font-semibold">✓ Confirmed slot</span>
+                    </div>
+                    <p className="text-white font-medium text-sm">{l.title}</p>
+                    <p className="text-slate-400 text-xs mt-0.5">{l.locationDescription} · Posted by {l.owner.alias}</p>
+                  </div>
+                  <div className="text-right shrink-0 ml-4">
+                    <div className="flex gap-1 justify-end mb-1">
+                      {Array.from({ length: l.bedsTotal }).map((_, i) => (
+                        <div
+                          key={i}
+                          className={`w-4 h-4 rounded-sm border ${
+                            i < l.bedsFilled
+                              ? "bg-green-500 border-green-400"
+                              : "bg-slate-700 border-slate-600"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <p className="text-xs text-slate-400">{available} of {l.bedsTotal} available</p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <div className="grid md:grid-cols-2 gap-6">
         {/* My listings */}
@@ -93,22 +152,53 @@ export default async function DashboardPage() {
               + New
             </Link>
           </div>
-          {myListings.length === 0 ? (
+          {myListingsWithTenants.length === 0 ? (
             <p className="text-slate-500 text-sm">No rooms yet.</p>
           ) : (
             <div className="space-y-3">
-              {myListings.map((l) => (
-                <Link
-                  key={l.id}
-                  href={`/listings/${l.id}`}
-                  className="block p-3 bg-slate-800 rounded-lg hover:bg-slate-700 transition-colors"
-                >
-                  <p className="text-white font-medium text-sm">{l.title}</p>
-                  <p className="text-slate-400 text-xs mt-0.5">
-                    {l.bedsTotal - l.bedsFilled} bed(s) available · {l.locationDescription}
-                  </p>
-                </Link>
-              ))}
+              {myListingsWithTenants.map((l) => {
+                const available = l.bedsTotal - l.bedsFilled;
+                return (
+                  <Link
+                    key={l.id}
+                    href={`/listings/${l.id}`}
+                    className="block p-3 bg-slate-800 rounded-lg hover:bg-slate-700 transition-colors"
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <p className="text-white font-medium text-sm">{l.title}</p>
+                      <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+                        available > 0 ? "bg-green-900 text-green-300" : "bg-red-900 text-red-300"
+                      }`}>
+                        {available > 0 ? `${available} free` : "Full"}
+                      </span>
+                    </div>
+                    {/* Slot visualiser */}
+                    <div className="flex gap-1 mb-2">
+                      {Array.from({ length: l.bedsTotal }).map((_, i) => (
+                        <div
+                          key={i}
+                          className={`w-4 h-4 rounded-sm border ${
+                            i < l.bedsFilled
+                              ? "bg-blue-500 border-blue-400"
+                              : "bg-slate-600 border-slate-500"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    {/* Accepted tenants */}
+                    {l.joinRequests.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {l.joinRequests.map((jr) => (
+                          <span key={jr.id} className="text-xs bg-blue-950 text-blue-300 border border-blue-800 px-2 py-0.5 rounded-full font-mono">
+                            {jr.sender.alias}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <p className="text-slate-500 text-xs mt-1">{l.locationDescription}</p>
+                  </Link>
+                );
+              })}
             </div>
           )}
         </div>

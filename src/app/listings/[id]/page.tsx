@@ -35,9 +35,17 @@ export default async function ListingDetailPage({ params }: Props) {
   const currentUserIsNri = meRow?.isNri ?? false;
   const bedsAvailable = listing.bedsTotal - listing.bedsFilled;
   const isOwner = session?.user?.id === listing.owner.id;
-  const alreadyRequested = Array.isArray(listing.joinRequests) && listing.joinRequests.length > 0;
-  // NRI users cannot join non-NRI listings
+  const alreadyRequested = Array.isArray(listing.joinRequests) && listing.joinRequests.some(r => r.status === "pending");
+  const alreadyAccepted = Array.isArray(listing.joinRequests) && listing.joinRequests.some(r => r.status === "accepted");
   const nriBlocked = session?.user && currentUserIsNri && !listing.owner.isNri;
+
+  // Fetch accepted tenants for owner view
+  const acceptedTenants = isOwner
+    ? await prisma.joinRequest.findMany({
+        where: { listingId: id, status: "accepted" },
+        include: { sender: { select: { alias: true } } },
+      })
+    : [];
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-10">
@@ -132,12 +140,45 @@ export default async function ListingDetailPage({ params }: Props) {
 
           {/* Actions */}
           {isOwner ? (
-            <ListingActions
-              listingId={listing.id}
-              bedsTotal={listing.bedsTotal}
-              bedsFilled={listing.bedsFilled}
-              description={listing.description}
-            />
+            <>
+              <ListingActions
+                listingId={listing.id}
+                bedsTotal={listing.bedsTotal}
+                bedsFilled={listing.bedsFilled}
+                description={listing.description}
+              />
+              {/* Slot visualiser for owner */}
+              <div className="card">
+                <p className="text-xs text-slate-400 font-medium mb-3">Room Slots</p>
+                <div className="flex gap-1.5 mb-3">
+                  {Array.from({ length: listing.bedsTotal }).map((_, i) => (
+                    <div
+                      key={i}
+                      title={acceptedTenants[i] ? acceptedTenants[i].sender.alias : "Available"}
+                      className={`flex-1 h-8 rounded border flex items-center justify-center text-xs font-mono ${
+                        i < listing.bedsFilled
+                          ? "bg-blue-600 border-blue-500 text-white"
+                          : "bg-slate-800 border-slate-600 text-slate-500"
+                      }`}
+                    >
+                      {i < listing.bedsFilled ? "●" : "○"}
+                    </div>
+                  ))}
+                </div>
+                <p className="text-xs text-slate-400 mb-2">{bedsAvailable} of {listing.bedsTotal} available</p>
+                {acceptedTenants.length > 0 && (
+                  <div className="space-y-1 border-t border-slate-800 pt-2 mt-2">
+                    <p className="text-xs text-slate-500 mb-1">Confirmed tenants</p>
+                    {acceptedTenants.map((t) => (
+                      <div key={t.id} className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
+                        <span className="text-blue-300 font-mono text-xs">{t.sender.alias}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
           ) : session?.user ? (
             <div className="card">
               {nriBlocked ? (
@@ -148,8 +189,28 @@ export default async function ListingDetailPage({ params }: Props) {
                     NRI students can only join rooms posted by other NRI students.
                   </p>
                 </div>
-              ) : bedsAvailable > 0 ? (
-                alreadyRequested ? (
+              ) : bedsAvailable > 0 || alreadyAccepted ? (
+                alreadyAccepted ? (
+                  <div className="text-center py-3">
+                    <div className="text-3xl mb-2">🎉</div>
+                    <p className="text-green-400 font-semibold text-sm">You have a confirmed slot!</p>
+                    <p className="text-slate-400 text-xs mt-1">You're confirmed in this room.</p>
+                    {/* Slot visualiser for tenant */}
+                    <div className="flex gap-1 justify-center mt-3">
+                      {Array.from({ length: listing.bedsTotal }).map((_, i) => (
+                        <div
+                          key={i}
+                          className={`w-5 h-5 rounded border ${
+                            i < listing.bedsFilled
+                              ? "bg-green-500 border-green-400"
+                              : "bg-slate-700 border-slate-600"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <p className="text-xs text-slate-500 mt-2">{bedsAvailable} of {listing.bedsTotal} slots remaining</p>
+                  </div>
+                ) : alreadyRequested ? (
                   <div className="text-center py-2">
                     <p className="text-yellow-400 font-medium text-sm">✓ Request sent</p>
                     <p className="text-slate-500 text-xs mt-1">Waiting for owner response</p>
