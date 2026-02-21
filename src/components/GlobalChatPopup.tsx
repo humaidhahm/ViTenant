@@ -1,0 +1,345 @@
+"use client";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { useSession } from "next-auth/react";
+
+interface Conversation {
+  id: string;
+  initiatorId: string;
+  participantId: string;
+  initiator: { id: string; alias: string };
+  participant: { id: string; alias: string };
+  messages: { id: string; content: string; createdAt: string }[];
+}
+
+interface Message {
+  id: string;
+  content: string;
+  createdAt: string;
+  sender: { alias: string };
+}
+
+type View = "list" | "chat";
+
+export function GlobalChatPopup() {
+  const { data: session, status } = useSession();
+  const [open, setOpen] = useState(false);
+  const [view, setView] = useState<View>("list");
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [loadingConvs, setLoadingConvs] = useState(false);
+  const [activeConv, setActiveConv] = useState<Conversation | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [loadingMsgs, setLoadingMsgs] = useState(false);
+  const [input, setInput] = useState("");
+  const [sending, setSending] = useState(false);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const currentAlias = session?.user?.alias as string | undefined;
+
+  // ── Fetch conversations ──────────────────────────────────────────
+  const fetchConversations = useCallback(async () => {
+    setLoadingConvs(true);
+    try {
+      const res = await fetch("/api/conversations");
+      if (res.ok) setConversations(await res.json());
+    } finally {
+      setLoadingConvs(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (open && status === "authenticated") fetchConversations();
+  }, [open, status, fetchConversations]);
+
+  // ── Fetch messages for active conversation ───────────────────────
+  const fetchMessages = useCallback(async (convId: string) => {
+    setLoadingMsgs(true);
+    try {
+      const res = await fetch(`/api/conversations/${convId}/messages`);
+      if (res.ok) setMessages(await res.json());
+    } finally {
+      setLoadingMsgs(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeConv) {
+      fetchMessages(activeConv.id);
+    }
+  }, [activeConv, fetchMessages]);
+
+  // ── Auto-scroll to bottom ─────────────────────────────────────────
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  // ── Focus input when opening chat view ───────────────────────────
+  useEffect(() => {
+    if (view === "chat") setTimeout(() => inputRef.current?.focus(), 100);
+  }, [view]);
+
+  // ── Poll messages every 5s when chat view is active ──────────────
+  useEffect(() => {
+    if (!activeConv || view !== "chat") return;
+    const interval = setInterval(() => fetchMessages(activeConv.id), 5000);
+    return () => clearInterval(interval);
+  }, [activeConv, view, fetchMessages]);
+
+  // ── Send message ──────────────────────────────────────────────────
+  async function sendMessage(e: React.FormEvent) {
+    e.preventDefault();
+    if (!input.trim() || !activeConv) return;
+    setSending(true);
+    const content = input.trim();
+    setInput("");
+    const res = await fetch(`/api/conversations/${activeConv.id}/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content }),
+    });
+    if (res.ok) {
+      const msg = await res.json();
+      setMessages((prev) => (prev.find((m) => m.id === msg.id) ? prev : [...prev, msg]));
+    }
+    setSending(false);
+  }
+
+  // ── Open a conversation ───────────────────────────────────────────
+  function openConversation(conv: Conversation) {
+    setActiveConv(conv);
+    setMessages([]);
+    setView("chat");
+  }
+
+  // ── Back to list ──────────────────────────────────────────────────
+  function goBack() {
+    setView("list");
+    setActiveConv(null);
+    setMessages([]);
+    fetchConversations();
+  }
+
+  if (status !== "authenticated") return null;
+
+  const otherUser = (conv: Conversation) =>
+    conv.initiatorId === session!.user!.id ? conv.participant : conv.initiator;
+
+  const isOwn = (msg: Message) => msg.sender.alias === currentAlias;
+
+  return (
+    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+      {/* ── Popup panel ─────────────────────────────────────────── */}
+      {open && (
+        <div
+          className="w-80 sm:w-96 rounded-2xl shadow-2xl border border-slate-700 bg-slate-950 flex flex-col overflow-hidden"
+          style={{ height: 480 }}
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between px-4 py-3 bg-slate-900 border-b border-slate-800 shrink-0">
+            {view === "chat" && activeConv ? (
+              <div className="flex items-center gap-2 min-w-0">
+                <button
+                  onClick={goBack}
+                  className="text-slate-400 hover:text-white mr-1 shrink-0"
+                  aria-label="Back"
+                >
+                  ←
+                </button>
+                <div className="w-7 h-7 rounded-full bg-blue-700 flex items-center justify-center text-white text-xs font-bold shrink-0">
+                  {otherUser(activeConv).alias[0]}
+                </div>
+                <p className="text-blue-400 font-mono text-sm font-medium truncate">
+                  {otherUser(activeConv).alias}
+                </p>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <span className="text-lg">💬</span>
+                <span className="text-white font-semibold text-sm">Messages</span>
+              </div>
+            )}
+            <button
+              onClick={() => setOpen(false)}
+              className="text-slate-500 hover:text-white text-lg leading-none shrink-0 ml-2"
+              aria-label="Close"
+            >
+              ✕
+            </button>
+          </div>
+
+          {/* ── List view ──────────────────────────────────────── */}
+          {view === "list" && (
+            <div className="flex-1 overflow-y-auto">
+              {loadingConvs ? (
+                <div className="flex items-center justify-center h-full text-slate-500 text-sm">
+                  Loading…
+                </div>
+              ) : conversations.length === 0 ? (
+                <div className="flex flex-col items-center justify-center h-full text-center px-6">
+                  <span className="text-4xl mb-3">💬</span>
+                  <p className="text-slate-400 text-sm">No conversations yet.</p>
+                  <p className="text-slate-600 text-xs mt-1">
+                    Accept a join request to start chatting.
+                  </p>
+                </div>
+              ) : (
+                <ul className="divide-y divide-slate-800">
+                  {conversations.map((conv) => {
+                    const other = otherUser(conv);
+                    const last = conv.messages[0];
+                    return (
+                      <li key={conv.id}>
+                        <button
+                          onClick={() => openConversation(conv)}
+                          className="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-800/60 transition-colors text-left"
+                        >
+                          <div className="w-9 h-9 rounded-full bg-blue-700 flex items-center justify-center text-white font-bold text-sm shrink-0">
+                            {other.alias[0]}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-blue-400 font-mono text-sm font-medium">
+                              {other.alias}
+                            </p>
+                            {last ? (
+                              <p className="text-slate-500 text-xs truncate">{last.content}</p>
+                            ) : (
+                              <p className="text-slate-700 text-xs italic">No messages yet</p>
+                            )}
+                          </div>
+                          {last && (
+                            <span className="text-slate-700 text-xs shrink-0">
+                              {new Date(last.createdAt).toLocaleDateString("en-IN", {
+                                day: "numeric",
+                                month: "short",
+                              })}
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          )}
+
+          {/* ── Chat view ──────────────────────────────────────── */}
+          {view === "chat" && (
+            <>
+              {/* Privacy banner */}
+              <div className="px-3 py-1.5 bg-blue-950/40 border-b border-blue-900/50 shrink-0">
+                <p className="text-xs text-blue-400 text-center">
+                  🔒 Anonymous chat — aliases only
+                </p>
+              </div>
+
+              {/* Messages */}
+              <div className="flex-1 overflow-y-auto px-3 py-3 space-y-2">
+                {loadingMsgs ? (
+                  <div className="flex items-center justify-center h-full text-slate-500 text-sm">
+                    Loading…
+                  </div>
+                ) : messages.length === 0 ? (
+                  <p className="text-center text-slate-600 text-xs py-6">No messages yet. Say hi!</p>
+                ) : (
+                  messages.map((msg) => (
+                    <div
+                      key={msg.id}
+                      className={`flex ${isOwn(msg) ? "justify-end" : "justify-start"}`}
+                    >
+                      <div
+                        className={`max-w-[78%] px-3 py-2 rounded-2xl text-sm ${
+                          isOwn(msg)
+                            ? "bg-blue-600 text-white rounded-br-sm"
+                            : "bg-slate-800 text-slate-100 rounded-bl-sm"
+                        }`}
+                      >
+                        {!isOwn(msg) && (
+                          <p className="text-blue-300 font-mono text-xs mb-0.5">
+                            {msg.sender.alias}
+                          </p>
+                        )}
+                        <p className="whitespace-pre-wrap break-words leading-snug">
+                          {msg.content}
+                        </p>
+                        <p
+                          className={`text-xs mt-0.5 ${
+                            isOwn(msg) ? "text-blue-200" : "text-slate-500"
+                          }`}
+                        >
+                          {new Date(msg.createdAt).toLocaleTimeString("en-IN", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </p>
+                      </div>
+                    </div>
+                  ))
+                )}
+                <div ref={bottomRef} />
+              </div>
+
+              {/* Input */}
+              <form
+                onSubmit={sendMessage}
+                className="flex gap-2 px-3 py-3 border-t border-slate-800 shrink-0"
+              >
+                <input
+                  ref={inputRef}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Type a message…"
+                  className="flex-1 bg-slate-800 text-white text-sm rounded-xl px-3 py-2 outline-none focus:ring-1 focus:ring-blue-600 placeholder-slate-600"
+                  maxLength={2000}
+                  disabled={sending}
+                />
+                <button
+                  type="submit"
+                  disabled={sending || !input.trim()}
+                  className="bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white rounded-xl px-4 py-2 text-sm font-medium transition-colors shrink-0"
+                >
+                  {sending ? "…" : "↑"}
+                </button>
+              </form>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* ── Toggle button ──────────────────────────────────────────── */}
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="w-14 h-14 rounded-full bg-blue-600 hover:bg-blue-500 shadow-lg hover:shadow-blue-500/30 text-white flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95"
+        aria-label="Toggle chat"
+      >
+        {open ? (
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="w-6 h-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        ) : (
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="w-6 h-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+            />
+          </svg>
+        )}
+      </button>
+    </div>
+  );
+}
