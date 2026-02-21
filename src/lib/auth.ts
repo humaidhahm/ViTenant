@@ -25,10 +25,17 @@ export const authOptions: NextAuthOptions = {
         if (!email.endsWith("@vitstudent.ac.in")) {
           throw new Error("Only @vitstudent.ac.in emails are allowed.");
         }
-        const { Resend } = await import("resend");
-        const resend = new Resend(process.env.RESEND_API_KEY);
-        await resend.emails.send({
-          from: process.env.RESEND_FROM ?? "ViTenant <noreply@vitenant.app>",
+        const { createTransport } = await import("nodemailer");
+        const transport = createTransport({
+          host: "smtp-relay.brevo.com",
+          port: 587,
+          auth: {
+            user: process.env.BREVO_SMTP_USER,
+            pass: process.env.BREVO_SMTP_PASS,
+          },
+        });
+        await transport.sendMail({
+          from: process.env.BREVO_FROM,
           to: email,
           subject: "Sign in to ViTenant",
           text: `Click this link to sign in:\n\n${url}\n\nThis link expires in 24 hours.`,

@@ -18,12 +18,19 @@ export async function POST(req: NextRequest) {
   const alias = (session?.user as any)?.alias ?? "Guest";
 
   try {
-    const { Resend } = await import("resend");
-    const resend = new Resend(process.env.RESEND_API_KEY);
+    const { createTransport } = await import("nodemailer");
+    const transport = createTransport({
+      host: "smtp-relay.brevo.com",
+      port: 587,
+      auth: {
+        user: process.env.BREVO_SMTP_USER,
+        pass: process.env.BREVO_SMTP_PASS,
+      },
+    });
 
-    await resend.emails.send({
-      from: process.env.RESEND_FROM ?? "ViTenant <noreply@vitenant.app>",
-      to: process.env.FEEDBACK_EMAIL ?? process.env.RESEND_FROM ?? "",
+    await transport.sendMail({
+      from: process.env.BREVO_FROM,
+      to: process.env.FEEDBACK_EMAIL ?? process.env.BREVO_FROM ?? "",
       subject: `[ViTenant Feedback] [${type}] ${title}`,
       text: `Type: ${type}\nFrom: ${from} (${alias})\n\n${description}`,
       html: `

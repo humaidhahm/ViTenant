@@ -1,8 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { Resend } from "resend";
+import { createTransport } from "nodemailer";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const transporter = createTransport({
+  host: "smtp-relay.brevo.com",
+  port: 587,
+  auth: {
+    user: process.env.BREVO_SMTP_USER,
+    pass: process.env.BREVO_SMTP_PASS,
+  },
+});
 
 function generateOTP(): string {
   return Math.floor(100000 + Math.random() * 900000).toString();
@@ -53,8 +60,8 @@ export async function POST(req: NextRequest) {
       data: { email, token: otp, expires },
     });
 
-    await resend.emails.send({
-      from: process.env.RESEND_FROM ?? "ViTenant <noreply@vitenant.app>",
+    await transporter.sendMail({
+      from: process.env.BREVO_FROM,
       to: email,
       subject: "ViTenant – Your verification code",
       text: `Your ViTenant verification code is: ${otp}\n\nThis code expires in 10 minutes. Do not share it with anyone.`,

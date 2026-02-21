@@ -1,6 +1,13 @@
-import { Resend } from "resend";
+import { createTransport } from "nodemailer";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const transporter = createTransport({
+  host: "smtp-relay.brevo.com",
+  port: 587,
+  auth: {
+    user: process.env.BREVO_SMTP_USER,
+    pass: process.env.BREVO_SMTP_PASS,
+  },
+});
 
 export async function sendEmail({
   to,
@@ -14,8 +21,8 @@ export async function sendEmail({
   text: string;
 }) {
   try {
-    await resend.emails.send({
-      from: process.env.RESEND_FROM ?? "ViTenant <noreply@vitenant.app>",
+    await transporter.sendMail({
+      from: process.env.BREVO_FROM,
       to,
       subject,
       html,
