@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { useSession } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
 interface UserProfile {
@@ -304,6 +304,72 @@ export default function PrivacySettingsPage() {
           <span className="font-mono text-blue-300">{session?.user?.email}</span>
         </p>
       </div>
+
+      {/* Danger zone */}
+      <DangerZone />
+    </div>
+  );
+}
+
+function DangerZone() {
+  const [confirming, setConfirming] = useState(false);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleDelete() {
+    if (input !== "DELETE") return;
+    setLoading(true);
+    const res = await fetch("/api/user/delete", { method: "DELETE" });
+    if (res.ok) {
+      await signOut({ callbackUrl: "/" });
+    } else {
+      alert("Something went wrong. Please try again.");
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="mt-6 card border-red-900/50">
+      <h3 className="font-semibold text-red-400 mb-1">Danger Zone</h3>
+      <p className="text-sm text-slate-400 mb-4">
+        Permanently delete your account, all your listings, requests, and chat history. This cannot be undone.
+      </p>
+      {!confirming ? (
+        <button
+          onClick={() => setConfirming(true)}
+          className="btn-danger text-sm px-5 py-2"
+        >
+          Delete My Account
+        </button>
+      ) : (
+        <div className="space-y-3">
+          <p className="text-sm text-red-300">
+            Type <span className="font-mono font-bold">DELETE</span> to confirm:
+          </p>
+          <input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="DELETE"
+            className="input font-mono"
+            autoFocus
+          />
+          <div className="flex gap-3">
+            <button
+              onClick={() => { setConfirming(false); setInput(""); }}
+              className="btn-secondary flex-1 py-2 text-sm"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleDelete}
+              disabled={input !== "DELETE" || loading}
+              className="btn-danger flex-1 py-2 text-sm"
+            >
+              {loading ? "Deleting…" : "Confirm Delete"}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

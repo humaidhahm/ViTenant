@@ -132,7 +132,11 @@ export default async function ListingDetailPage({ params }: Props) {
 
           {/* Actions */}
           {isOwner ? (
-            <ListingActions listingId={listing.id} />
+            <ListingActions
+              listingId={listing.id}
+              bedsTotal={listing.bedsTotal}
+              bedsFilled={listing.bedsFilled}
+            />
           ) : session?.user ? (
             <div className="card">
               {nriBlocked ? (

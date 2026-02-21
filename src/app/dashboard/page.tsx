@@ -35,6 +35,9 @@ export default async function DashboardPage() {
     }),
   ]);
 
+  const isNewUser =
+    myListings.length === 0 && pendingRequests.length === 0 && conversations.length === 0;
+
   return (
     <div className="max-w-5xl mx-auto px-4 py-10">
       {/* Header */}
@@ -49,6 +52,29 @@ export default async function DashboardPage() {
           <p className="text-slate-400 text-sm">Your private campus identity</p>
         </div>
       </div>
+
+      {/* Getting started — only for genuinely new users */}
+      {isNewUser && (
+        <div className="mb-8 card border-blue-800 bg-blue-950/20">
+          <h2 className="text-lg font-semibold text-white mb-1">Welcome to ViTenant 🎉</h2>
+          <p className="text-slate-400 text-sm mb-5">Here's how to get started:</p>
+          <div className="grid sm:grid-cols-3 gap-4">
+            {[
+              { step: "1", icon: "🏠", title: "Post your room", desc: "List your hostel block, AC preference, and available beds.", href: "/listings/create", cta: "Post a room" },
+              { step: "2", icon: "🔍", title: "Browse rooms", desc: "Find available rooms and send a join request to the owner.", href: "/listings", cta: "Browse" },
+              { step: "3", icon: "💬", title: "Chat anonymously", desc: "Once a request is accepted, a private chat opens automatically.", href: "/chat", cta: "Open chat" },
+            ].map(({ step, icon, title, desc, href, cta }) => (
+              <a key={step} href={href} className="block p-4 bg-slate-800 hover:bg-slate-700 rounded-xl transition-colors">
+                <div className="text-2xl mb-2">{icon}</div>
+                <p className="text-xs text-blue-400 font-mono mb-1">Step {step}</p>
+                <p className="text-white font-medium text-sm mb-1">{title}</p>
+                <p className="text-slate-400 text-xs mb-3">{desc}</p>
+                <span className="text-xs text-blue-400 font-medium">{cta} →</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
