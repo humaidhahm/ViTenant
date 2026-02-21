@@ -18,19 +18,12 @@ export async function POST(req: NextRequest) {
   const alias = (session?.user as any)?.alias ?? "Guest";
 
   try {
-    const { createTransport } = await import("nodemailer");
-    const transport = createTransport({
-      host: process.env.EMAIL_SERVER_HOST,
-      port: Number(process.env.EMAIL_SERVER_PORT),
-      auth: {
-        user: process.env.EMAIL_SERVER_USER,
-        pass: process.env.EMAIL_SERVER_PASSWORD,
-      },
-    });
+    const { Resend } = await import("resend");
+    const resend = new Resend(process.env.RESEND_API_KEY);
 
-    await transport.sendMail({
-      to: process.env.EMAIL_SERVER_USER, // sends to the app's own inbox
-      from: process.env.EMAIL_FROM,
+    await resend.emails.send({
+      from: process.env.RESEND_FROM ?? "ViTenant <noreply@vitenant.app>",
+      to: process.env.FEEDBACK_EMAIL ?? process.env.RESEND_FROM ?? "",
       subject: `[ViTenant Feedback] [${type}] ${title}`,
       text: `Type: ${type}\nFrom: ${from} (${alias})\n\n${description}`,
       html: `

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { createTransport } from "nodemailer";
+import { Resend } from "resend";
+
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 function generateOTP(): string {
   return Math.floor(100000 + Math.random() * 900000).toString();
@@ -51,18 +53,9 @@ export async function POST(req: NextRequest) {
       data: { email, token: otp, expires },
     });
 
-    const transport = createTransport({
-      host: process.env.EMAIL_SERVER_HOST,
-      port: Number(process.env.EMAIL_SERVER_PORT),
-      auth: {
-        user: process.env.EMAIL_SERVER_USER,
-        pass: process.env.EMAIL_SERVER_PASSWORD,
-      },
-    });
-
-    await transport.sendMail({
+    await resend.emails.send({
+      from: process.env.RESEND_FROM ?? "ViTenant <noreply@vitenant.app>",
       to: email,
-      from: process.env.EMAIL_FROM,
       subject: "ViTenant – Your verification code",
       text: `Your ViTenant verification code is: ${otp}\n\nThis code expires in 10 minutes. Do not share it with anyone.`,
       html: `

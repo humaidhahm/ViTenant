@@ -1,13 +1,6 @@
-import { createTransport } from "nodemailer";
+import { Resend } from "resend";
 
-const transporter = createTransport({
-  host: process.env.EMAIL_SERVER_HOST,
-  port: Number(process.env.EMAIL_SERVER_PORT),
-  auth: {
-    user: process.env.EMAIL_SERVER_USER,
-    pass: process.env.EMAIL_SERVER_PASSWORD,
-  },
-});
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function sendEmail({
   to,
@@ -21,12 +14,12 @@ export async function sendEmail({
   text: string;
 }) {
   try {
-    await transporter.sendMail({
+    await resend.emails.send({
+      from: process.env.RESEND_FROM ?? "ViTenant <noreply@vitenant.app>",
       to,
-      from: process.env.EMAIL_FROM,
       subject,
-      text,
       html,
+      text,
     });
   } catch (err) {
     // Non-fatal — log but don't crash the request
