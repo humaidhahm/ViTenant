@@ -4,7 +4,10 @@ import { Bug } from "lucide-react";
 export function Footer() {
   return (
     <footer className="border-t border-slate-800 bg-slate-900/60 mt-auto">
-      <div className="max-w-6xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
+      <div className="max-w-6xl mx-auto px-4 pt-5 pb-2 text-center text-xs text-slate-600">
+        ViTenant is an independent student project and is <strong className="text-slate-500">not affiliated with, endorsed by, or officially associated with VIT (Vellore Institute of Technology)</strong> in any way. All trademarks belong to their respective owners.
+      </div>
+      <div className="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
         <p>
           <span className="font-semibold">
             <span className="text-blue-500">Vi</span>
