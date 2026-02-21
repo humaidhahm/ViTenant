@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { EyeOff, ShieldCheck, BedDouble, MessageCircle, Lock, Shield } from "lucide-react";
 import React from "react";
+import LightRays from "@/components/LightRays";
 
 export default async function HomePage() {
   const session = await getServerSession(authOptions);
@@ -11,7 +12,22 @@ export default async function HomePage() {
   return (
     <div className="relative overflow-hidden">
       {/* Hero section */}
-      <div className="max-w-6xl mx-auto px-4 pt-24 pb-32 text-center">
+      <div className="relative">
+      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+        <LightRays
+          raysOrigin="top-center"
+          raysColor="#3b82f6"
+          raysSpeed={0.8}
+          lightSpread={0.6}
+          rayLength={1.8}
+          fadeDistance={0.9}
+          saturation={0.8}
+          followMouse={true}
+          mouseInfluence={0.08}
+          noiseAmount={0.05}
+        />
+      </div>
+      <div className="relative max-w-6xl mx-auto px-4 pt-24 pb-32 text-center">
         {/* Badge */}
         <div className="inline-flex items-center gap-2 bg-blue-950 border border-blue-800 text-blue-300 px-4 py-1.5 rounded-full text-sm font-medium mb-8">
           <span className="w-2 h-2 bg-blue-400 rounded-full animate-pulse" />
@@ -42,6 +58,7 @@ export default async function HomePage() {
             Browse Rooms
           </Link>
         </div>
+      </div>
       </div>
 
       {/* Features grid */}
