@@ -28,14 +28,30 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   }
 
   const body = await req.json();
+
+  // Validate numeric fields if present
+  if (body.bedsTotal !== undefined) {
+    const n = Number(body.bedsTotal);
+    if (!Number.isInteger(n) || n < 1 || n > 20)
+      return NextResponse.json({ error: "bedsTotal must be between 1 and 20." }, { status: 400 });
+  }
+  if (body.bedsFilled !== undefined) {
+    const n = Number(body.bedsFilled);
+    const total = body.bedsTotal !== undefined ? Number(body.bedsTotal) : listing.bedsTotal;
+    if (!Number.isInteger(n) || n < 0 || n > total)
+      return NextResponse.json({ error: "bedsFilled cannot exceed bedsTotal." }, { status: 400 });
+  }
+  if (body.description !== undefined && String(body.description).length > 1000)
+    return NextResponse.json({ error: "Description too long." }, { status: 400 });
+
   const updated = await prisma.listing.update({
     where: { id },
     data: {
       ...(body.isActive !== undefined && { isActive: body.isActive }),
-      ...(body.bedsFilled !== undefined && { bedsFilled: body.bedsFilled }),
-      ...(body.bedsTotal !== undefined && { bedsTotal: body.bedsTotal }),
-      ...(body.title !== undefined && { title: body.title }),
-      ...(body.description !== undefined && { description: body.description }),
+      ...(body.bedsFilled !== undefined && { bedsFilled: Number(body.bedsFilled) }),
+      ...(body.bedsTotal !== undefined && { bedsTotal: Number(body.bedsTotal) }),
+      ...(body.title !== undefined && { title: String(body.title).slice(0, 200) }),
+      ...(body.description !== undefined && { description: String(body.description) }),
     },
   });
   return NextResponse.json(updated);

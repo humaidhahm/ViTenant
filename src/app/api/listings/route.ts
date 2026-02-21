@@ -59,6 +59,17 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Beds filled cannot exceed total beds." }, { status: 400 });
   }
 
+  // Cap at 3 active listings per user
+  const activeCount = await prisma.listing.count({
+    where: { ownerId: session.user.id, isActive: true },
+  });
+  if (activeCount >= 3) {
+    return NextResponse.json(
+      { error: "You can have at most 3 active listings at a time." },
+      { status: 429 }
+    );
+  }
+
   const listing = await prisma.listing.create({
     data: {
       ownerId: session.user.id,

@@ -75,6 +75,9 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ alias: updated.alias });
   }
 
+  if (bio !== undefined && String(bio).length > 300)
+    return NextResponse.json({ error: "Bio must be 300 characters or fewer." }, { status: 400 });
+
   const updated = await prisma.user.update({
     where: { id: session.user.id },
     data: {
@@ -82,7 +85,7 @@ export async function PATCH(req: NextRequest) {
       ...(yearOfStudy !== undefined && { yearOfStudy: Number(yearOfStudy) }),
       ...(branch !== undefined && { branch }),
       ...(isNri !== undefined && { isNri }),
-      ...(bio !== undefined && { bio }),
+      ...(bio !== undefined && { bio: String(bio) }),
     },
     select: {
       id: true,
