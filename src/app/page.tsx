@@ -1,6 +1,11 @@
 import Link from "next/link";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const session = await getServerSession(authOptions);
+  const isLoggedIn = !!session;
+
   return (
     <div className="relative overflow-hidden">
       {/* Hero section */}
@@ -26,9 +31,11 @@ export default function HomePage() {
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Link href="/signup" className="btn-primary text-lg px-8 py-4">
-            Get Started Free
-          </Link>
+          {!isLoggedIn && (
+            <Link href="/signup" className="btn-primary text-lg px-8 py-4">
+              Get Started Free
+            </Link>
+          )}
           <Link href="/listings" className="btn-secondary text-lg px-8 py-4">
             Browse Rooms
           </Link>
@@ -98,9 +105,15 @@ export default function HomePage() {
       <div className="max-w-2xl mx-auto px-4 py-24 text-center">
         <h2 className="text-3xl font-bold text-white mb-4">Ready to find your room?</h2>
         <p className="text-slate-400 mb-8">Join VIT&apos;s privacy-first roommate platform today.</p>
-        <Link href="/signup" className="btn-primary text-lg px-10 py-4">
-          Sign Up with VIT Email
-        </Link>
+        {isLoggedIn ? (
+          <Link href="/listings" className="btn-primary text-lg px-10 py-4">
+            Browse Rooms
+          </Link>
+        ) : (
+          <Link href="/signup" className="btn-primary text-lg px-10 py-4">
+            Sign Up with VIT Email
+          </Link>
+        )}
       </div>
     </div>
   );
