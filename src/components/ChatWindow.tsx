@@ -62,7 +62,7 @@ export function ChatWindow({
         const pendingTemps = temps.filter((t) => !realIds.has(t.id));
         return [...merged, ...pendingTemps];
       });
-    }, 5000);
+    }, 3000);
     return () => clearInterval(interval);
   }, [conversationId, currentUserAlias]);
 

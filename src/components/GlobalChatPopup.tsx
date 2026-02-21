@@ -122,7 +122,7 @@ export function GlobalChatPopup() {
     if (view === "chat") setTimeout(() => inputRef.current?.focus(), 100);
   }, [view]);
 
-  // ── Poll messages every 5s when chat view is active ──────────────
+  // ── Poll messages every 3s when chat view is active ──────────────
   useEffect(() => {
     if (!activeConv || view !== "chat") return;
     const interval = setInterval(async () => {
@@ -136,7 +136,7 @@ export function GlobalChatPopup() {
         return [...data, ...pendingTemps];
       });
       setLastSeen(activeConv.id);
-    }, 5000);
+    }, 3000);
     return () => clearInterval(interval);
   }, [activeConv, view]);
 
