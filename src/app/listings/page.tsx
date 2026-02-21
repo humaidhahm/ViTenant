@@ -69,16 +69,10 @@ export default async function ListingsPage({
           placeholder="Search rooms, configurations…"
           className="input max-w-xs"
         />
-        <input
-          name="location"
-          defaultValue={location}
-          placeholder="Area / campus zone…"
-          className="input max-w-xs"
-        />
         <button type="submit" className="btn-secondary px-5 py-2">
           Search
         </button>
-        {(q || location) && (
+        {q && (
           <Link href="/listings" className="btn-secondary px-4 py-2 text-sm">
             Clear
           </Link>
