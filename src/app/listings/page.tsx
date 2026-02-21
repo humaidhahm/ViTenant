@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { Home, Lock, MapPin, Calendar } from "lucide-react";
+import ListingsCount from "@/components/ListingsCount";
 
 interface SearchParams {
   q?: string;
@@ -50,7 +51,7 @@ export default async function ListingsPage({
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-3xl font-bold text-white">Browse Rooms</h1>
-          <p className="text-slate-400 mt-1">{listings.length} listing(s) available</p>
+          <ListingsCount count={listings.length} />
         </div>
         {session?.user && (
           <Link href="/listings/create" className="btn-primary">
