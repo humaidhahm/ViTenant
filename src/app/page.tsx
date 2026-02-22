@@ -39,7 +39,7 @@ export default async function HomePage() {
 
         <h1 className="text-5xl md:text-7xl font-black text-white mb-6 leading-tight">
           Find Your{" "}
-          <span className="inline-block align-middle w-[320px] h-[52px] md:w-[620px] md:h-[100px]">
+          <span className="inline-block align-middle w-[320px] h-[70px] md:w-[680px] md:h-[148px]">
             <MetallicPaint
               imageSrc="/roommate.svg"
               speed={0.3}

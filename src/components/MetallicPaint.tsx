@@ -381,27 +381,48 @@ export default function MetallicPaint({
 
     const ratio = imgData.width / imgData.height;
     gl.uniform1f(uniforms.u_imgRatio, ratio);
-    gl.uniform1f(uniforms.u_ratio, 1);
+    const canvas = canvasRef.current;
+    const canvasRatio = canvas ? canvas.width / canvas.height : 1;
+    gl.uniform1f(uniforms.u_ratio, canvasRatio);
 
     textureRef.current = tex;
     imgDataRef.current = imgData;
   }, []);
 
+  const containerRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!initGL()) return;
 
     const canvas = canvasRef.current;
+    const container = containerRef.current;
     const gl = glRef.current;
-    if (!canvas || !gl) return;
+    if (!canvas || !gl || !container) return;
 
-    const side = 1000 * devicePixelRatio;
-    canvas.width = side;
-    canvas.height = side;
-    gl.viewport(0, 0, side, side);
+    const updateSize = () => {
+      const dpr = devicePixelRatio;
+      const w = Math.round(container.clientWidth * dpr);
+      const h = Math.round(container.clientHeight * dpr);
+      if (w === 0 || h === 0) return;
+      canvas.width = w;
+      canvas.height = h;
+      gl.viewport(0, 0, w, h);
+      const uniforms = uniformsRef.current;
+      gl.uniform1f(uniforms.u_ratio, w / h);
+      // re-sync img ratio if texture already uploaded
+      if (imgDataRef.current) {
+        gl.uniform1f(uniforms.u_imgRatio, imgDataRef.current.width / imgDataRef.current.height);
+      }
+    };
+
+    updateSize();
+    const ro = new ResizeObserver(updateSize);
+    ro.observe(container);
 
     setReady(true);
 
     return () => {
+      ro.disconnect();
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       if (textureRef.current && glRef.current) {
         glRef.current.deleteTexture(textureRef.current);
@@ -496,5 +517,9 @@ export default function MetallicPaint({
     };
   }, [ready, textureReady]);
 
-  return <canvas ref={canvasRef} className="block h-full w-full object-contain" />;
+  return (
+    <div ref={containerRef} className="block h-full w-full">
+      <canvas ref={canvasRef} className="block h-full w-full" />
+    </div>
+  );
 }
