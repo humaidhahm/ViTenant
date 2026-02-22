@@ -16,7 +16,7 @@ export default async function HomePage() {
       <div className="relative">
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <ColorBends
-          colors={["#1a2f6e", "#111f55", "#0e1640", "#1e0f56"]}
+          colors={["#1e40af", "#3730a3", "#4f46e5", "#1d4ed8", "#312e81"]}
           rotation={30}
           speed={0.15}
           scale={1.1}
@@ -41,7 +41,7 @@ export default async function HomePage() {
           Find Your{" "}
           <ShinyText
             text="Roommate"
-            color="#93c5fd"
+            color="#60a5fa"
             shineColor="#ffffff"
             speed={3}
             spread={120}
