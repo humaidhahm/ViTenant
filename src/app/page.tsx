@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { EyeOff, ShieldCheck, BedDouble, MessageCircle, Lock, Shield } from "lucide-react";
 import React from "react";
 import ColorBends from "@/components/ColorBends";
+import MetallicPaint from "@/components/MetallicPaint";
 
 export default async function HomePage() {
   const session = await getServerSession(authOptions);
@@ -15,19 +16,19 @@ export default async function HomePage() {
       <div className="relative">
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <ColorBends
-          colors={["#0f1e4a", "#0a1628", "#071a2e", "#130a2e"]}
+          colors={["#1a2f6e", "#111f55", "#0e1640", "#1e0f56"]}
           rotation={30}
           speed={0.15}
           scale={1.1}
           frequency={1.0}
-          warpStrength={0.6}
+          warpStrength={0.7}
           mouseInfluence={0.3}
           parallax={0.2}
           noise={0.04}
           transparent
         />
-        {/* Dim overlay to keep text readable */}
-        <div className="absolute inset-0 bg-slate-950/60" />
+        {/* Subtle dim overlay to keep text readable */}
+        <div className="absolute inset-0 bg-slate-950/30" />
       </div>
       <div className="relative max-w-6xl mx-auto px-4 pt-24 pb-32 text-center">
         {/* Badge */}
@@ -38,8 +39,24 @@ export default async function HomePage() {
 
         <h1 className="text-5xl md:text-7xl font-black text-white mb-6 leading-tight">
           Find Your{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-400">
-            Roommate
+          <span className="inline-block align-middle w-[320px] h-[52px] md:w-[620px] md:h-[100px]">
+            <MetallicPaint
+              imageSrc="/roommate.svg"
+              speed={0.3}
+              brightness={2.5}
+              contrast={0.5}
+              liquid={0.8}
+              scale={4}
+              refraction={0.015}
+              chromaticSpread={2}
+              lightColor="#e0eeff"
+              darkColor="#0a1628"
+              tintColor="#a8c8ff"
+              waveAmplitude={1.2}
+              noiseScale={0.5}
+              fresnel={1.2}
+              mouseAnimation
+            />
           </span>
           <br />
           Stay Anonymous
