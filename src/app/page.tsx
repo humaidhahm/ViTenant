@@ -16,15 +16,16 @@ export default async function HomePage() {
       <div className="relative">
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <ColorBends
-          colors={["#1e3a8a", "#1e40af", "#2563eb", "#4f46e5", "#4338ca", "#1d4ed8"]}
+          colors={["#3b82f6", "#6366f1", "#8b5cf6", "#2563eb", "#60a5fa", "#a78bfa"]}
           rotation={30}
-          speed={0.15}
-          scale={1.1}
-          frequency={1.0}
-          warpStrength={0.7}
-          mouseInfluence={0.3}
+          speed={0.2}
+          scale={1.4}
+          frequency={0.9}
+          warpStrength={1.2}
+          mouseInfluence={0.4}
           parallax={0.2}
           noise={0.04}
+          transparent
         />
       </div>
       <div className="relative max-w-6xl mx-auto px-4 pt-24 pb-32 text-center">
