@@ -7,13 +7,32 @@ import ListingsCount from "@/components/ListingsCount";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Browse Rooms — ViTenant",
+  title: "Browse Rooms � ViTenant",
   description: "Find available rooms and roommates at VIT.",
 };
 
 interface SearchParams {
   q?: string;
-  location?: string;
+  sort?: string;   // "newest" | "oldest" | "available" | "beds"
+  ac?: string;     // "ac" | "nonac"
+  gender?: string; // "ladies" | "mens"
+  beds?: string;   // "1" | "2"
+  [key: string]: string | undefined;
+}
+
+// Build a URL that toggles a single filter param (click same = remove it)
+function pill(
+  sp: Record<string, string | undefined>,
+  key: string,
+  value: string,
+): string {
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries(sp)) {
+    if (v && k !== key) params.set(k, v);
+  }
+  if (sp[key] !== value) params.set(key, value);
+  const qs = params.toString();
+  return `/listings${qs ? `?${qs}` : ""}`;
 }
 
 export default async function ListingsPage({
@@ -23,10 +42,12 @@ export default async function ListingsPage({
 }) {
   const sp = await searchParams;
   const session = await getServerSession(authOptions);
-  const { q, location } = sp;
+  const { q, sort = "newest", ac, gender, beds } = sp;
 
-  // Fetch NRI status and listings in parallel — use select to minimize data
-  const [meRow, listings] = await Promise.all([
+  const bedsMin = beds ? parseInt(beds) : undefined;
+  const hasActiveFilters = !!(q || (sort && sort !== "newest") || ac || gender || beds);
+
+  const [meRow, rawListings] = await Promise.all([
     session?.user?.id
       ? prisma.user.findUnique({ where: { id: session.user.id }, select: { isNri: true } })
       : Promise.resolve(null),
@@ -42,9 +63,10 @@ export default async function ListingsPage({
               ],
             }
           : {}),
-        ...(location
-          ? { locationDescription: { contains: location, mode: "insensitive" } }
-          : {}),
+        ...(ac === "ac"    ? { roomConfiguration: { startsWith: "AC �" } }     : {}),
+        ...(ac === "nonac" ? { roomConfiguration: { startsWith: "Non-AC �" } } : {}),
+        ...(gender === "ladies" ? { roomConfiguration: { contains: "Ladies" } } : {}),
+        ...(gender === "mens"   ? { roomConfiguration: { contains: "Men's" } }  : {}),
       },
       select: {
         id: true,
@@ -58,10 +80,41 @@ export default async function ListingsPage({
         createdAt: true,
         owner: { select: { alias: true, isNri: true, cgpa: true, yearOfStudy: true } },
       },
-      orderBy: { createdAt: "desc" },
+      orderBy:
+        sort === "oldest"    ? { createdAt: "asc" }
+        : sort === "available" ? { availableFrom: "asc" }
+        : { createdAt: "desc" },
     }),
   ]);
+
   const currentUserIsNri = meRow?.isNri ?? false;
+
+  // In-memory: filter by beds available, then sort by beds if requested
+  let listings = bedsMin != null
+    ? rawListings.filter((l) => l.bedsTotal - l.bedsFilled >= bedsMin)
+    : rawListings;
+
+  if (sort === "beds") {
+    listings = [...listings].sort(
+      (a, b) => (b.bedsTotal - b.bedsFilled) - (a.bedsTotal - a.bedsFilled),
+    );
+  }
+
+  const now = Date.now();
+
+  // Sort pill helper
+  const sortPillClass = (val: string) =>
+    `text-xs px-3 py-1.5 rounded-lg font-medium border transition-all ${
+      sort === val
+        ? "bg-blue-600 border-blue-500 text-white"
+        : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+    }`;
+  const filterPillClass = (key: string, val: string) =>
+    `text-xs px-3 py-1.5 rounded-lg font-medium border transition-all ${
+      sp[key as keyof typeof sp] === val
+        ? "bg-blue-600 border-blue-500 text-white"
+        : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+    }`;
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
@@ -78,22 +131,67 @@ export default async function ListingsPage({
       </div>
 
       {/* Search bar */}
-      <form method="GET" className="flex gap-3 mb-8">
+      <form method="GET" className="flex flex-wrap gap-3 mb-5">
+        {/* Preserve non-q filters as hidden inputs */}
+        {sort && sort !== "newest" && <input type="hidden" name="sort" value={sort} />}
+        {ac     && <input type="hidden" name="ac"     value={ac} />}
+        {gender && <input type="hidden" name="gender" value={gender} />}
+        {beds   && <input type="hidden" name="beds"   value={beds} />}
+
         <input
           name="q"
           defaultValue={q}
-          placeholder="Search rooms, configurations…"
+          placeholder="Search rooms, configurations�"
           className="input max-w-xs"
         />
         <button type="submit" className="btn-secondary px-5 py-2">
           Search
         </button>
-        {q && (
-          <Link href="/listings" className="btn-secondary inline-block px-4 py-2 text-sm">
-            Clear
+        {hasActiveFilters && (
+          <Link href="/listings" className="btn-secondary inline-block px-4 py-2 text-sm opacity-70 hover:opacity-100">
+            ? Clear all
           </Link>
         )}
       </form>
+
+      {/* Sort + Filter bar */}
+      <div className="flex flex-wrap items-center gap-3 mb-7">
+        {/* Sort */}
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Sort</span>
+          <Link href={pill(sp, "sort", "newest")}    className={sortPillClass("newest")}>Newest</Link>
+          <Link href={pill(sp, "sort", "oldest")}    className={sortPillClass("oldest")}>Oldest</Link>
+          <Link href={pill(sp, "sort", "beds")}      className={sortPillClass("beds")}>Most Beds Free</Link>
+          <Link href={pill(sp, "sort", "available")} className={sortPillClass("available")}>Available Soonest</Link>
+        </div>
+
+        <div className="w-px h-5 bg-slate-700 hidden sm:block" />
+
+        {/* AC filter */}
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Type</span>
+          <Link href={pill(sp, "ac", "ac")}    className={filterPillClass("ac", "ac")}>AC</Link>
+          <Link href={pill(sp, "ac", "nonac")} className={filterPillClass("ac", "nonac")}>Non-AC</Link>
+        </div>
+
+        <div className="w-px h-5 bg-slate-700 hidden sm:block" />
+
+        {/* Hostel gender filter */}
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Hostel</span>
+          <Link href={pill(sp, "gender", "ladies")} className={filterPillClass("gender", "ladies")}>Ladies</Link>
+          <Link href={pill(sp, "gender", "mens")}   className={filterPillClass("gender", "mens")}>Men&apos;s</Link>
+        </div>
+
+        <div className="w-px h-5 bg-slate-700 hidden sm:block" />
+
+        {/* Beds filter */}
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Beds free</span>
+          <Link href={pill(sp, "beds", "1")} className={filterPillClass("beds", "1")}>1+</Link>
+          <Link href={pill(sp, "beds", "2")} className={filterPillClass("beds", "2")}>2+</Link>
+        </div>
+      </div>
 
       {/* NRI legend if user is logged in */}
       {session?.user && (
@@ -126,8 +224,8 @@ export default async function ListingsPage({
           {listings.map((listing) => {
             const bedsAvailable = listing.bedsTotal - listing.bedsFilled;
             const ownerIsNri = listing.owner.isNri;
+            const isNew = now - new Date(listing.createdAt).getTime() < 60 * 60 * 1000;
 
-            // NRI users cannot join non-NRI listings — grey them out
             const isLockedForMe =
               session?.user && currentUserIsNri && !ownerIsNri;
 
@@ -149,7 +247,7 @@ export default async function ListingsPage({
                 >
                   {/* Header */}
                   <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <span className={`badge border ${
                         listing.roomConfiguration.includes("Ladies")
                           ? "bg-pink-950 text-pink-300 border-pink-900"
@@ -162,9 +260,14 @@ export default async function ListingsPage({
                           NRI
                         </span>
                       )}
+                      {isNew && (
+                        <span className="badge badge-new text-[10px] px-2 py-0.5">
+                          ? New!
+                        </span>
+                      )}
                     </div>
                     <span
-                      className={`badge ${
+                      className={`badge shrink-0 ${
                         bedsAvailable > 0
                           ? "bg-green-950 text-green-300 border border-green-900"
                           : "bg-red-950 text-red-300 border border-red-900"
@@ -229,4 +332,3 @@ export default async function ListingsPage({
     </div>
   );
 }
-
