@@ -56,7 +56,7 @@ export default async function ListingsPage({
         bedsFilled: true,
         availableFrom: true,
         createdAt: true,
-        owner: { select: { alias: true, isNri: true, cgpa: true } },
+        owner: { select: { alias: true, isNri: true, cgpa: true, yearOfStudy: true } },
       },
       orderBy: { createdAt: "desc" },
     }),
@@ -197,6 +197,11 @@ export default async function ListingsPage({
                   <div className="mt-4 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-blue-400 font-mono text-sm">{listing.owner.alias}</span>
+                      {listing.owner.yearOfStudy != null && (
+                        <span className="badge bg-blue-950 text-blue-300 border border-blue-900 text-[10px] px-1.5 py-0">
+                          Y{listing.owner.yearOfStudy}
+                        </span>
+                      )}
                       {listing.owner.cgpa != null && (
                         <span className="badge bg-violet-950 text-violet-300 border border-violet-900 text-[10px] px-1.5 py-0">
                           {listing.owner.cgpa.toFixed(2)} GPA
