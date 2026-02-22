@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 interface SearchParams {
   q?: string;
-  sort?: string;   // "newest" | "oldest" | "available" | "beds"
+  sort?: string;   // "newest" | "oldest" | "beds"
   ac?: string;     // "ac" | "nonac"
   gender?: string; // "ladies" | "mens"
   beds?: string;   // "1" | "2"
@@ -81,8 +81,7 @@ export default async function ListingsPage({
         owner: { select: { alias: true, isNri: true, cgpa: true, yearOfStudy: true } },
       },
       orderBy:
-        sort === "oldest"    ? { createdAt: "asc" }
-        : sort === "available" ? { availableFrom: "asc" }
+        sort === "oldest" ? { createdAt: "asc" }
         : { createdAt: "desc" },
     }),
   ]);
@@ -159,10 +158,9 @@ export default async function ListingsPage({
         {/* Sort */}
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Sort</span>
-          <Link href={pill(sp, "sort", "newest")}    className={sortPillClass("newest")}>Newest</Link>
-          <Link href={pill(sp, "sort", "oldest")}    className={sortPillClass("oldest")}>Oldest</Link>
-          <Link href={pill(sp, "sort", "beds")}      className={sortPillClass("beds")}>Most Beds Free</Link>
-          <Link href={pill(sp, "sort", "available")} className={sortPillClass("available")}>Available Soonest</Link>
+          <Link href={pill(sp, "sort", "newest")} className={sortPillClass("newest")}>Newest</Link>
+          <Link href={pill(sp, "sort", "oldest")} className={sortPillClass("oldest")}>Oldest</Link>
+          <Link href={pill(sp, "sort", "beds")}   className={sortPillClass("beds")}>Most Beds Free</Link>
         </div>
 
         <div className="w-px h-5 bg-slate-700 hidden sm:block" />
@@ -190,6 +188,7 @@ export default async function ListingsPage({
           <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Beds free</span>
           <Link href={pill(sp, "beds", "1")} className={filterPillClass("beds", "1")}>1+</Link>
           <Link href={pill(sp, "beds", "2")} className={filterPillClass("beds", "2")}>2+</Link>
+          <Link href={pill(sp, "beds", "3")} className={filterPillClass("beds", "3")}>3+</Link>
         </div>
       </div>
 
