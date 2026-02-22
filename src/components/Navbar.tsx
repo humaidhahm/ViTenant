@@ -40,7 +40,7 @@ export function Navbar() {
               <Link href="/feedback" className="text-slate-400 hover:text-red-400 transition-colors text-sm flex items-center gap-1.5">
                 <Bug className="w-3.5 h-3.5" /> Report Bug
               </Link>
-              <div className="flex items-center gap-3 pl-3 border-l border-slate-700">
+              <div className="flex items-center gap-5 pl-5 border-l border-slate-700">
                 <div className="flex flex-col items-end">
                   <span className="text-sm text-blue-400 font-mono">
                     {(session?.user as any)?.alias ?? session?.user?.email}
