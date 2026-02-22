@@ -70,8 +70,8 @@ export default async function HomePage() {
       </div>
 
       {/* Features pills */}
-      <section className="relative bg-slate-900 border-t border-b border-slate-800 py-20 px-4">
-        <div className="max-w-5xl mx-auto">
+      <section className="relative bg-slate-900 border-t border-b border-slate-800 py-24 px-6 overflow-visible">
+        <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-5xl font-black text-blue-400">Features</h2>
             <div className="mt-4 mx-auto w-16 h-1 rounded-full bg-blue-600" />

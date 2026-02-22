@@ -1,16 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef } from 'react';
+import { CSSProperties, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 
 const PILLS = [
-  { label: '100% Anonymous',   href: '/listings', hoverBg: '#1d4ed8', hoverBorder: '#3b82f6' },
-  { label: 'VIT Verified',     href: '/listings', hoverBg: '#15803d', hoverBorder: '#22c55e' },
-  { label: 'Bed Tracking',     href: '/listings', hoverBg: '#7e22ce', hoverBorder: '#a855f7' },
-  { label: 'Anonymous Chat',   href: '/chat',     hoverBg: '#0e7490', hoverBorder: '#22d3ee' },
-  { label: 'Private by Design',href: '/listings', hoverBg: '#92400e', hoverBorder: '#f97316' },
-  { label: 'Safe Community',   href: '/listings', hoverBg: '#9f1239', hoverBorder: '#f43f5e' },
+  { label: '100% Anonymous',   href: '/listings', hoverBg: '#1d4ed8', hoverBorder: '#3b82f6', rot: -5 },
+  { label: 'VIT Verified',     href: '/listings', hoverBg: '#15803d', hoverBorder: '#22c55e', rot:  3 },
+  { label: 'Bed Tracking',     href: '/listings', hoverBg: '#7e22ce', hoverBorder: '#a855f7', rot: -4 },
+  { label: 'Anonymous Chat',   href: '/chat',     hoverBg: '#0e7490', hoverBorder: '#22d3ee', rot:  6 },
+  { label: 'Private by Design',href: '/listings', hoverBg: '#92400e', hoverBorder: '#f97316', rot: -7 },
+  { label: 'Safe Community',   href: '/listings', hoverBg: '#9f1239', hoverBorder: '#f43f5e', rot:  4 },
 ];
 
 const BASE_BG     = '#0f172a';
@@ -24,7 +24,9 @@ export default function FeaturePills() {
     const pills = pillRefs.current.filter(Boolean) as HTMLAnchorElement[];
     if (!pills.length) return;
 
-    gsap.set(pills, { scale: 0, transformOrigin: '50% 50%', autoAlpha: 0 });
+    pills.forEach((pill, i) => {
+      gsap.set(pill, { scale: 0, rotation: PILLS[i].rot, transformOrigin: '50% 50%', autoAlpha: 0 });
+    });
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -33,7 +35,8 @@ export default function FeaturePills() {
             gsap.to(pill, {
               scale: 1,
               autoAlpha: 1,
-              duration: 0.5,
+              rotation: PILLS[i].rot,
+              duration: 0.55,
               delay: i * 0.1 + gsap.utils.random(-0.03, 0.03),
               ease: 'back.out(1.5)',
             });
@@ -41,7 +44,7 @@ export default function FeaturePills() {
           observer.disconnect();
         }
       },
-      { threshold: 0.2 }
+      { threshold: 0.15 }
     );
 
     if (wrapperRef.current) observer.observe(wrapperRef.current);
@@ -49,23 +52,32 @@ export default function FeaturePills() {
   }, []);
 
   return (
-    <div ref={wrapperRef} className="max-w-5xl mx-auto flex flex-wrap gap-4 justify-center">
+    <div
+      ref={wrapperRef}
+      className="grid grid-cols-3 gap-x-6 gap-y-8 w-full px-4"
+    >
       {PILLS.map((item, idx) => (
         <Link
           key={item.label}
           href={item.href}
           ref={el => { pillRefs.current[idx] = el; }}
-          className="px-8 py-5 rounded-full text-xl md:text-2xl font-medium text-slate-200 transition-[background,border-color,color] duration-300 shadow-lg hover:text-white border-2"
-          style={{ background: BASE_BG, borderColor: BASE_BORDER }}
+          className="flex items-center justify-center rounded-[2.5rem] border-2 text-slate-200 hover:text-white font-semibold transition-[background,border-color,color] duration-300 shadow-xl text-2xl md:text-3xl lg:text-4xl py-10 px-6 text-center leading-tight"
+          style={{
+            background: BASE_BG,
+            borderColor: BASE_BORDER,
+            willChange: 'transform',
+          } as CSSProperties}
           onMouseEnter={e => {
             const el = e.currentTarget as HTMLAnchorElement;
             el.style.background = item.hoverBg;
             el.style.borderColor = item.hoverBorder;
+            gsap.to(el, { scale: 1.06, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
           }}
           onMouseLeave={e => {
             const el = e.currentTarget as HTMLAnchorElement;
             el.style.background = BASE_BG;
             el.style.borderColor = BASE_BORDER;
+            gsap.to(el, { scale: 1, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
           }}
         >
           {item.label}
