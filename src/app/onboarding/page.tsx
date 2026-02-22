@@ -108,22 +108,21 @@ export default function OnboardingPage() {
             <p className="text-sm text-slate-400 mb-5">Which year are you currently in?</p>
             <div className="grid grid-cols-5 gap-2">
               {YEARS.map((y) => (
-                <div key={y.value} className="flex flex-col items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setYearOfStudy(y.value)}
-                    className={`w-full py-3 rounded-xl text-sm font-semibold border transition-all ${
-                      yearOfStudy === y.value
-                        ? "bg-blue-600 border-blue-500 text-white"
-                        : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
-                    }`}
-                  >
-                    {y.label}
-                  </button>
+                <button
+                  key={y.value}
+                  type="button"
+                  onClick={() => setYearOfStudy(y.value)}
+                  className={`flex flex-col items-center justify-center py-3 rounded-xl text-sm font-semibold border transition-all ${
+                    yearOfStudy === y.value
+                      ? "bg-blue-600 border-blue-500 text-white"
+                      : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+                  }`}
+                >
+                  {y.label}
                   {(y as { note?: string }).note && (
-                    <span className="text-[10px] text-slate-500 leading-none">{(y as { note?: string }).note}</span>
+                    <span className="text-[10px] font-normal opacity-60 leading-none mt-0.5">{(y as { note?: string }).note}</span>
                   )}
-                </div>
+                </button>
               ))}
             </div>
           </Step>
