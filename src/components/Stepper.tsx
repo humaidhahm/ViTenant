@@ -282,7 +282,7 @@ function StepIndicator({
     currentStep === step ? 'active' : currentStep < step ? 'inactive' : 'complete';
 
   const handleClick = () => {
-    if (step !== currentStep && !disableStepIndicators) {
+    if (step !== currentStep && !disableStepIndicators && step < currentStep) {
       onClickStep(step);
     }
   };
@@ -290,7 +290,7 @@ function StepIndicator({
   return (
     <motion.div
       onClick={handleClick}
-      className="relative cursor-pointer outline-none focus:outline-none"
+      className={`relative outline-none focus:outline-none ${step < currentStep && !disableStepIndicators ? 'cursor-pointer' : 'cursor-default'}`}
       animate={status}
       initial={false}
     >

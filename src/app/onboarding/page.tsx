@@ -96,7 +96,6 @@ export default function OnboardingPage() {
         <Stepper
           onStepChange={setCurrentStep}
           onFinalStepCompleted={handleFinish}
-          disableStepIndicators
           nextButtonProps={{ disabled: !canAdvance || loading }}
           nextButtonText="Continue"
           backButtonText="Back"
@@ -106,13 +105,29 @@ export default function OnboardingPage() {
             <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 1 of 4</p>
             <h2 className="text-xl font-bold text-white mb-1">Year of Study</h2>
             <p className="text-sm text-slate-400 mb-5">Which year are you currently in?</p>
-            <div className="grid grid-cols-5 gap-2">
-              {YEARS.map((y) => (
+            <div className="grid grid-cols-3 gap-2">
+              {YEARS.slice(0, 3).map((y) => (
                 <button
                   key={y.value}
                   type="button"
                   onClick={() => setYearOfStudy(y.value)}
-                  className={`flex flex-col items-center justify-center py-3 rounded-xl text-sm font-semibold border transition-all ${
+                  className={`flex flex-col items-center justify-center py-3 rounded-xl text-sm font-semibold border transition-all text-center ${
+                    yearOfStudy === y.value
+                      ? "bg-blue-600 border-blue-500 text-white"
+                      : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+                  }`}
+                >
+                  {y.label}
+                </button>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-2 mt-2">
+              {YEARS.slice(3).map((y) => (
+                <button
+                  key={y.value}
+                  type="button"
+                  onClick={() => setYearOfStudy(y.value)}
+                  className={`flex flex-col items-center justify-center py-3 rounded-xl text-sm font-semibold border transition-all text-center ${
                     yearOfStudy === y.value
                       ? "bg-blue-600 border-blue-500 text-white"
                       : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
