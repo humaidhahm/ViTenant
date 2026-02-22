@@ -159,7 +159,7 @@ export default function Stepper({
           isCompleted={isCompleted}
           currentStep={currentStep}
           direction={direction}
-          className={`space-y-2 px-8 ${contentClassName}`}
+          className={`space-y-4 px-8 ${contentClassName}`}
         >
           {stepsArray[currentStep - 1]}
         </StepContentWrapper>
@@ -199,7 +199,7 @@ export default function Stepper({
 // ─── Step ────────────────────────────────────────────────────────────────────
 
 export function Step({ children }: StepProps) {
-  return <div className="py-4">{children}</div>;
+  return <div className="py-4 pb-6">{children}</div>;
 }
 
 // ─── StepContentWrapper ───────────────────────────────────────────────────────
