@@ -41,8 +41,8 @@ export default async function HomePage() {
           Find Your{" "}
           <ShinyText
             text="Roommate"
-            color="#ffffff"
-            shineColor="#93c5fd"
+            color="#93c5fd"
+            shineColor="#ffffff"
             speed={3}
             spread={120}
             pauseOnHover
