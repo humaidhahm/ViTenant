@@ -27,6 +27,8 @@ export default async function HomePage() {
           noise={0.04}
           transparent
         />
+        {/* Overlay to keep text readable */}
+        <div className="absolute inset-0 bg-slate-950/70" />
       </div>
       <div className="relative max-w-6xl mx-auto px-4 pt-24 pb-32 text-center">
         {/* Badge */}
