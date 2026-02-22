@@ -89,7 +89,7 @@ export default async function ListingsPage({
           Search
         </button>
         {q && (
-          <Link href="/listings" className="btn-secondary px-4 py-2 text-sm">
+          <Link href="/listings" className="btn-secondary inline-block px-4 py-2 text-sm">
             Clear
           </Link>
         )}
