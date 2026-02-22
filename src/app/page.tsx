@@ -15,17 +15,19 @@ export default async function HomePage() {
       <div className="relative">
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <ColorBends
-          colors={["#3b82f6", "#1e40af", "#06b6d4", "#7c3aed"]}
+          colors={["#0f1e4a", "#0a1628", "#071a2e", "#130a2e"]}
           rotation={30}
-          speed={0.25}
+          speed={0.15}
           scale={1.1}
-          frequency={1.2}
-          warpStrength={1.1}
-          mouseInfluence={0.7}
-          parallax={0.4}
-          noise={0.06}
+          frequency={1.0}
+          warpStrength={0.6}
+          mouseInfluence={0.3}
+          parallax={0.2}
+          noise={0.04}
           transparent
         />
+        {/* Dim overlay to keep text readable */}
+        <div className="absolute inset-0 bg-slate-950/60" />
       </div>
       <div className="relative max-w-6xl mx-auto px-4 pt-24 pb-32 text-center">
         {/* Badge */}
