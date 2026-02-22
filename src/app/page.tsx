@@ -1,10 +1,10 @@
 ﻿import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { EyeOff, ShieldCheck, BedDouble, MessageCircle, Lock, Shield } from "lucide-react";
 import React from "react";
 import ColorBends from "@/components/ColorBends";
 import ShinyText from "@/components/ShinyText";
+import BubbleMenu from "@/components/BubbleMenu";
 
 export default async function HomePage() {
   const session = await getServerSession(authOptions);
@@ -69,39 +69,33 @@ export default async function HomePage() {
       </div>
       </div>
 
-      {/* Features grid */}
-      <div className="max-w-6xl mx-auto px-4 pb-24">
-        <div className="grid md:grid-cols-3 gap-6">
-          <FeatureCard
-            icon={<EyeOff className="w-7 h-7 text-blue-400" />}
-            title="100% Anonymous"
-            desc="Your real identity stays hidden. You're assigned a fun campus alias like VIT_Falcon_27."
-          />
-          <FeatureCard
-            icon={<ShieldCheck className="w-7 h-7 text-green-400" />}
-            title="VIT Verified"
-            desc="Only students with @vitstudent.ac.in email can register. Everyone is verified."
-          />
-          <FeatureCard
-            icon={<BedDouble className="w-7 h-7 text-purple-400" />}
-            title="Bed Tracking"
-            desc="See exactly how many beds are available in each room. No guesswork."
-          />
-          <FeatureCard
-            icon={<MessageCircle className="w-7 h-7 text-cyan-400" />}
-            title="Anonymous Chat"
-            desc="Chat with potential roommates using aliases only. Chose to reveal identity mutually."
-          />
-          <FeatureCard
-            icon={<Lock className="w-7 h-7 text-yellow-400" />}
-            title="Private by Design"
-            desc="No photos, no phone numbers, no emails shown publicly. Your data is protected."
-          />
-          <FeatureCard
-            icon={<Shield className="w-7 h-7 text-red-400" />}
-            title="Safe Community"
-            desc="Report & block abusive users. Rate limits prevent spam. Audit logs keep it honest."
-          />
+      {/* Features bubble menu */}
+      <div className="relative h-[520px] md:h-[640px] overflow-hidden bg-slate-950">
+        <BubbleMenu
+          logo={
+            <span className="text-sm md:text-base font-bold text-white tracking-wide">
+              <span className="text-blue-400">Vi</span>Tenant
+            </span>
+          }
+          menuBg="#0f172a"
+          menuContentColor="#e2e8f0"
+          menuAriaLabel="Explore features"
+          animationEase="back.out(1.5)"
+          animationDuration={0.5}
+          staggerDelay={0.1}
+          items={[
+            { label: "100% Anonymous", href: "/listings", ariaLabel: "Anonymous", rotation: -6, hoverStyles: { bgColor: "#1d4ed8", textColor: "#ffffff" } },
+            { label: "VIT Verified", href: "/listings", ariaLabel: "Verified", rotation: 4, hoverStyles: { bgColor: "#15803d", textColor: "#ffffff" } },
+            { label: "Bed Tracking", href: "/listings", ariaLabel: "Beds", rotation: -4, hoverStyles: { bgColor: "#7e22ce", textColor: "#ffffff" } },
+            { label: "Anonymous Chat", href: "/chat", ariaLabel: "Chat", rotation: 6, hoverStyles: { bgColor: "#0e7490", textColor: "#ffffff" } },
+            { label: "Private by Design", href: "/listings", ariaLabel: "Private", rotation: -8, hoverStyles: { bgColor: "#92400e", textColor: "#ffffff" } },
+            { label: "Safe Community", href: "/listings", ariaLabel: "Safe", rotation: 5, hoverStyles: { bgColor: "#9f1239", textColor: "#ffffff" } },
+          ]}
+        />
+        {/* Hint text shown when menu is closed */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none">
+          <p className="text-slate-500 text-sm tracking-widest uppercase mb-2">Tap the button to explore</p>
+          <h2 className="text-3xl md:text-5xl font-black text-white">Why ViTenant?</h2>
         </div>
       </div>
 
@@ -128,16 +122,6 @@ export default async function HomePage() {
         </div>
       </div>
 
-    </div>
-  );
-}
-
-function FeatureCard({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
-  return (
-    <div className="card hover:border-slate-700 transition-colors">
-      <div className="mb-3">{icon}</div>
-      <h3 className="text-lg font-semibold text-white mb-2">{title}</h3>
-      <p className="text-slate-400 text-sm leading-relaxed">{desc}</p>
     </div>
   );
 }
