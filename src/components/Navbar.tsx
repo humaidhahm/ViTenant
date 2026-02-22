@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
 import { useState } from "react";
-import { Bug } from "lucide-react";
+import { Bug, LogOut } from "lucide-react";
 
 export function Navbar() {
   const { data: session, status } = useSession();
@@ -54,9 +54,11 @@ export function Navbar() {
                 </div>
                 <button
                   onClick={() => signOut({ callbackUrl: "/" })}
-                  className="text-sm text-red-500 hover:text-red-400 transition-colors"
+                  title="Sign out"
+                  className="flex items-center gap-1.5 bg-slate-800 hover:bg-red-950 border border-slate-700 hover:border-red-800 text-slate-400 hover:text-red-400 transition-all text-xs font-medium px-2.5 py-1.5 rounded-full"
                 >
-                  Sign out
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Sign out</span>
                 </button>
               </div>
             </>
@@ -110,8 +112,8 @@ export function Navbar() {
               <Link href="/chat" className="block text-slate-300" onClick={() => setMenuOpen(false)}>Chat</Link>
               <Link href="/settings/privacy" className="block text-slate-300" onClick={() => setMenuOpen(false)}>Settings</Link>
               <Link href="/feedback" className="flex items-center gap-1.5 text-red-400 hover:text-red-300" onClick={() => setMenuOpen(false)}><Bug className="w-4 h-4" /> Report a Bug</Link>
-              <button onClick={() => signOut({ callbackUrl: "/" })} className="text-red-400 text-sm">
-                Sign out
+              <button onClick={() => signOut({ callbackUrl: "/" })} className="flex items-center gap-2 text-red-400 text-sm">
+                <LogOut className="w-4 h-4" /> Sign out
               </button>
             </>
           ) : (
