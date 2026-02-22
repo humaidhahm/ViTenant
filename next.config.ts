@@ -4,9 +4,31 @@ const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
   experimental: {
-    // Tree-shake lucide-react so only used icons end up in the bundle
-    optimizePackageImports: ["lucide-react"],
+    // Tree-shake these packages so only used exports end up in the bundle
+    optimizePackageImports: [
+      "lucide-react",
+      "motion/react",
+      "gsap",
+      "three",
+      "mathjs",
+      "zod",
+    ],
   },
+  // Long-lived cache headers for static assets (fonts, JS chunks, images)
+  headers: async () => [
+    {
+      source: "/:all*(svg|jpg|png|webp|avif|woff2|woff|ttf)",
+      headers: [
+        { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+      ],
+    },
+    {
+      source: "/_next/static/:path*",
+      headers: [
+        { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+      ],
+    },
+  ],
 };
 
 export default nextConfig;
