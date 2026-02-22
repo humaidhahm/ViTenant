@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { Home, Search, MessageCircle, Check } from "lucide-react";
-import GradualBlur from "@/components/GradualBlur";
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
@@ -93,21 +92,11 @@ export default async function DashboardPage() {
       )}
 
       {/* Stats */}
-      <div className="relative overflow-hidden rounded-xl mb-8">
-        <GradualBlur
-          position="top"
-          strength={2}
-          height="4rem"
-          divCount={4}
-          curve="ease-out"
-          animated="scroll"
-        />
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         <StatCard label="My Rooms" value={myListingsWithTenants.length} />
         <StatCard label="Pending Requests" value={pendingRequests.length} highlight={pendingRequests.length > 0} />
         <StatCard label="Conversations" value={conversations.length} />
         <StatCard label="Status" value={user?.verified ? "Verified" : "Unverified"} verified={user?.verified} />
-      </div>
       </div>
 
       {/* My accepted room slots (tenant view) */}

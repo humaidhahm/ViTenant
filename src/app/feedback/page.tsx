@@ -2,7 +2,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Bug, Lightbulb, MessageCircle, CheckCircle2 } from "lucide-react";
-import GradualBlur from "@/components/GradualBlur";
 
 const TYPES = [
   { value: "Bug", label: "Bug Report", icon: <Bug className="w-5 h-5" />, desc: "Something is broken or not working" },
@@ -68,15 +67,6 @@ export default function FeedbackPage() {
         </p>
       </div>
 
-      <div className="relative overflow-hidden rounded-2xl">
-        <GradualBlur
-          position="top"
-          strength={2}
-          height="5rem"
-          divCount={5}
-          curve="ease-out"
-          animated="scroll"
-        />
       <form onSubmit={handleSubmit} className="card space-y-6">
         {/* Type selector */}
         <div>
@@ -152,7 +142,6 @@ export default function FeedbackPage() {
           {submitting ? "Sending" : "Submit Feedback"}
         </button>
       </form>
-      </div>
     </div>
   );
 }

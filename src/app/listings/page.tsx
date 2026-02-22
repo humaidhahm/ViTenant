@@ -4,7 +4,6 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { Home, Lock, MapPin, Calendar } from "lucide-react";
 import ListingsCount from "@/components/ListingsCount";
-import GradualBlur from "@/components/GradualBlur";
 
 interface SearchParams {
   q?: string;
@@ -106,15 +105,6 @@ export default async function ListingsPage({
           )}
         </div>
       ) : (
-        <div className="relative">
-        <GradualBlur
-          position="top"
-          strength={2}
-          height="5rem"
-          divCount={5}
-          curve="ease-out"
-          animated="scroll"
-        />
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {listings.map((listing) => {
             const bedsAvailable = listing.bedsTotal - listing.bedsFilled;
@@ -204,7 +194,6 @@ export default async function ListingsPage({
               </div>
             );
           })}
-        </div>
         </div>
       )}
     </div>

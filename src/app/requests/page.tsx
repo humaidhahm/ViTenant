@@ -5,7 +5,6 @@ import { prisma } from "@/lib/prisma";
 import { RequestActions } from "@/components/RequestActions";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
-import GradualBlur from "@/components/GradualBlur";
 
 export default async function RequestsPage() {
   const session = await getServerSession(authOptions);
@@ -50,15 +49,6 @@ export default async function RequestsPage() {
           {received.length === 0 ? (
             <p className="text-slate-500">No requests received yet.</p>
           ) : (
-            <div className="relative overflow-hidden">
-            <GradualBlur
-              position="top"
-              strength={2}
-              height="5rem"
-              divCount={5}
-              curve="ease-out"
-              animated="scroll"
-            />
             <div className="space-y-3">
               {received.map((r) => (
                 <div key={r.id} className="card">
@@ -111,7 +101,6 @@ export default async function RequestsPage() {
                   </div>
                 </div>
               ))}
-            </div>
             </div>
           )}
         </section>

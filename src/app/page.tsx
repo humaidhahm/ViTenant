@@ -4,7 +4,6 @@ import { authOptions } from "@/lib/auth";
 import { EyeOff, ShieldCheck, BedDouble, MessageCircle, Lock, Shield } from "lucide-react";
 import React from "react";
 import ColorBends from "@/components/ColorBends";
-import GradualBlur from "@/components/GradualBlur";
 
 export default async function HomePage() {
   const session = await getServerSession(authOptions);
@@ -28,15 +27,6 @@ export default async function HomePage() {
           transparent
         />
       </div>
-      <GradualBlur
-        position="bottom"
-        strength={3}
-        height="10rem"
-        divCount={6}
-        curve="bezier"
-        exponential
-        zIndex={10}
-      />
       <div className="relative max-w-6xl mx-auto px-4 pt-24 pb-32 text-center">
         {/* Badge */}
         <div className="inline-flex items-center gap-2 bg-blue-950 border border-blue-800 text-blue-300 px-4 py-1.5 rounded-full text-sm font-medium mb-8">
