@@ -16,7 +16,7 @@ export default async function HomePage() {
       <div className="relative">
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <ColorBends
-          colors={["#1e40af", "#3730a3", "#4f46e5", "#1d4ed8", "#312e81"]}
+          colors={["#1e3a8a", "#1e40af", "#2563eb", "#4f46e5", "#4338ca", "#1d4ed8"]}
           rotation={30}
           speed={0.15}
           scale={1.1}
@@ -25,10 +25,7 @@ export default async function HomePage() {
           mouseInfluence={0.3}
           parallax={0.2}
           noise={0.04}
-          transparent
         />
-        {/* Subtle dim overlay to keep text readable */}
-        <div className="absolute inset-0 bg-slate-950/30" />
       </div>
       <div className="relative max-w-6xl mx-auto px-4 pt-24 pb-32 text-center">
         {/* Badge */}
@@ -41,7 +38,7 @@ export default async function HomePage() {
           Find Your{" "}
           <ShinyText
             text="Roommate"
-            color="#60a5fa"
+            color="#3b82f6"
             shineColor="#ffffff"
             speed={3}
             spread={120}
