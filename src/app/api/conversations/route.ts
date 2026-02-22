@@ -14,15 +14,21 @@ export async function GET() {
       OR: [{ initiatorId: userId }, { participantId: userId }],
       isActive: true,
     },
-    include: {
+    select: {
+      id: true,
+      initiatorId: true,
+      participantId: true,
+      createdAt: true,
       initiator: { select: { id: true, alias: true } },
       participant: { select: { id: true, alias: true } },
       messages: {
         orderBy: { createdAt: "desc" },
         take: 1,
+        select: { id: true, content: true, createdAt: true },
       },
     },
     orderBy: { createdAt: "desc" },
+    take: 50, // pagination cap
   });
 
   return NextResponse.json(conversations);

@@ -14,7 +14,13 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   const session = await getServerSession(authOptions);
   if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { status } = await req.json(); // "accepted" | "rejected"
+  let status: string;
+  try {
+    const body = await req.json();
+    status = body.status;
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+  }
   if (!["accepted", "rejected"].includes(status)) {
     return NextResponse.json({ error: "Invalid status." }, { status: 400 });
   }
@@ -22,7 +28,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   const request = await prisma.joinRequest.findUnique({
     where: { id },
     include: {
-      listing: true,
+      listing: { select: { id: true, title: true, bedsTotal: true, bedsFilled: true } },
       sender: { select: { email: true, alias: true } },
     },
   });
@@ -91,7 +97,9 @@ export async function PATCH(req: NextRequest, { params }: Params) {
         chatUrl: `${origin}/chat`,
       });
       await sendEmail({ to: request.sender.email, subject, text, html });
-    } catch {}
+    } catch (err) {
+      console.error("[requests/PATCH] Failed to send acceptance email:", err);
+    }
   }
 
   return NextResponse.json(updated);

@@ -6,9 +6,23 @@ import Link from "next/link";
 import { JoinRequestForm } from "@/components/JoinRequestForm";
 import { ListingActions } from "@/components/ListingActions";
 import { MapPin, Lock, Ban, CheckCircle2, Check, ShieldCheck } from "lucide-react";
+import type { Metadata } from "next";
 
 interface Props {
   params: Promise<{ id: string }>;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const listing = await prisma.listing.findUnique({
+    where: { id },
+    select: { title: true, description: true, locationDescription: true },
+  });
+  if (!listing) return { title: "Room Not Found — ViTenant" };
+  return {
+    title: `${listing.title} — ViTenant`,
+    description: listing.description || `Room at ${listing.locationDescription}`,
+  };
 }
 
 export default async function ListingDetailPage({ params }: Props) {
@@ -123,10 +137,14 @@ export default async function ListingDetailPage({ params }: Props) {
               />
               <Detail
                 label="Posted On"
-                value={new Date(listing.createdAt).toLocaleDateString("en-IN", {
+                value={new Date(listing.createdAt).toLocaleString("en-IN", {
+                  timeZone: "Asia/Kolkata",
                   day: "numeric",
                   month: "long",
                   year: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  hour12: true,
                 })}
               />
             </div>

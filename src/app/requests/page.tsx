@@ -5,6 +5,12 @@ import { prisma } from "@/lib/prisma";
 import { RequestActions } from "@/components/RequestActions";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Join Requests — ViTenant",
+  description: "Review incoming and sent roommate join requests.",
+};
 
 export default async function RequestsPage() {
   const session = await getServerSession(authOptions);
@@ -15,7 +21,11 @@ export default async function RequestsPage() {
   const [received, sent] = await Promise.all([
     prisma.joinRequest.findMany({
       where: { receiverId: userId },
-      include: {
+      select: {
+        id: true,
+        message: true,
+        status: true,
+        createdAt: true,
         listing: { select: { id: true, title: true } },
         sender: { select: { alias: true, gender: true, yearOfStudy: true, isNri: true, branch: true, bio: true } },
       },
@@ -23,7 +33,11 @@ export default async function RequestsPage() {
     }),
     prisma.joinRequest.findMany({
       where: { senderId: userId },
-      include: {
+      select: {
+        id: true,
+        message: true,
+        status: true,
+        createdAt: true,
         listing: { select: { id: true, title: true } },
         receiver: { select: { alias: true } },
       },

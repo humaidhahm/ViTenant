@@ -1,9 +1,10 @@
 import { prisma } from "@/lib/prisma";
 
 const MAX_JOIN_REQUESTS_PER_DAY = 5;
+const getToday = () => new Date().toISOString().slice(0, 10); // YYYY-MM-DD
 
 export async function checkJoinRequestRateLimit(userId: string): Promise<boolean> {
-  const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+  const today = getToday();
   const record = await prisma.joinRequestRateLimit.findUnique({
     where: { userId_date: { userId, date: today } },
   });
@@ -12,7 +13,7 @@ export async function checkJoinRequestRateLimit(userId: string): Promise<boolean
 }
 
 export async function incrementJoinRequestCount(userId: string): Promise<void> {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getToday();
   await prisma.joinRequestRateLimit.upsert({
     where: { userId_date: { userId, date: today } },
     update: { count: { increment: 1 } },

@@ -23,8 +23,15 @@ export async function GET(req: NextRequest, { params }: Params) {
 
   const messages = await prisma.message.findMany({
     where: { conversationId: id },
-    include: { sender: { select: { alias: true } } },
+    select: {
+      id: true,
+      content: true,
+      createdAt: true,
+      senderId: true,
+      sender: { select: { alias: true } },
+    },
     orderBy: { createdAt: "asc" },
+    take: 200, // pagination cap — keeps payload size manageable
   });
 
   return NextResponse.json(messages);
@@ -42,7 +49,13 @@ export async function POST(req: NextRequest, { params }: Params) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const { content } = await req.json();
+  let content: string;
+  try {
+    const body = await req.json();
+    content = body.content;
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+  }
   if (!content?.trim() || content.length > 2000) {
     return NextResponse.json({ error: "Invalid message." }, { status: 400 });
   }

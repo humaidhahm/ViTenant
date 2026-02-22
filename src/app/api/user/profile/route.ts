@@ -31,7 +31,12 @@ export async function PATCH(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const body = await req.json();
+  let body;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+  }
   const { gender, yearOfStudy, branch, isNri, bio, cgpa, regenAlias, customAlias } = body;
 
   if (regenAlias) {
@@ -40,14 +45,14 @@ export async function PATCH(req: NextRequest) {
     if (user.aliasRegenCount >= 1) {
       return NextResponse.json({ error: "You can only regenerate your alias once." }, { status: 400 });
     }
-    let alias = "";
-    let attempts = 0;
-    while (attempts < 20) {
-      alias = generateAlias();
-      const conflict = await prisma.user.findUnique({ where: { alias } });
-      if (!conflict) break;
-      attempts++;
-    }
+    // Generate candidates in bulk and pick the first unused one
+    const candidates = Array.from({ length: 20 }, () => generateAlias());
+    const taken = await prisma.user.findMany({
+      where: { alias: { in: candidates } },
+      select: { alias: true },
+    });
+    const takenSet = new Set(taken.map((u) => u.alias));
+    const alias = candidates.find((c) => !takenSet.has(c)) ?? candidates[0];
     const updated = await prisma.user.update({
       where: { id: session.user.id },
       data: { alias, aliasRegenCount: { increment: 1 } },

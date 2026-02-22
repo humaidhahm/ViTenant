@@ -44,7 +44,15 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const { listingId, receiverId, message } = await req.json();
+  let listingId: string, receiverId: string, message: string;
+  try {
+    const body = await req.json();
+    listingId = body.listingId;
+    receiverId = body.receiverId;
+    message = body.message;
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+  }
 
   if (!listingId || !receiverId || !message?.trim()) {
     return NextResponse.json({ error: "Missing required fields." }, { status: 400 });
@@ -76,7 +84,7 @@ export async function POST(req: NextRequest) {
     prisma.user.findUnique({ where: { id: userId }, select: { isNri: true, gender: true } }),
     prisma.listing.findUnique({
       where: { id: listingId },
-      include: { owner: { select: { isNri: true } } },
+      select: { id: true, title: true, roomConfiguration: true, owner: { select: { isNri: true } } },
     }),
   ]);
   if (sender?.isNri && !listing?.owner?.isNri) {
@@ -128,7 +136,9 @@ export async function POST(req: NextRequest) {
       });
       await sendEmail({ to: receiver.email, subject, text, html });
     }
-  } catch {}
+    } catch (err) {
+      console.error("[requests/POST] Failed to send email:", err);
+    }
 
   return NextResponse.json(request, { status: 201 });
 }

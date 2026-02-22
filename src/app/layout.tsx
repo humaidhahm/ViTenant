@@ -3,10 +3,9 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import { Navbar } from "@/components/Navbar";
-import { GlobalChatPopup } from "@/components/GlobalChatPopup";
 import { Footer } from "@/components/Footer";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import ClickSpark from "@/components/ClickSpark";
+import { ClientShell } from "@/components/ClientShell";
 
 const inter = Inter({ subsets: ["latin"], display: "swap" });
 
@@ -38,14 +37,18 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        {/* Preconnect to Google (OAuth) and Pusher for faster handshakes */}
+        <link rel="preconnect" href="https://accounts.google.com" />
+        <link rel="dns-prefetch" href="https://accounts.google.com" />
+      </head>
       <body className={inter.className}>
         <Providers>
-          <ClickSpark sparkColor="#3b82f6" sparkSize={12} sparkRadius={22} sparkCount={8} duration={450}>
+          <ClientShell>
             <Navbar />
             <main className="min-h-screen">{children}</main>
             <Footer />
-            <GlobalChatPopup />
-          </ClickSpark>
+          </ClientShell>
           <SpeedInsights />
         </Providers>
       </body>

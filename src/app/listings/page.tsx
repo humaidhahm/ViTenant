@@ -4,6 +4,12 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { Home, Lock, MapPin, Calendar } from "lucide-react";
 import ListingsCount from "@/components/ListingsCount";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Browse Rooms — ViTenant",
+  description: "Find available rooms and roommates at VIT.",
+};
 
 interface SearchParams {
   q?: string;
@@ -19,7 +25,7 @@ export default async function ListingsPage({
   const session = await getServerSession(authOptions);
   const { q, location } = sp;
 
-  // Fetch NRI status and listings in parallel
+  // Fetch NRI status and listings in parallel — use select to minimize data
   const [meRow, listings] = await Promise.all([
     session?.user?.id
       ? prisma.user.findUnique({ where: { id: session.user.id }, select: { isNri: true } })
@@ -40,7 +46,18 @@ export default async function ListingsPage({
           ? { locationDescription: { contains: location, mode: "insensitive" } }
           : {}),
       },
-      include: { owner: { select: { alias: true, isNri: true, cgpa: true } } },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        roomConfiguration: true,
+        locationDescription: true,
+        bedsTotal: true,
+        bedsFilled: true,
+        availableFrom: true,
+        createdAt: true,
+        owner: { select: { alias: true, isNri: true, cgpa: true } },
+      },
       orderBy: { createdAt: "desc" },
     }),
   ]);
@@ -187,7 +204,15 @@ export default async function ListingsPage({
                       )}
                     </div>
                     <span className="text-slate-500 text-xs">
-                      {new Date(listing.createdAt).toLocaleDateString("en-IN")}
+                      {new Date(listing.createdAt).toLocaleString("en-IN", {
+                        timeZone: "Asia/Kolkata",
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hour12: true,
+                      })}
                     </span>
                   </div>
                 </Link>

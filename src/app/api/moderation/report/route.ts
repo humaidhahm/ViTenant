@@ -10,7 +10,14 @@ export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { reportedId, reason } = await req.json();
+  let reportedId: string, reason: string;
+  try {
+    const body = await req.json();
+    reportedId = body.reportedId;
+    reason = body.reason;
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+  }
   if (!reportedId || !reason?.trim()) {
     return NextResponse.json({ error: "Missing required fields." }, { status: 400 });
   }

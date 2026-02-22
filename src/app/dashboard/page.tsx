@@ -4,6 +4,12 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { Home, Search, MessageCircle, Check } from "lucide-react";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Dashboard — ViTenant",
+  description: "Manage your rooms, requests and conversations on ViTenant.",
+};
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
@@ -14,18 +20,24 @@ export default async function DashboardPage() {
 
   const userId = session.user.id;
 
-  // NOTE: myListingsWithTenants already covers everything myListings used to
-  // provide — merging them saves a round-trip to the database.
+  // Use `select` on every query to pull only the columns we render
   const [user, pendingRequests, conversations, myAcceptedSlots, myListingsWithTenants] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId }, select: { alias: true, verified: true, isNri: true } }),
     prisma.joinRequest.findMany({
       where: { receiverId: userId, status: "pending" },
-      include: { listing: true, sender: { select: { alias: true } } },
+      select: {
+        id: true,
+        message: true,
+        listing: { select: { title: true } },
+        sender: { select: { alias: true } },
+      },
     }),
     prisma.conversation.findMany({
       where: { OR: [{ initiatorId: userId }, { participantId: userId }] },
-      include: {
-        messages: { orderBy: { createdAt: "desc" }, take: 1 },
+      select: {
+        id: true,
+        createdAt: true,
+        messages: { orderBy: { createdAt: "desc" }, take: 1, select: { content: true, createdAt: true } },
         initiator: { select: { alias: true } },
         participant: { select: { alias: true } },
       },
@@ -35,15 +47,25 @@ export default async function DashboardPage() {
     // Rooms this user has been accepted into (as a tenant)
     prisma.joinRequest.findMany({
       where: { senderId: userId, status: "accepted" },
-      include: { listing: { include: { owner: { select: { alias: true } } } } },
+      select: {
+        id: true,
+        listing: {
+          select: { id: true, title: true, locationDescription: true, bedsTotal: true, bedsFilled: true, owner: { select: { alias: true } } },
+        },
+      },
     }),
-    // For each of the owner's listings, fetch accepted tenants
+    // Owner's active listings with accepted tenants
     prisma.listing.findMany({
       where: { ownerId: userId, isActive: true },
-      include: {
+      select: {
+        id: true,
+        title: true,
+        locationDescription: true,
+        bedsTotal: true,
+        bedsFilled: true,
         joinRequests: {
           where: { status: "accepted" },
-          include: { sender: { select: { alias: true } } },
+          select: { id: true, sender: { select: { alias: true } } },
         },
       },
       orderBy: { createdAt: "desc" },
