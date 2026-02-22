@@ -11,6 +11,7 @@ interface UserProfile {
   branch: string | null;
   isNri: boolean;
   bio: string | null;
+  cgpa: number | null;
   aliasRegenCount: number;
 }
 
@@ -24,6 +25,7 @@ export default function PrivacySettingsPage() {
     branch: "",
     isNri: false,
     bio: "",
+    cgpa: "",
   });
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -47,6 +49,7 @@ export default function PrivacySettingsPage() {
             branch: data.branch ?? "",
             isNri: data.isNri ?? false,
             bio: data.bio ?? "",
+            cgpa: data.cgpa != null ? String(data.cgpa) : "",
           });
         });
     }
@@ -58,7 +61,10 @@ export default function PrivacySettingsPage() {
     const res = await fetch("/api/user/profile", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
+      body: JSON.stringify({
+        ...form,
+        cgpa: form.cgpa !== "" ? Number(form.cgpa) : null,
+      }),
     });
     setSaving(false);
     if (res.ok) {
@@ -270,6 +276,23 @@ export default function PrivacySettingsPage() {
             className="input min-h-[80px] resize-none"
             maxLength={500}
           />
+        </div>
+
+        <div>
+          <label className="label">CGPA (optional)</label>
+          <input
+            type="number"
+            min="0"
+            max="10"
+            step="0.01"
+            value={form.cgpa}
+            onChange={(e) => setForm({ ...form, cgpa: e.target.value })}
+            placeholder="e.g. 8.75  (0 – 10)"
+            className="input"
+          />
+          <p className="text-xs text-slate-500 mt-1">
+            Shown as a flair on your listings in the browse page.
+          </p>
         </div>
 
         <div className="flex items-center gap-4">

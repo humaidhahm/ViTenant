@@ -3,7 +3,8 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { EyeOff, ShieldCheck, BedDouble, MessageCircle, Lock, Shield } from "lucide-react";
 import React from "react";
-import LightRays from "@/components/LightRays";
+import ColorBends from "@/components/ColorBends";
+import GradualBlur from "@/components/GradualBlur";
 
 export default async function HomePage() {
   const session = await getServerSession(authOptions);
@@ -14,19 +15,28 @@ export default async function HomePage() {
       {/* Hero section */}
       <div className="relative">
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <LightRays
-          raysOrigin="top-center"
-          raysColor="#3b82f6"
-          raysSpeed={0.8}
-          lightSpread={0.6}
-          rayLength={1.8}
-          fadeDistance={0.9}
-          saturation={0.8}
-          followMouse={true}
-          mouseInfluence={0.08}
-          noiseAmount={0.05}
+        <ColorBends
+          colors={["#3b82f6", "#1e40af", "#06b6d4", "#7c3aed"]}
+          rotation={30}
+          speed={0.25}
+          scale={1.1}
+          frequency={1.2}
+          warpStrength={1.1}
+          mouseInfluence={0.7}
+          parallax={0.4}
+          noise={0.06}
+          transparent
         />
       </div>
+      <GradualBlur
+        position="bottom"
+        strength={3}
+        height="10rem"
+        divCount={6}
+        curve="bezier"
+        exponential
+        zIndex={10}
+      />
       <div className="relative max-w-6xl mx-auto px-4 pt-24 pb-32 text-center">
         {/* Badge */}
         <div className="inline-flex items-center gap-2 bg-blue-950 border border-blue-800 text-blue-300 px-4 py-1.5 rounded-full text-sm font-medium mb-8">

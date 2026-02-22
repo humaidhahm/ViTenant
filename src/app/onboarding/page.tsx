@@ -27,6 +27,8 @@ export default function OnboardingPage() {
   const [yearOfStudy, setYearOfStudy] = useState<number | null>(null);
   const [gender, setGender]           = useState("");
   const [isNri, setIsNri]             = useState<boolean | null>(null);
+  const [cgpa, setCgpa]               = useState("");
+  const [cgpaError, setCgpaError]     = useState("");
   const [loading, setLoading]         = useState(false);
   const [error, setError]             = useState("");
 
@@ -34,7 +36,8 @@ export default function OnboardingPage() {
   const canAdvance =
     currentStep === 1 ? yearOfStudy !== null :
     currentStep === 2 ? gender !== ""        :
-    currentStep === 3 ? isNri !== null       : false;
+    currentStep === 3 ? isNri !== null       :
+    currentStep === 4 ? cgpaError === ""     : false;
 
   async function handleFinish() {
     if (!yearOfStudy || !gender || isNri === null) return;
@@ -44,7 +47,12 @@ export default function OnboardingPage() {
       const res = await fetch("/api/user/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ yearOfStudy, gender, isNri }),
+        body: JSON.stringify({
+          yearOfStudy,
+          gender,
+          isNri,
+          ...(cgpa !== "" && { cgpa: Number(cgpa) }),
+        }),
       });
       if (!res.ok) {
         const data = await res.json();
@@ -80,7 +88,7 @@ export default function OnboardingPage() {
         >
           {/* ── Step 1: Year of Study ──────────────────── */}
           <Step>
-            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 1 of 3</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 1 of 4</p>
             <h2 className="text-xl font-bold text-white mb-1">Year of Study</h2>
             <p className="text-sm text-slate-400 mb-5">Which year are you currently in?</p>
             <div className="grid grid-cols-5 gap-2">
@@ -107,7 +115,7 @@ export default function OnboardingPage() {
 
           {/* ── Step 2: Gender ────────────────────────── */}
           <Step>
-            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 2 of 3</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 2 of 4</p>
             <h2 className="text-xl font-bold text-white mb-1">Your Gender</h2>
             <p className="text-sm text-slate-400 mb-5">This helps us match compatible roommates.</p>
             <div className="grid grid-cols-2 gap-3">
@@ -130,7 +138,7 @@ export default function OnboardingPage() {
 
           {/* ── Step 3: NRI Status ───────────────────── */}
           <Step>
-            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 3 of 3</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 3 of 4</p>
             <h2 className="text-xl font-bold text-white mb-1">NRI Status</h2>
             <p className="text-sm text-slate-400 mb-1">Are you an NRI student?</p>
             <p className="text-xs text-slate-500 mb-5">
@@ -160,6 +168,45 @@ export default function OnboardingPage() {
                 No, not NRI
               </button>
             </div>
+            {loading && (
+              <div className="mt-5 flex items-center justify-center gap-2 text-sm text-slate-400">
+                <span className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+                Setting up your profile…
+              </div>
+            )}
+            {error && (
+              <p className="mt-4 text-red-400 text-sm bg-red-950 border border-red-900 rounded-lg px-4 py-3">{error}</p>
+            )}
+          </Step>
+
+          {/* ── Step 4: CGPA (optional) ──────────────── */}
+          <Step>
+            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 4 of 4</p>
+            <h2 className="text-xl font-bold text-white mb-1">Your CGPA</h2>
+            <p className="text-sm text-slate-400 mb-1">This is optional and helps others know your academic standing.</p>
+            <p className="text-xs text-slate-500 mb-5">
+              Your CGPA will appear as a flair on your listings. Leave blank to skip.
+            </p>
+            <input
+              type="number"
+              min="0"
+              max="10"
+              step="0.01"
+              value={cgpa}
+              onChange={(e) => {
+                const val = e.target.value;
+                setCgpa(val);
+                if (val === "") {
+                  setCgpaError("");
+                } else {
+                  const n = Number(val);
+                  setCgpaError(isNaN(n) || n < 0 || n > 10 ? "CGPA must be between 0 and 10." : "");
+                }
+              }}
+              placeholder="e.g. 8.75  (0 – 10)"
+              className="input"
+            />
+            {cgpaError && <p className="text-red-400 text-xs mt-2">{cgpaError}</p>}
             {loading && (
               <div className="mt-5 flex items-center justify-center gap-2 text-sm text-slate-400">
                 <span className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />

@@ -19,6 +19,7 @@ export async function GET() {
       branch: true,
       isNri: true,
       bio: true,
+      cgpa: true,
       createdAt: true,
       aliasRegenCount: true,
     },
@@ -31,7 +32,7 @@ export async function PATCH(req: NextRequest) {
   if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await req.json();
-  const { gender, yearOfStudy, branch, isNri, bio, regenAlias, customAlias } = body;
+  const { gender, yearOfStudy, branch, isNri, bio, cgpa, regenAlias, customAlias } = body;
 
   if (regenAlias) {
     const user = await prisma.user.findUnique({ where: { id: session.user.id } });
@@ -78,6 +79,12 @@ export async function PATCH(req: NextRequest) {
   if (bio !== undefined && String(bio).length > 300)
     return NextResponse.json({ error: "Bio must be 300 characters or fewer." }, { status: 400 });
 
+  if (cgpa !== undefined && cgpa !== null && cgpa !== "") {
+    const v = Number(cgpa);
+    if (isNaN(v) || v < 0 || v > 10)
+      return NextResponse.json({ error: "CGPA must be between 0 and 10." }, { status: 400 });
+  }
+
   const updated = await prisma.user.update({
     where: { id: session.user.id },
     data: {
@@ -86,6 +93,7 @@ export async function PATCH(req: NextRequest) {
       ...(branch !== undefined && { branch }),
       ...(isNri !== undefined && { isNri }),
       ...(bio !== undefined && { bio: String(bio) }),
+      ...(cgpa !== undefined && { cgpa: cgpa === "" || cgpa === null ? null : Number(cgpa) }),
     },
     select: {
       id: true,
@@ -95,6 +103,7 @@ export async function PATCH(req: NextRequest) {
       branch: true,
       isNri: true,
       bio: true,
+      cgpa: true,
       aliasRegenCount: true,
     },
   });

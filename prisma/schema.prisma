@@ -20,6 +20,7 @@ model User {
   branch        String?
   isNri         Boolean   @default(false)
   bio           String?
+  cgpa          Float?
   createdAt     DateTime  @default(now())
   verified      Boolean   @default(false)
   isBlocked     Boolean   @default(false)

@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { Home, Lock, MapPin, Calendar } from "lucide-react";
 import ListingsCount from "@/components/ListingsCount";
+import GradualBlur from "@/components/GradualBlur";
 
 interface SearchParams {
   q?: string;
@@ -40,7 +41,7 @@ export default async function ListingsPage({
           ? { locationDescription: { contains: location, mode: "insensitive" } }
           : {}),
       },
-      include: { owner: { select: { alias: true, isNri: true } } },
+      include: { owner: { select: { alias: true, isNri: true, cgpa: true } } },
       orderBy: { createdAt: "desc" },
     }),
   ]);
@@ -105,6 +106,15 @@ export default async function ListingsPage({
           )}
         </div>
       ) : (
+        <div className="relative">
+        <GradualBlur
+          position="top"
+          strength={2}
+          height="5rem"
+          divCount={5}
+          curve="ease-out"
+          animated="scroll"
+        />
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {listings.map((listing) => {
             const bedsAvailable = listing.bedsTotal - listing.bedsFilled;
@@ -178,7 +188,14 @@ export default async function ListingsPage({
                   </div>
 
                   <div className="mt-4 pt-4 border-t border-slate-800 flex items-center justify-between">
-                    <span className="text-blue-400 font-mono text-sm">{listing.owner.alias}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-blue-400 font-mono text-sm">{listing.owner.alias}</span>
+                      {listing.owner.cgpa != null && (
+                        <span className="badge bg-violet-950 text-violet-300 border border-violet-900 text-[10px] px-1.5 py-0">
+                          {listing.owner.cgpa.toFixed(2)} GPA
+                        </span>
+                      )}
+                    </div>
                     <span className="text-slate-500 text-xs">
                       {new Date(listing.createdAt).toLocaleDateString("en-IN")}
                     </span>
@@ -187,6 +204,7 @@ export default async function ListingsPage({
               </div>
             );
           })}
+        </div>
         </div>
       )}
     </div>
