@@ -167,13 +167,11 @@ export default function Stepper({
         {/* Footer nav */}
         {!isCompleted && (
           <div className={`px-8 pb-8 ${footerClassName}`}>
-            <div
-              className={`mt-8 flex ${currentStep !== 1 ? 'justify-between' : 'justify-end'}`}
-            >
+            <div className={`mt-8 relative flex items-center justify-center`}>
               {currentStep !== 1 && (
                 <button
                   onClick={handleBack}
-                  className={`rounded px-3 py-1.5 text-sm transition duration-200 ${
+                  className={`absolute left-0 rounded px-3 py-1.5 text-sm transition duration-200 ${
                     currentStep === 1
                       ? 'pointer-events-none opacity-40 text-slate-500'
                       : 'text-slate-400 hover:text-slate-200'

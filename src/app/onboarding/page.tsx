@@ -96,6 +96,7 @@ export default function OnboardingPage() {
         <Stepper
           onStepChange={setCurrentStep}
           onFinalStepCompleted={handleFinish}
+          contentClassName="text-center"
           nextButtonProps={{ disabled: !canAdvance || loading }}
           nextButtonText="Continue"
           backButtonText="Back"
