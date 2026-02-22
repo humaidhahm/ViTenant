@@ -169,7 +169,7 @@ export default async function ListingDetailPage({ params }: Props) {
               )}
               {listing.owner.yearOfStudy != null && (
                 <span className="badge bg-blue-950 text-blue-300 border border-blue-900 text-xs px-2 py-0.5">
-                  Year {listing.owner.yearOfStudy}
+                  {[,"1st","2nd","3rd","4th","5th"][listing.owner.yearOfStudy] ?? `${listing.owner.yearOfStudy}th`} Year
                 </span>
               )}
             </div>

@@ -7,7 +7,7 @@ import ListingsCount from "@/components/ListingsCount";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Browse Rooms � ViTenant",
+  title: "Browse Rooms — ViTenant",
   description: "Find available rooms and roommates at VIT.",
 };
 
@@ -63,8 +63,8 @@ export default async function ListingsPage({
               ],
             }
           : {}),
-        ...(ac === "ac"    ? { roomConfiguration: { startsWith: "AC �" } }     : {}),
-        ...(ac === "nonac" ? { roomConfiguration: { startsWith: "Non-AC �" } } : {}),
+        ...(ac === "ac"    ? { roomConfiguration: { startsWith: "AC ·" } }     : {}),
+        ...(ac === "nonac" ? { roomConfiguration: { startsWith: "Non-AC ·" } } : {}),
         ...(gender === "ladies" ? { roomConfiguration: { contains: "Ladies" } } : {}),
         ...(gender === "mens"   ? { roomConfiguration: { contains: "Men's" } }  : {}),
       },
@@ -109,10 +109,10 @@ export default async function ListingsPage({
         ? "bg-blue-600 border-blue-500 text-white"
         : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
     }`;
-  const filterPillClass = (key: string, val: string) =>
+  const filterPillClass = (key: string, val: string, activeColor = "bg-blue-600 border-blue-500") =>
     `text-xs px-3 py-1.5 rounded-lg font-medium border transition-all ${
       sp[key as keyof typeof sp] === val
-        ? "bg-blue-600 border-blue-500 text-white"
+        ? `${activeColor} text-white`
         : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
     }`;
 
@@ -141,15 +141,15 @@ export default async function ListingsPage({
         <input
           name="q"
           defaultValue={q}
-          placeholder="Search rooms, configurations�"
+          placeholder="Search rooms, configurations…"
           className="input max-w-xs"
         />
         <button type="submit" className="btn-secondary px-5 py-2">
           Search
         </button>
         {hasActiveFilters && (
-          <Link href="/listings" className="btn-secondary inline-block px-4 py-2 text-sm opacity-70 hover:opacity-100">
-            ? Clear all
+          <Link href="/listings" className="btn-secondary inline-flex items-center justify-center px-4 py-2 text-sm opacity-70 hover:opacity-100">
+            Clear
           </Link>
         )}
       </form>
@@ -179,8 +179,8 @@ export default async function ListingsPage({
         {/* Hostel gender filter */}
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Hostel</span>
-          <Link href={pill(sp, "gender", "ladies")} className={filterPillClass("gender", "ladies")}>Ladies</Link>
-          <Link href={pill(sp, "gender", "mens")}   className={filterPillClass("gender", "mens")}>Men&apos;s</Link>
+          <Link href={pill(sp, "gender", "ladies")} className={filterPillClass("gender", "ladies", "bg-pink-600 border-pink-500")}>Ladies</Link>
+          <Link href={pill(sp, "gender", "mens")}   className={filterPillClass("gender", "mens",   "bg-blue-600 border-blue-500")}>Men&apos;s</Link>
         </div>
 
         <div className="w-px h-5 bg-slate-700 hidden sm:block" />
@@ -262,7 +262,7 @@ export default async function ListingsPage({
                       )}
                       {isNew && (
                         <span className="badge badge-new text-[10px] px-2 py-0.5">
-                          ? New!
+                          New!
                         </span>
                       )}
                     </div>
@@ -302,7 +302,7 @@ export default async function ListingsPage({
                       <span className="text-blue-400 font-mono text-sm">{listing.owner.alias}</span>
                       {listing.owner.yearOfStudy != null && (
                         <span className="badge bg-blue-950 text-blue-300 border border-blue-900 text-[10px] px-1.5 py-0">
-                          Y{listing.owner.yearOfStudy}
+                          {[,"1st","2nd","3rd","4th","5th"][listing.owner.yearOfStudy] ?? `${listing.owner.yearOfStudy}th`} Year
                         </span>
                       )}
                       {listing.owner.cgpa != null && (

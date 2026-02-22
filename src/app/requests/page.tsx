@@ -81,7 +81,7 @@ export default async function RequestsPage() {
                         )}
                         {r.sender.yearOfStudy && (
                           <span className="text-xs bg-slate-800 border border-slate-700 text-slate-300 px-2 py-0.5 rounded-full">
-                            Year {r.sender.yearOfStudy}
+                            {[,"1st","2nd","3rd","4th","5th"][r.sender.yearOfStudy] ?? `${r.sender.yearOfStudy}th`} Year
                           </span>
                         )}
                         {r.sender.branch && (
