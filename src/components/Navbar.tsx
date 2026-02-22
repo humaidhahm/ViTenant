@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useState } from "react";
 import { Bug, LogOut } from "lucide-react";
@@ -12,7 +13,8 @@ export function Navbar() {
     <nav className="border-b border-slate-800 bg-slate-900/80 backdrop-blur-sm sticky top-0 z-50">
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2">
+        <Link href="/" className="flex items-center gap-2.5">
+          <Image src="/logo.png" alt="ViTenant" width={36} height={36} className="rounded-lg" />
           <span className="text-2xl font-black">
             <span className="text-blue-500">Vi</span><span className="text-white">Tenant</span>
           </span>
