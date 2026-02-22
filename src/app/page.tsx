@@ -4,7 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { EyeOff, ShieldCheck, BedDouble, MessageCircle, Lock, Shield } from "lucide-react";
 import React from "react";
 import ColorBends from "@/components/ColorBends";
-import MetallicPaint from "@/components/MetallicPaint";
+import ShinyText from "@/components/ShinyText";
 
 export default async function HomePage() {
   const session = await getServerSession(authOptions);
@@ -39,25 +39,14 @@ export default async function HomePage() {
 
         <h1 className="text-5xl md:text-7xl font-black text-white mb-6 leading-tight">
           Find Your{" "}
-          <span className="inline-block align-middle w-[320px] h-[70px] md:w-[680px] md:h-[148px]">
-            <MetallicPaint
-              imageSrc="/roommate.svg"
-              speed={0.3}
-              brightness={2.5}
-              contrast={0.5}
-              liquid={0.8}
-              scale={4}
-              refraction={0.015}
-              chromaticSpread={2}
-              lightColor="#e0eeff"
-              darkColor="#0a1628"
-              tintColor="#a8c8ff"
-              waveAmplitude={1.2}
-              noiseScale={0.5}
-              fresnel={1.2}
-              mouseAnimation
-            />
-          </span>
+          <ShinyText
+            text="Roommate"
+            color="#ffffff"
+            shineColor="#93c5fd"
+            speed={3}
+            spread={120}
+            pauseOnHover
+          />
           <br />
           Stay Anonymous
         </h1>
