@@ -28,6 +28,7 @@ export type BubbleMenuProps = {
   animationEase?: string;
   animationDuration?: number;
   staggerDelay?: number;
+  defaultOpen?: boolean;
 };
 
 export default function BubbleMenu({
@@ -43,9 +44,11 @@ export default function BubbleMenu({
   animationEase = 'back.out(1.5)',
   animationDuration = 0.5,
   staggerDelay = 0.12,
+  defaultOpen = false,
 }: BubbleMenuProps) {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [showOverlay, setShowOverlay] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(defaultOpen);
+  const [showOverlay, setShowOverlay] = useState(defaultOpen);
+  const isInitialMount = useRef(true);
 
   const overlayRef = useRef<HTMLDivElement>(null);
   const bubblesRef = useRef<HTMLAnchorElement[]>([]);
@@ -79,7 +82,16 @@ export default function BubbleMenu({
     const labels = labelRefs.current.filter(Boolean);
     if (!overlay || !bubbles.length) return;
 
-    if (isMenuOpen) {
+    // On initial mount with defaultOpen, show immediately without animation
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      if (isMenuOpen) {
+        gsap.set(overlay, { display: 'flex' });
+        gsap.set(bubbles, { scale: 1, transformOrigin: '50% 50%' });
+        gsap.set(labels, { y: 0, autoAlpha: 1 });
+      }
+      return;
+    }
       gsap.set(overlay, { display: 'flex' });
       gsap.killTweensOf([...bubbles, ...labels]);
       gsap.set(bubbles, { scale: 0, transformOrigin: '50% 50%' });

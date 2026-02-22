@@ -83,6 +83,7 @@ export default async function HomePage() {
           animationEase="back.out(1.5)"
           animationDuration={0.5}
           staggerDelay={0.1}
+          defaultOpen
           items={[
             { label: "100% Anonymous", href: "/listings", ariaLabel: "Anonymous", rotation: -6, hoverStyles: { bgColor: "#1d4ed8", textColor: "#ffffff" } },
             { label: "VIT Verified", href: "/listings", ariaLabel: "Verified", rotation: 4, hoverStyles: { bgColor: "#15803d", textColor: "#ffffff" } },
