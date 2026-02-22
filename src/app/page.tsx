@@ -73,8 +73,7 @@ export default async function HomePage() {
       <section className="relative bg-slate-900 border-t border-b border-slate-800 py-20 px-4">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-12">
-            <span className="inline-block text-blue-400 text-xs font-semibold tracking-[0.2em] uppercase mb-3">Features</span>
-            <h2 className="text-3xl md:text-5xl font-black text-white">Why ViTenant?</h2>
+            <h2 className="text-3xl md:text-5xl font-black text-blue-400">Features</h2>
             <div className="mt-4 mx-auto w-16 h-1 rounded-full bg-blue-600" />
           </div>
           <FeaturePills />
