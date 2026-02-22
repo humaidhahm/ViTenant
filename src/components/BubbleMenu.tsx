@@ -92,6 +92,7 @@ export default function BubbleMenu({
       }
       return;
     }
+    if (isMenuOpen) {
       gsap.set(overlay, { display: 'flex' });
       gsap.killTweensOf([...bubbles, ...labels]);
       gsap.set(bubbles, { scale: 0, transformOrigin: '50% 50%' });
