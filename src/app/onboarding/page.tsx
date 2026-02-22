@@ -92,7 +92,7 @@ export default function OnboardingPage() {
         <p className="text-slate-400 mt-2 text-sm">A few quick questions before you dive in.</p>
       </div>
 
-      <div className="w-full max-w-md">
+      <div className="w-full max-w-2xl">
         <Stepper
           onStepChange={setCurrentStep}
           onFinalStepCompleted={handleFinish}
