@@ -194,7 +194,7 @@ export default async function ListingsPage({
                     </div>
                   </div>
 
-                  <div className="mt-4 pt-4 border-t border-slate-800 flex items-center justify-between">
+                  <div className="mt-4 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-blue-400 font-mono text-sm">{listing.owner.alias}</span>
                       {listing.owner.cgpa != null && (
@@ -203,7 +203,7 @@ export default async function ListingsPage({
                         </span>
                       )}
                     </div>
-                    <span className="text-slate-500 text-xs">
+                    <span className="text-slate-500 text-xs whitespace-nowrap">
                       {new Date(listing.createdAt).toLocaleString("en-IN", {
                         timeZone: "Asia/Kolkata",
                         day: "numeric",
