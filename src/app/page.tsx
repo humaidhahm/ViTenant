@@ -4,7 +4,7 @@ import { authOptions } from "@/lib/auth";
 import React from "react";
 import ColorBends from "@/components/ColorBends";
 import ShinyText from "@/components/ShinyText";
-import BubbleMenu from "@/components/BubbleMenu";
+import FeaturePills from "@/components/FeaturePills";
 
 export default async function HomePage() {
   const session = await getServerSession(authOptions);
@@ -69,35 +69,12 @@ export default async function HomePage() {
       </div>
       </div>
 
-      {/* Features bubble menu */}
-      <div className="relative h-[520px] md:h-[640px] overflow-hidden bg-slate-950">
-        <BubbleMenu
-          logo={
-            <span className="text-sm md:text-base font-bold text-white tracking-wide">
-              <span className="text-blue-400">Vi</span>Tenant
-            </span>
-          }
-          menuBg="#0f172a"
-          menuContentColor="#e2e8f0"
-          menuAriaLabel="Explore features"
-          animationEase="back.out(1.5)"
-          animationDuration={0.5}
-          staggerDelay={0.1}
-          defaultOpen
-          items={[
-            { label: "100% Anonymous", href: "/listings", ariaLabel: "Anonymous", rotation: -6, hoverStyles: { bgColor: "#1d4ed8", textColor: "#ffffff" } },
-            { label: "VIT Verified", href: "/listings", ariaLabel: "Verified", rotation: 4, hoverStyles: { bgColor: "#15803d", textColor: "#ffffff" } },
-            { label: "Bed Tracking", href: "/listings", ariaLabel: "Beds", rotation: -4, hoverStyles: { bgColor: "#7e22ce", textColor: "#ffffff" } },
-            { label: "Anonymous Chat", href: "/chat", ariaLabel: "Chat", rotation: 6, hoverStyles: { bgColor: "#0e7490", textColor: "#ffffff" } },
-            { label: "Private by Design", href: "/listings", ariaLabel: "Private", rotation: -8, hoverStyles: { bgColor: "#92400e", textColor: "#ffffff" } },
-            { label: "Safe Community", href: "/listings", ariaLabel: "Safe", rotation: 5, hoverStyles: { bgColor: "#9f1239", textColor: "#ffffff" } },
-          ]}
-        />
-        {/* Hint text shown when menu is closed */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none">
-          <p className="text-slate-500 text-sm tracking-widest uppercase mb-2">Tap the button to explore</p>
+      {/* Features pills */}
+      <div className="relative bg-slate-950 py-16 px-4">
+        <div className="text-center mb-10">
           <h2 className="text-3xl md:text-5xl font-black text-white">Why ViTenant?</h2>
         </div>
+        <FeaturePills />
       </div>
 
       {/* How it works */}
