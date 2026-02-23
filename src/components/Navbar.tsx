@@ -26,6 +26,21 @@ const GoogleIcon = () => (
   </svg>
 );
 
+function ProfileIcon({ src }: { src?: string | null }) {
+  if (src) {
+    return (
+      <Image
+        src={src}
+        alt="Profile"
+        width={22}
+        height={22}
+        className="rounded-full object-cover"
+      />
+    );
+  }
+  return <UserCircle className="w-5 h-5 text-slate-300" />;
+}
+
 /* ── Notification badge icon used inside the dock ── */
 function NotificationDockIcon() {
   const [total, setTotal] = useState(0);
@@ -58,8 +73,9 @@ function NotificationDockIcon() {
 }
 
 export function Navbar() {
-  const { status } = useSession();
+  const { data: session, status } = useSession();
   const router = useRouter();
+  const profileImg = session?.user?.image;
 
   const authedItems = [
     {
@@ -93,7 +109,7 @@ export function Navbar() {
       onClick: () => router.push("/#faq"),
     },
     {
-      icon: <UserCircle className="w-5 h-5 text-slate-300" />,
+      icon: <ProfileIcon src={profileImg} />,
       label: "Profile",
       onClick: () => router.push("/settings/privacy"),
     },

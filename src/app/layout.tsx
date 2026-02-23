@@ -55,7 +55,7 @@ export default function RootLayout({
         <Providers>
           <ClientShell>
             <Navbar />
-            <main className="min-h-screen pt-24 pb-8">{children}</main>
+            <main className="min-h-screen pt-28 pb-8">{children}</main>
             <Footer />
           </ClientShell>
           <SpeedInsights />

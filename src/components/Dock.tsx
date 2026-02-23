@@ -7,20 +7,12 @@ import {
   useSpring,
   useTransform,
   type SpringOptions,
-  AnimatePresence,
 } from "motion/react";
-import React, {
-  Children,
-  cloneElement,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useRef } from "react";
 
 export type DockItemData = {
   icon: React.ReactNode;
-  label: React.ReactNode;
+  label: string;
   onClick: () => void;
   className?: string;
 };
@@ -38,7 +30,8 @@ export type DockProps = {
 
 type DockItemProps = {
   className?: string;
-  children: React.ReactNode;
+  icon: React.ReactNode;
+  label: string;
   onClick?: () => void;
   mouseX: MotionValue<number>;
   spring: SpringOptions;
@@ -48,7 +41,8 @@ type DockItemProps = {
 };
 
 function DockItem({
-  children,
+  icon,
+  label,
   className = "",
   onClick,
   mouseX,
@@ -58,7 +52,6 @@ function DockItem({
   baseItemSize,
 }: DockItemProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const isHovered = useMotionValue(0);
 
   const mouseDistance = useTransform(mouseX, (val) => {
     const rect = ref.current?.getBoundingClientRect() ?? {
@@ -76,138 +69,60 @@ function DockItem({
   const size = useSpring(targetSize, spring);
 
   return (
-    <motion.div
-      ref={ref}
-      style={{ width: size, height: size }}
-      onHoverStart={() => isHovered.set(1)}
-      onHoverEnd={() => isHovered.set(0)}
-      onFocus={() => isHovered.set(1)}
-      onBlur={() => isHovered.set(0)}
+    <div
+      className={`flex flex-col items-center gap-1 cursor-pointer select-none ${className}`}
       onClick={onClick}
-      className={`relative inline-flex items-center justify-center rounded-full bg-slate-800/80 border border-slate-700 shadow-md cursor-pointer ${className}`}
-      tabIndex={0}
       role="button"
-      aria-haspopup="true"
+      tabIndex={0}
+      onKeyDown={(e) => e.key === "Enter" && onClick?.()}
     >
-      {Children.map(children, (child) =>
-        React.isValidElement(child)
-          ? cloneElement(
-              child as React.ReactElement<{
-                isHovered?: MotionValue<number>;
-              }>,
-              { isHovered }
-            )
-          : child
-      )}
-    </motion.div>
-  );
-}
-
-type DockLabelProps = {
-  className?: string;
-  children: React.ReactNode;
-  isHovered?: MotionValue<number>;
-};
-
-function DockLabel({ children, className = "", isHovered }: DockLabelProps) {
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    if (!isHovered) return;
-    const unsubscribe = isHovered.on("change", (latest) => {
-      setIsVisible(latest === 1);
-    });
-    return () => unsubscribe();
-  }, [isHovered]);
-
-  return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.div
-          initial={{ opacity: 0, y: 0 }}
-          animate={{ opacity: 1, y: 10 }}
-          exit={{ opacity: 0, y: 0 }}
-          transition={{ duration: 0.2 }}
-          className={`${className} absolute top-full mt-1 left-1/2 w-fit whitespace-pre rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 text-xs text-white`}
-          role="tooltip"
-          style={{ x: "-50%" }}
-        >
-          {children}
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
-
-type DockIconProps = {
-  className?: string;
-  children: React.ReactNode;
-  isHovered?: MotionValue<number>;
-};
-
-function DockIcon({ children, className = "" }: DockIconProps) {
-  return (
-    <div className={`flex items-center justify-center ${className}`}>
-      {children}
+      <motion.div
+        ref={ref}
+        style={{ width: size, height: size }}
+        className="inline-flex items-center justify-center rounded-full bg-slate-800/80 border border-slate-700 shadow-md"
+      >
+        {icon}
+      </motion.div>
+      <span className="text-[10px] font-medium text-slate-400 leading-none">{label}</span>
     </div>
   );
 }
+
 
 export default function Dock({
   items,
   className = "",
   spring = { mass: 0.1, stiffness: 150, damping: 12 },
-  magnification = 68,
-  distance = 200,
-  panelHeight = 64,
+  magnification = 60,
+  distance = 180,
+  panelHeight = 80,
   dockHeight = 256,
-  baseItemSize = 46,
+  baseItemSize = 42,
 }: DockProps) {
   const mouseX = useMotionValue(Infinity);
-  const isHovered = useMotionValue(0);
-
-  const maxHeight = useMemo(
-    () => Math.max(dockHeight, magnification + magnification / 2 + 4),
-    [magnification, dockHeight]
-  );
-  const heightRow = useTransform(isHovered, [0, 1], [panelHeight, maxHeight]);
-  const height = useSpring(heightRow, spring);
 
   return (
-    <motion.div
-      style={{ height, scrollbarWidth: "none" }}
-      className="mx-2 flex max-w-full items-start"
+    <div
+      onMouseMove={({ pageX }) => mouseX.set(pageX)}
+      onMouseLeave={() => mouseX.set(Infinity)}
+      className={`${className} absolute top-3 left-1/2 -translate-x-1/2 flex items-start w-fit gap-4 rounded-2xl border border-slate-700/60 bg-slate-900/80 backdrop-blur-md pt-2 pb-2 px-5`}
+      role="toolbar"
+      aria-label="Navigation dock"
     >
-      <motion.div
-        onMouseMove={({ pageX }) => {
-          isHovered.set(1);
-          mouseX.set(pageX);
-        }}
-        onMouseLeave={() => {
-          isHovered.set(0);
-          mouseX.set(Infinity);
-        }}
-        className={`${className} absolute top-3 left-1/2 -translate-x-1/2 flex items-start w-fit gap-3 rounded-2xl border border-slate-700/60 bg-slate-900/80 backdrop-blur-md pt-2 px-4`}
-        style={{ height: panelHeight }}
-        role="toolbar"
-        aria-label="Navigation dock"
-      >
-        {items.map((item, index) => (
-          <DockItem
-            key={index}
-            onClick={item.onClick}
-            className={item.className}
-            mouseX={mouseX}
-            spring={spring}
-            distance={distance}
-            magnification={magnification}
-            baseItemSize={baseItemSize}
-          >
-            <DockIcon>{item.icon}</DockIcon>
-            <DockLabel>{item.label}</DockLabel>
-          </DockItem>
-        ))}
-      </motion.div>
-    </motion.div>
+      {items.map((item, index) => (
+        <DockItem
+          key={index}
+          icon={item.icon}
+          label={item.label}
+          onClick={item.onClick}
+          className={item.className}
+          mouseX={mouseX}
+          spring={spring}
+          distance={distance}
+          magnification={magnification}
+          baseItemSize={baseItemSize}
+        />
+      ))}
+    </div>
   );
 }
