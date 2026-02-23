@@ -167,7 +167,7 @@ function FaqSection() {
           <div className="mt-4 mx-auto w-16 h-1 rounded-full bg-blue-600" />
           <p className="text-slate-400 mt-4">Everything you need to know before moving in.</p>
         </div>
-        <div className="space-y-2">
+        <div className="space-y-5">
           {FAQS.map((faq, i) => (
             <div
               key={i}
