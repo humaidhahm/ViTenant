@@ -155,7 +155,8 @@ export function Navbar() {
             className="flex items-center gap-2 bg-white hover:bg-gray-100 text-gray-900 font-semibold text-sm px-4 py-2 rounded-xl transition-colors shadow-md"
           >
             <GoogleIcon />
-            <span>Sign in with VIT Gmail</span>
+            <span className="hidden sm:inline">Sign in with VIT Gmail</span>
+            <span className="sm:hidden">Sign In</span>
           </Link>
         </div>
       ) : status === "authenticated" ? (
@@ -184,11 +185,44 @@ export function Navbar() {
         </div>
       ) : null}
 
-      {/* Top dock */}
-      <div className="fixed top-0 left-0 right-0 z-40 flex justify-center pointer-events-none">
+      {/* Top dock — desktop only */}
+      <div className="hidden sm:flex fixed top-0 left-0 right-0 z-40 justify-center pointer-events-none">
         <div className="pointer-events-auto">
           <Dock items={dockItems} />
         </div>
+      </div>
+
+      {/* Bottom tab bar — mobile only */}
+      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-slate-900/95 backdrop-blur-md border-t border-slate-700/60 flex items-stretch safe-area-inset-bottom">
+        {dockItems.map((item, i) => (
+          <button
+            key={i}
+            onClick={item.onClick}
+            className="flex flex-col items-center justify-center flex-1 gap-1 py-2.5 text-slate-400 active:text-white transition-colors min-w-0"
+          >
+            <span className="flex items-center justify-center w-7 h-7">{item.icon}</span>
+            <span className="text-[9px] font-medium leading-none truncate w-full text-center px-0.5">{item.label}</span>
+          </button>
+        ))}
+        {/* Utility buttons in bottom bar for auth users */}
+        {status === "authenticated" && (
+          <>
+            <button
+              onClick={() => router.push("/#faq")}
+              className="flex flex-col items-center justify-center flex-1 gap-1 py-2.5 text-slate-400 active:text-white transition-colors min-w-0"
+            >
+              <span className="flex items-center justify-center w-7 h-7"><HelpCircle className="w-5 h-5" /></span>
+              <span className="text-[9px] font-medium leading-none">FAQ</span>
+            </button>
+            <button
+              onClick={() => signOut({ callbackUrl: "/" })}
+              className="flex flex-col items-center justify-center flex-1 gap-1 py-2.5 text-rose-400 active:text-rose-300 transition-colors min-w-0"
+            >
+              <span className="flex items-center justify-center w-7 h-7"><LogOut className="w-5 h-5" /></span>
+              <span className="text-[9px] font-medium leading-none">Sign Out</span>
+            </button>
+          </>
+        )}
       </div>
     </>
   );
