@@ -105,7 +105,7 @@ export default function Dock({
     <div
       onMouseMove={({ pageX }) => mouseX.set(pageX)}
       onMouseLeave={() => mouseX.set(Infinity)}
-      className={`${className} absolute top-3 left-1/2 -translate-x-1/2 flex items-start w-fit gap-4 rounded-2xl border border-slate-700/60 bg-slate-900/80 backdrop-blur-md pt-2 pb-2 px-5`}
+      className={`${className} absolute top-3 left-1/2 -translate-x-1/2 flex items-start w-fit gap-6 rounded-2xl border border-slate-700/60 bg-slate-900/80 backdrop-blur-md pt-3 pb-3 px-6`}
       role="toolbar"
       aria-label="Navigation dock"
     >

@@ -198,31 +198,12 @@ export function Navbar() {
           <button
             key={i}
             onClick={item.onClick}
-            className="flex flex-col items-center justify-center flex-1 gap-1 py-2.5 text-slate-400 active:text-white transition-colors min-w-0"
+            className="flex flex-col items-center justify-center flex-1 gap-1.5 py-3 text-slate-400 active:text-white transition-colors min-w-0 px-1"
           >
             <span className="flex items-center justify-center w-7 h-7">{item.icon}</span>
-            <span className="text-[9px] font-medium leading-none truncate w-full text-center px-0.5">{item.label}</span>
+            <span className="text-[9px] font-medium leading-none truncate w-full text-center">{item.label}</span>
           </button>
         ))}
-        {/* Utility buttons in bottom bar for auth users */}
-        {status === "authenticated" && (
-          <>
-            <button
-              onClick={() => router.push("/#faq")}
-              className="flex flex-col items-center justify-center flex-1 gap-1 py-2.5 text-slate-400 active:text-white transition-colors min-w-0"
-            >
-              <span className="flex items-center justify-center w-7 h-7"><HelpCircle className="w-5 h-5" /></span>
-              <span className="text-[9px] font-medium leading-none">FAQ</span>
-            </button>
-            <button
-              onClick={() => signOut({ callbackUrl: "/" })}
-              className="flex flex-col items-center justify-center flex-1 gap-1 py-2.5 text-rose-400 active:text-rose-300 transition-colors min-w-0"
-            >
-              <span className="flex items-center justify-center w-7 h-7"><LogOut className="w-5 h-5" /></span>
-              <span className="text-[9px] font-medium leading-none">Sign Out</span>
-            </button>
-          </>
-        )}
       </div>
     </>
   );
