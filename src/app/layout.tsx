@@ -5,6 +5,7 @@ import { Providers } from "./providers";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { Analytics } from "@vercel/analytics/next";
 import { ClientShell } from "@/components/ClientShell";
 import { SmoothScroll } from "@/components/SmoothScroll";
 
@@ -58,6 +59,7 @@ export default function RootLayout({
             <Footer />
           </ClientShell>
           <SpeedInsights />
+          <Analytics />
         </Providers>
       </body>
     </html>
