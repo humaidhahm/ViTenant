@@ -279,7 +279,7 @@ export default function PrivacySettingsPage() {
         </div>
 
         <div>
-          <label className="label">CGPA (optional)</label>
+          <label className="label">CGPA</label>
           <input
             type="number"
             min="0"
