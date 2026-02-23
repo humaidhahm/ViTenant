@@ -34,7 +34,7 @@ export default async function ListingDetailPage({ params }: Props) {
     prisma.listing.findUnique({
       where: { id },
       include: {
-        owner: { select: { id: true, alias: true, isNri: true, cgpa: true, yearOfStudy: true } },
+        owner: { select: { id: true, alias: true, isNri: true, cgpa: true, yearOfStudy: true, bio: true } },
         joinRequests: session?.user
           ? { where: { senderId: session.user.id } }
           : false,
@@ -161,16 +161,21 @@ export default async function ListingDetailPage({ params }: Props) {
           <div className="card">
             <p className="text-xs text-slate-500 mb-1">Posted by</p>
             <p className="text-blue-400 font-mono text-lg font-semibold">{listing.owner.alias}</p>
-            <div className="flex flex-wrap items-center gap-2 mt-2">
-              {listing.owner.cgpa != null && (
-                <span className="badge bg-violet-950 text-violet-300 border border-violet-900 text-xs px-2 py-0.5">
-                  {listing.owner.cgpa.toFixed(2)} GPA
-                </span>
-              )}
-              {listing.owner.yearOfStudy != null && (
-                <span className="badge bg-blue-950 text-blue-300 border border-blue-900 text-xs px-2 py-0.5">
-                  {[,"1st","2nd","3rd","4th","5th"][listing.owner.yearOfStudy] ?? `${listing.owner.yearOfStudy}th`} Year
-                </span>
+            <div className="flex flex-col gap-0.5 mt-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {listing.owner.cgpa != null && (
+                  <span className="badge bg-violet-950 text-violet-300 border border-violet-900 text-xs px-2 py-0.5">
+                    {listing.owner.cgpa.toFixed(2)} GPA
+                  </span>
+                )}
+                {listing.owner.yearOfStudy != null && (
+                  <span className="badge bg-blue-950 text-blue-300 border border-blue-900 text-xs px-2 py-0.5">
+                    {[,"1st","2nd","3rd","4th","5th"][listing.owner.yearOfStudy] ?? `${listing.owner.yearOfStudy}th`} Year
+                  </span>
+                )}
+              </div>
+              {listing.owner.bio && (
+                <p className="text-slate-500 text-xs italic max-w-xs truncate">&ldquo;{listing.owner.bio}&rdquo;</p>
               )}
             </div>
             <p className="text-xs text-slate-500 mt-2">Identity is private</p>
