@@ -104,24 +104,9 @@ export function Navbar() {
       onClick: () => router.push("/requests"),
     },
     {
-      icon: <HelpCircle className="w-5 h-5 text-slate-300" />,
-      label: "FAQ",
-      onClick: () => router.push("/#faq"),
-    },
-    {
       icon: <ProfileIcon src={profileImg} />,
       label: "Profile",
       onClick: () => router.push("/settings/privacy"),
-    },
-    {
-      icon: <Bug className="w-5 h-5 text-slate-300" />,
-      label: "Report Bug",
-      onClick: () => router.push("/feedback"),
-    },
-    {
-      icon: <LogOut className="w-5 h-5 text-red-400" />,
-      label: "Sign Out",
-      onClick: () => signOut({ callbackUrl: "/" }),
     },
   ];
 
@@ -162,8 +147,8 @@ export function Navbar() {
         </Link>
       </div>
 
-      {/* Top-right sign-in button (guests only) */}
-      {status === "unauthenticated" && (
+      {/* Top-right: sign-in button for guests, util group for authenticated users */}
+      {status === "unauthenticated" ? (
         <div className="fixed top-0 right-0 z-50 px-5 py-3">
           <Link
             href="/login"
@@ -173,7 +158,31 @@ export function Navbar() {
             <span>Sign in with VIT Gmail</span>
           </Link>
         </div>
-      )}
+      ) : status === "authenticated" ? (
+        <div className="fixed top-0 right-0 z-50 px-5 py-3 flex items-center gap-1">
+          <button
+            onClick={() => router.push("/#faq")}
+            title="FAQ"
+            className="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors backdrop-blur-sm border border-slate-700/50"
+          >
+            <HelpCircle className="w-4 h-4" />
+          </button>
+          <button
+            onClick={() => router.push("/feedback")}
+            title="Report a Bug"
+            className="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors backdrop-blur-sm border border-slate-700/50"
+          >
+            <Bug className="w-4 h-4" />
+          </button>
+          <button
+            onClick={() => signOut({ callbackUrl: "/" })}
+            title="Sign Out"
+            className="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-rose-950 text-slate-300 hover:text-rose-400 transition-colors backdrop-blur-sm border border-slate-700/50"
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
+        </div>
+      ) : null}
 
       {/* Top dock */}
       <div className="fixed top-0 left-0 right-0 z-40 flex justify-center pointer-events-none">

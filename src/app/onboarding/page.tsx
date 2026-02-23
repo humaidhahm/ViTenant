@@ -4,22 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Home } from "lucide-react";
-import dynamic from "next/dynamic";
-
-// Lazy-load the Stepper (motion/react heavyweight)
-const Stepper = dynamic(() => import("@/components/Stepper"), {
-  ssr: false,
-  loading: () => (
-    <div className="flex items-center justify-center py-16">
-      <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-    </div>
-  ),
-});
-// Step is a named export — dynamic() requires a default export wrapper
-const Step = dynamic(
-  () => import("@/components/Stepper").then((m) => ({ default: m.Step })),
-  { ssr: false }
-);
+import Stepper, { Step } from "@/components/Stepper";
 
 const YEARS = [
   { value: 1, label: "1st Year" },
