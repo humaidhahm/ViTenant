@@ -15,6 +15,7 @@ export type DockItemData = {
   label: string;
   onClick: () => void;
   className?: string;
+  separator?: boolean;
 };
 
 export type DockProps = {
@@ -109,20 +110,24 @@ export default function Dock({
       role="toolbar"
       aria-label="Navigation dock"
     >
-      {items.map((item, index) => (
-        <DockItem
-          key={index}
-          icon={item.icon}
-          label={item.label}
-          onClick={item.onClick}
-          className={item.className}
-          mouseX={mouseX}
-          spring={spring}
-          distance={distance}
-          magnification={magnification}
-          baseItemSize={baseItemSize}
-        />
-      ))}
+      {items.map((item, index) =>
+        item.separator ? (
+          <div key={index} className="w-px self-stretch bg-slate-700/60 mx-1 my-1 rounded-full" />
+        ) : (
+          <DockItem
+            key={index}
+            icon={item.icon}
+            label={item.label}
+            onClick={item.onClick}
+            className={item.className}
+            mouseX={mouseX}
+            spring={spring}
+            distance={distance}
+            magnification={magnification}
+            baseItemSize={baseItemSize}
+          />
+        )
+      )}
     </div>
   );
 }

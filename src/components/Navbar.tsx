@@ -15,7 +15,7 @@ import {
   Bug,
   LogOut,
 } from "lucide-react";
-import Dock from "@/components/Dock";
+import Dock, { type DockItemData } from "@/components/Dock";
 
 const GoogleIcon = () => (
   <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
@@ -86,7 +86,18 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const authedItems = [
+  const authedItems: DockItemData[] = [
+    {
+      icon: <MessageCircle className="w-5 h-5 text-slate-300" />,
+      label: "Chat",
+      onClick: () => router.push("/chat"),
+    },
+    {
+      icon: <ClipboardList className="w-5 h-5 text-slate-300" />,
+      label: "Requests",
+      onClick: () => router.push("/requests"),
+    },
+    { icon: <></>, label: "", onClick: () => {}, separator: true },
     {
       icon: <LayoutGrid className="w-5 h-5 text-slate-300" />,
       label: "Listings",
@@ -98,28 +109,19 @@ export function Navbar() {
       onClick: () => router.push("/listings/create"),
     },
     {
-      icon: <ClipboardList className="w-5 h-5 text-slate-300" />,
-      label: "Requests",
-      onClick: () => router.push("/requests"),
-    },
-    {
-      icon: <MessageCircle className="w-5 h-5 text-slate-300" />,
-      label: "Chat",
-      onClick: () => router.push("/chat"),
-    },
-    {
-      icon: <NotificationDockIcon />,
-      label: "Notifications",
-      onClick: () => router.push("/requests"),
-    },
-    {
       icon: <ProfileIcon src={profileImg} />,
       label: "Profile",
       onClick: () => router.push("/settings/privacy"),
     },
+    { icon: <></>, label: "", onClick: () => {}, separator: true },
+    {
+      icon: <NotificationDockIcon />,
+      label: "Alerts",
+      onClick: () => router.push("/requests"),
+    },
   ];
 
-  const guestItems = [
+  const guestItems: DockItemData[] = [
     {
       icon: <LayoutGrid className="w-5 h-5 text-slate-300" />,
       label: "Listings",
@@ -210,7 +212,7 @@ export function Navbar() {
 
       {/* Bottom tab bar — mobile only */}
       <div className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-slate-800 border-t-2 border-blue-500/40 flex items-stretch safe-area-inset-bottom shadow-[0_-4px_24px_rgba(59,130,246,0.12)]">
-        {dockItems.map((item, i) => (
+        {dockItems.filter(item => !item.separator).map((item, i) => (
           <button
             key={i}
             onClick={item.onClick}
