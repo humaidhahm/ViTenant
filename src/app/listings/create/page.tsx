@@ -39,6 +39,7 @@ export default function CreateListingPage() {
     if (isNaN(total) || total < 1) { setError("Total beds must be at least 1."); return; }
     if (isNaN(filled) || filled < 0) { setError("Beds filled cannot be negative."); return; }
     if (filled > total) { setError("Beds filled cannot exceed total beds."); return; }
+    if (!description.trim() || description.trim().length < 20) { setError("Description must be at least 20 characters."); return; }
     setLoading(true);
     const res = await fetch("/api/listings", {
       method: "POST",
@@ -49,7 +50,7 @@ export default function CreateListingPage() {
         ac,
         bedsTotal: total,
         bedsFilled: filled,
-        description: description.trim() || undefined,
+        description: description.trim(),
       }),
     });
     setLoading(false);
@@ -169,14 +170,23 @@ export default function CreateListingPage() {
 
         {/* Description */}
         <div>
-          <label className="label">Description <span className="text-slate-500 font-normal">(optional)</span></label>
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Any extra details – rules, amenities, preferences…"
-            className="input min-h-[90px] resize-none"
-            maxLength={1000}
-          />
+          <label className="label">Description <span className="text-red-400">*</span></label>
+          <div className="relative">
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value.slice(0, 1000))}
+              placeholder="Any extra details – rules, amenities, preferences, sleep schedule…"
+              className="input min-h-[90px] resize-none pb-6"
+              required
+              minLength={20}
+              maxLength={1000}
+            />
+            <span className={`absolute bottom-2 right-3 text-[11px] pointer-events-none ${
+              description.length < 20 ? "text-red-400" : description.length >= 950 ? "text-yellow-400" : "text-slate-500"
+            }`}>
+              {description.length}/1000{description.length < 20 && ` (${20 - description.length} more)`}
+            </span>
+          </div>
         </div>
 
         {error && (

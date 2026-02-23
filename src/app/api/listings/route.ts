@@ -11,7 +11,7 @@ const createSchema = z.object({
   ac: z.enum(["AC", "Non-AC"]),
   bedsTotal: z.number().int().min(1).max(20),
   bedsFilled: z.number().int().min(0).max(20),
-  description: z.string().max(1000).optional(),
+  description: z.string().min(20, "Description must be at least 20 characters.").max(1000),
 });
 
 export async function GET(req: NextRequest) {
