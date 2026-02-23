@@ -37,7 +37,7 @@ export default function OnboardingPage() {
     currentStep === 1 ? yearOfStudy !== null :
     currentStep === 2 ? gender !== ""        :
     currentStep === 3 ? isNri !== null       :
-    currentStep === 4 ? cgpaError === ""     : false;
+    currentStep === 4 ? cgpa !== "" && cgpaError === "" : false;
 
   async function handleFinish() {
     if (!yearOfStudy || !gender || isNri === null) return;
@@ -51,7 +51,7 @@ export default function OnboardingPage() {
           yearOfStudy,
           gender,
           isNri,
-          ...(cgpa !== "" && { cgpa: Number(cgpa) }),
+          cgpa: Number(cgpa),
         }),
       });
       if (!res.ok) {
@@ -194,13 +194,13 @@ export default function OnboardingPage() {
             )}
           </Step>
 
-          {/* ── Step 4: CGPA (optional) ──────────────── */}
+          {/* ── Step 4: CGPA (required) ──────────────── */}
           <Step>
             <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 4 of 4</p>
             <h2 className="text-xl font-bold text-white mb-1">Your CGPA</h2>
-            <p className="text-sm text-slate-400 mb-1">This is optional and helps others know your academic standing.</p>
+            <p className="text-sm text-slate-400 mb-1">Required — this helps others know your academic standing.</p>
             <p className="text-xs text-slate-500 mb-5">
-              Your CGPA will appear as a flair on your listings. Leave blank to skip.
+              Your CGPA will appear as a flair on your listings.
             </p>
             <input
               type="number"

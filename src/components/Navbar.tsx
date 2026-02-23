@@ -76,6 +76,15 @@ export function Navbar() {
   const { data: session, status } = useSession();
   const router = useRouter();
   const profileImg = session?.user?.image;
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    function onScroll() {
+      setScrolled(window.scrollY > 10);
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const authedItems = [
     {
@@ -137,12 +146,19 @@ export function Navbar() {
             height={38}
             className="rounded-lg"
           />
-          <span className="text-2xl font-black tracking-tight">
-            <span className="text-blue-500">Vi</span>
-            <span className="text-white">Tenant</span>
-          </span>
-          <span className="hidden sm:inline ml-1 text-xs text-slate-500 font-semibold bg-slate-800 px-2 py-0.5 rounded-full">
-            VIT Only
+          {/* Text collapses to zero-width when scrolled */}
+          <span
+            className={`overflow-hidden whitespace-nowrap transition-all duration-300 ease-in-out ${
+              scrolled ? "max-w-0 opacity-0" : "max-w-[160px] opacity-100"
+            }`}
+          >
+            <span className="text-2xl font-black tracking-tight">
+              <span className="text-blue-500">Vi</span>
+              <span className="text-white">Tenant</span>
+            </span>
+            <span className="hidden sm:inline ml-2 text-xs text-slate-500 font-semibold bg-slate-800 px-2 py-0.5 rounded-full">
+              VIT Only
+            </span>
           </span>
         </Link>
       </div>
