@@ -198,3 +198,16 @@ model JoinRequestRateLimit {
 
   @@unique([userId, date])
 }
+
+model Feedback {
+  id          String   @id @default(cuid())
+  type        String   // Bug | Suggestion | Other
+  title       String
+  description String   @db.Text
+  email       String?  // submitter's email (null if anonymous)
+  alias       String?  // submitter's alias
+  resolved    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([resolved, createdAt(sort: Desc)])
+}

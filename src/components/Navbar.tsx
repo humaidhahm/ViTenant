@@ -62,7 +62,7 @@ function NotificationDockIcon() {
 
   return (
     <div className="relative">
-      <Bell className="w-5 h-5 text-slate-300" />
+      <Bell className="w-5 h-5 text-amber-400" />
       {total > 0 && (
         <span className="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5 leading-none">
           {total > 99 ? "99+" : total}
@@ -88,23 +88,23 @@ export function Navbar() {
 
   const authedItems: DockItemData[] = [
     {
-      icon: <MessageCircle className="w-5 h-5 text-slate-300" />,
+      icon: <MessageCircle className="w-5 h-5 text-sky-400" />,
       label: "Chat",
       onClick: () => router.push("/chat"),
     },
     {
-      icon: <ClipboardList className="w-5 h-5 text-slate-300" />,
+      icon: <ClipboardList className="w-5 h-5 text-amber-400" />,
       label: "Requests",
       onClick: () => router.push("/requests"),
     },
     { icon: <></>, label: "", onClick: () => {}, separator: true },
     {
-      icon: <LayoutGrid className="w-5 h-5 text-slate-300" />,
+      icon: <LayoutGrid className="w-5 h-5 text-emerald-400" />,
       label: "Listings",
       onClick: () => router.push("/listings"),
     },
     {
-      icon: <PlusCircle className="w-5 h-5 text-slate-300" />,
+      icon: <PlusCircle className="w-5 h-5 text-violet-400" />,
       label: "Post Room",
       onClick: () => router.push("/listings/create"),
     },
@@ -123,12 +123,12 @@ export function Navbar() {
 
   const guestItems: DockItemData[] = [
     {
-      icon: <LayoutGrid className="w-5 h-5 text-slate-300" />,
+      icon: <LayoutGrid className="w-5 h-5 text-emerald-400" />,
       label: "Listings",
       onClick: () => router.push("/listings"),
     },
     {
-      icon: <HelpCircle className="w-5 h-5 text-slate-300" />,
+      icon: <HelpCircle className="w-5 h-5 text-sky-400" />,
       label: "FAQ",
       onClick: () => router.push("/#faq"),
     },
@@ -157,9 +157,6 @@ export function Navbar() {
             <span className="text-2xl font-black tracking-tight">
               <span className="text-blue-500">Vi</span>
               <span className="text-white">Tenant</span>
-            </span>
-            <span className="hidden sm:inline ml-2 text-xs text-slate-500 font-semibold bg-slate-800 px-2 py-0.5 rounded-full">
-              VIT Only
             </span>
           </span>
         </Link>
