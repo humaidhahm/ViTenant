@@ -28,10 +28,21 @@ export async function GET(req: NextRequest, { params }: Params) {
       content: true,
       createdAt: true,
       senderId: true,
+      isRevealed: true,
       sender: { select: { alias: true } },
     },
     orderBy: { createdAt: "asc" },
     take: 200, // pagination cap — keeps payload size manageable
+  });
+
+  // Mark messages from the other participant as revealed (read)
+  await prisma.message.updateMany({
+    where: {
+      conversationId: id,
+      senderId: { not: userId },
+      isRevealed: false,
+    },
+    data: { isRevealed: true },
   });
 
   return NextResponse.json(messages);

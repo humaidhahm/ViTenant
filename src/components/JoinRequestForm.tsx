@@ -3,6 +3,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 
+const MAX_CHARS = 300;
+
 interface Props {
   listingId: string;
   receiverId: string;
@@ -48,14 +50,21 @@ export function JoinRequestForm({ listingId, receiverId }: Props) {
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
       <h3 className="font-semibold text-white text-sm">Request to Join</h3>
-      <textarea
-        value={message}
-        onChange={(e) => setMessage(e.target.value)}
-        placeholder="Introduce yourself briefly (anonymously) — your year, preferences, schedule, etc."
-        className="input min-h-[130px] resize-y text-sm"
-        required
-        maxLength={500}
-      />
+      <div className="relative">
+        <textarea
+          value={message}
+          onChange={(e) => setMessage(e.target.value.slice(0, MAX_CHARS))}
+          placeholder="Introduce yourself briefly (anonymously) — your year, preferences, schedule, etc."
+          className="input min-h-[130px] resize-y text-sm pb-6"
+          required
+          maxLength={MAX_CHARS}
+        />
+        <span className={`absolute bottom-2 right-3 text-[11px] pointer-events-none ${
+          message.length >= MAX_CHARS ? "text-red-400" : message.length >= MAX_CHARS * 0.85 ? "text-yellow-400" : "text-slate-500"
+        }`}>
+          {message.length}/{MAX_CHARS}
+        </span>
+      </div>
       {error && (
         <p className="text-red-400 text-xs">{error}</p>
       )}

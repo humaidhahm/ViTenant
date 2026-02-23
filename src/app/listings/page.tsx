@@ -17,6 +17,8 @@ interface SearchParams {
   ac?: string;     // "ac" | "nonac"
   gender?: string; // "ladies" | "mens"
   beds?: string;   // "1" | "2"
+  nri?: string;    // "nri" = NRI listings only
+  year?: string;   // "1" | "2" | "3" | "4"
   [key: string]: string | undefined;
 }
 
@@ -42,10 +44,14 @@ export default async function ListingsPage({
 }) {
   const sp = await searchParams;
   const session = await getServerSession(authOptions);
-  const { q, sort = "newest", ac, gender, beds } = sp;
+  const { q, sort = "newest", ac, gender, beds, nri, year } = sp;
 
   const bedsMin = beds ? parseInt(beds) : undefined;
-  const hasActiveFilters = !!(q || (sort && sort !== "newest") || ac || gender || beds);
+  const hasActiveFilters = !!(q || (sort && sort !== "newest") || ac || gender || beds || nri || year);
+
+  const ownerFilter: Record<string, unknown> = {};
+  if (nri === "nri") ownerFilter.isNri = true;
+  if (year) ownerFilter.yearOfStudy = parseInt(year);
 
   const [meRow, rawListings] = await Promise.all([
     session?.user?.id
@@ -67,6 +73,7 @@ export default async function ListingsPage({
         ...(ac === "nonac" ? { roomConfiguration: { startsWith: "Non-AC ·" } } : {}),
         ...(gender === "ladies" ? { roomConfiguration: { contains: "Ladies" } } : {}),
         ...(gender === "mens"   ? { roomConfiguration: { contains: "Men's" } }  : {}),
+        ...(Object.keys(ownerFilter).length > 0 ? { owner: ownerFilter } : {}),
       },
       select: {
         id: true,
@@ -189,6 +196,25 @@ export default async function ListingsPage({
           <Link href={pill(sp, "beds", "1")} className={filterPillClass("beds", "1")}>1+</Link>
           <Link href={pill(sp, "beds", "2")} className={filterPillClass("beds", "2")}>2+</Link>
           <Link href={pill(sp, "beds", "3")} className={filterPillClass("beds", "3")}>3+</Link>
+        </div>
+
+        <div className="w-px h-5 bg-slate-700 hidden sm:block" />
+
+        {/* NRI filter */}
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Category</span>
+          <Link href={pill(sp, "nri", "nri")} className={filterPillClass("nri", "nri", "bg-amber-600 border-amber-500")}>NRI Only</Link>
+        </div>
+
+        <div className="w-px h-5 bg-slate-700 hidden sm:block" />
+
+        {/* Year filter */}
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Year</span>
+          <Link href={pill(sp, "year", "1")} className={filterPillClass("year", "1")}>1st</Link>
+          <Link href={pill(sp, "year", "2")} className={filterPillClass("year", "2")}>2nd</Link>
+          <Link href={pill(sp, "year", "3")} className={filterPillClass("year", "3")}>3rd</Link>
+          <Link href={pill(sp, "year", "4")} className={filterPillClass("year", "4")}>4th</Link>
         </div>
       </div>
 

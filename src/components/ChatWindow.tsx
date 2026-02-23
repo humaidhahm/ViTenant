@@ -10,6 +10,7 @@ interface Message {
   createdAt: string;
   senderAlias: string;
   isOwn: boolean;
+  isRevealed?: boolean;
 }
 
 interface Props {
@@ -70,6 +71,7 @@ export function ChatWindow({
               createdAt: data.createdAt,
               senderAlias: data.sender.alias,
               isOwn: data.sender.alias === currentUserAlias,
+              isRevealed: false,
             },
           ];
         });
@@ -93,12 +95,13 @@ export function ChatWindow({
         // Keep temp (optimistic) messages; add any real ones not yet present
         const realIds = new Set(data.map((m) => m.id));
         const temps = prev.filter((m) => m.id.startsWith("temp-"));
-        const merged = data.map((m) => ({
+        const merged = data.map((m: any) => ({
           id: m.id,
           content: m.content,
           createdAt: m.createdAt,
           senderAlias: m.sender.alias,
           isOwn: m.sender.alias === currentUserAlias,
+          isRevealed: m.isRevealed ?? false,
         }));
         // Append any optimistic messages that haven’t been confirmed yet
         const pendingTemps = temps.filter((t) => !realIds.has(t.id));
@@ -122,6 +125,7 @@ export function ChatWindow({
       createdAt: new Date().toISOString(),
       senderAlias: currentUserAlias,
       isOwn: true,
+      isRevealed: false,
     };
     setMessages((prev) => [...prev, optimistic]);
 
@@ -274,11 +278,19 @@ export function ChatWindow({
               ) : (
                 <p className="whitespace-pre-wrap break-words">{msg.content}</p>
               )}
-              <p className={`text-xs mt-1 ${msg.isOwn ? "text-blue-200" : "text-slate-500"}`}>
+              <p className={`text-xs mt-1 flex items-center gap-1 ${msg.isOwn ? "justify-end text-blue-200" : "text-slate-500"}`}>
                 {new Date(msg.createdAt).toLocaleTimeString("en-IN", {
                   hour: "2-digit",
                   minute: "2-digit",
                 })}
+                {msg.isOwn && (
+                  <span
+                    title={msg.isRevealed ? "Read" : "Delivered"}
+                    className={msg.isRevealed ? "text-blue-300" : "text-blue-200/40"}
+                  >
+                    {msg.isRevealed ? "✓✓" : "✓"}
+                  </span>
+                )}
               </p>
             </div>
           </div>

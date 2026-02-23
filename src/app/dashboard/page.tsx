@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { Home, Search, MessageCircle, Check } from "lucide-react";
+import { CloseListing } from "@/components/CloseListing";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -22,7 +23,7 @@ export default async function DashboardPage() {
 
   // Use `select` on every query to pull only the columns we render
   const [user, pendingRequests, conversations, myAcceptedSlots, myListingsWithTenants] = await Promise.all([
-    prisma.user.findUnique({ where: { id: userId }, select: { alias: true, verified: true, isNri: true } }),
+    prisma.user.findUnique({ where: { id: userId }, select: { alias: true, verified: true, isNri: true, gender: true, yearOfStudy: true, branch: true, bio: true, cgpa: true } }),
     prisma.joinRequest.findMany({
       where: { receiverId: userId, status: "pending" },
       select: {
@@ -54,15 +55,16 @@ export default async function DashboardPage() {
         },
       },
     }),
-    // Owner's active listings with accepted tenants
+    // Owner's listings (active + closed) with accepted tenants
     prisma.listing.findMany({
-      where: { ownerId: userId, isActive: true },
+      where: { ownerId: userId },
       select: {
         id: true,
         title: true,
         locationDescription: true,
         bedsTotal: true,
         bedsFilled: true,
+        isActive: true,
         joinRequests: {
           where: { status: "accepted" },
           select: { id: true, sender: { select: { alias: true } } },
@@ -112,6 +114,27 @@ export default async function DashboardPage() {
           </div>
         </div>
       )}
+
+      {/* Profile completeness nudge */}
+      {(() => {
+        const fields = [user?.gender, user?.yearOfStudy, user?.branch, user?.bio, user?.cgpa];
+        const filled = fields.filter((f) => f !== null && f !== undefined && f !== "").length;
+        const pct = Math.round((filled / fields.length) * 100);
+        if (pct >= 100) return null;
+        return (
+          <div className="mb-6 card border-blue-800 bg-blue-950/20">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-white font-medium text-sm">Complete your profile</p>
+              <span className="text-blue-400 text-sm font-bold">{pct}%</span>
+            </div>
+            <div className="w-full bg-slate-700 rounded-full h-1.5 mb-3">
+              <div className="bg-blue-500 h-1.5 rounded-full transition-all" style={{ width: `${pct}%` }} />
+            </div>
+            <p className="text-slate-400 text-xs mb-3">Add your gender, year, branch, bio, and CGPA so roommates know who they&apos;re connecting with.</p>
+            <a href="/settings/privacy" className="text-xs text-blue-400 hover:text-blue-300 font-medium">Update profile &rarr;</a>
+          </div>
+        );
+      })()}
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
@@ -183,18 +206,22 @@ export default async function DashboardPage() {
               {myListingsWithTenants.map((l) => {
                 const available = l.bedsTotal - l.bedsFilled;
                 return (
-                  <Link
-                    key={l.id}
-                    href={`/listings/${l.id}`}
-                    className="block p-3 bg-slate-800 rounded-lg hover:bg-slate-700 transition-colors"
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <p className="text-white font-medium text-sm">{l.title}</p>
-                      <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
-                        available > 0 ? "bg-green-900 text-green-300" : "bg-red-900 text-red-300"
-                      }`}>
-                        {available > 0 ? `${available} free` : "Full"}
-                      </span>
+                  <div key={l.id} className="p-3 bg-slate-800 rounded-lg">
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <Link href={`/listings/${l.id}`} className="flex-1 min-w-0 hover:opacity-80 transition-opacity">
+                        <p className="text-white font-medium text-sm">{l.title}</p>
+                      </Link>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {!l.isActive && (
+                          <span className="text-[10px] bg-slate-700 border border-slate-600 text-slate-400 px-1.5 py-0.5 rounded-full">Closed</span>
+                        )}
+                        <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+                          available > 0 ? "bg-green-900 text-green-300" : "bg-red-900 text-red-300"
+                        }`}>
+                          {available > 0 ? `${available} free` : "Full"}
+                        </span>
+                        <CloseListing listingId={l.id} isActive={l.isActive} />
+                      </div>
                     </div>
                     {/* Slot visualiser */}
                     <div className="flex gap-1 mb-2">
@@ -220,7 +247,7 @@ export default async function DashboardPage() {
                       </div>
                     )}
                     <p className="text-slate-500 text-xs mt-1">{l.locationDescription}</p>
-                  </Link>
+                  </div>
                 );
               })}
             </div>

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useState } from "react";
 import { Bug, LogOut } from "lucide-react";
+import { NotificationBell } from "@/components/NotificationBell";
 
 export function Navbar() {
   const { data: session, status } = useSession();
@@ -36,6 +37,7 @@ export function Navbar() {
               <Link href="/requests" className="text-slate-300 hover:text-white transition-colors">
                 Requests
               </Link>
+              <NotificationBell />
               <Link href="/chat" className="text-slate-300 hover:text-white transition-colors">
                 Chat
               </Link>
@@ -112,6 +114,7 @@ export function Navbar() {
               <Link href="/listings/create" className="block text-slate-300" onClick={() => setMenuOpen(false)}>Post Room</Link>
               <Link href="/requests" className="block text-slate-300" onClick={() => setMenuOpen(false)}>Requests</Link>
               <Link href="/chat" className="block text-slate-300" onClick={() => setMenuOpen(false)}>Chat</Link>
+              <NotificationBell />
               <Link href="/settings/privacy" className="block text-slate-300" onClick={() => setMenuOpen(false)}>Settings</Link>
               <Link href="/feedback" className="flex items-center gap-1.5 text-red-400 hover:text-red-300" onClick={() => setMenuOpen(false)}><Bug className="w-4 h-4" /> Report a Bug</Link>
               <button onClick={() => signOut({ callbackUrl: "/" })} className="flex items-center gap-2 text-red-400 text-sm">
