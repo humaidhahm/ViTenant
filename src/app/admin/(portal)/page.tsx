@@ -20,64 +20,65 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 }
 
 export default async function AdminDashboardPage() {
-  const now = new Date();
-  const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-  const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+  try {
+    const now = new Date();
+    const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
 
-  const [
-    totalUsers,
-    newUsersWeek,
-    newUsersMonth,
-    totalListings,
-    activeListings,
-    totalRequests,
-    pendingRequests,
-    acceptedRequests,
-    totalConversations,
-    totalMessages,
-    totalFeedback,
-    bugReports,
-    unresolvedFeedback,
-    blockedUsers,
-    totalBlocks,
-    totalReports,
-    recentUsers,
-    usersByYear,
-    usersByGender,
-    nriCount,
-  ] = await Promise.all([
-    prisma.user.count(),
-    prisma.user.count({ where: { createdAt: { gte: weekAgo } } }),
-    prisma.user.count({ where: { createdAt: { gte: monthAgo } } }),
-    prisma.listing.count(),
-    prisma.listing.count({ where: { isActive: true } }),
-    prisma.joinRequest.count(),
-    prisma.joinRequest.count({ where: { status: "pending" } }),
-    prisma.joinRequest.count({ where: { status: "accepted" } }),
-    prisma.conversation.count(),
-    prisma.message.count(),
-    prisma.feedback.count(),
-    prisma.feedback.count({ where: { type: "Bug" } }),
-    prisma.feedback.count({ where: { resolved: false } }),
-    prisma.user.count({ where: { isBlocked: true } }),
-    prisma.block.count(),
-    prisma.report.count(),
-    prisma.user.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 8,
-      select: { alias: true, email: true, createdAt: true, yearOfStudy: true, gender: true, cgpa: true },
-    }),
-    prisma.user.groupBy({ by: ["yearOfStudy"], _count: { id: true }, orderBy: { yearOfStudy: "asc" } }),
-    prisma.user.groupBy({ by: ["gender"], _count: { id: true } }),
-    prisma.user.count({ where: { isNri: true } }),
-  ]);
+    const [
+      totalUsers,
+      newUsersWeek,
+      newUsersMonth,
+      totalListings,
+      activeListings,
+      totalRequests,
+      pendingRequests,
+      acceptedRequests,
+      totalConversations,
+      totalMessages,
+      totalFeedback,
+      bugReports,
+      unresolvedFeedback,
+      blockedUsers,
+      totalBlocks,
+      totalReports,
+      recentUsers,
+      usersByYear,
+      usersByGender,
+      nriCount,
+    ] = await Promise.all([
+      prisma.user.count(),
+      prisma.user.count({ where: { createdAt: { gte: weekAgo } } }),
+      prisma.user.count({ where: { createdAt: { gte: monthAgo } } }),
+      prisma.listing.count(),
+      prisma.listing.count({ where: { isActive: true } }),
+      prisma.joinRequest.count(),
+      prisma.joinRequest.count({ where: { status: "pending" } }),
+      prisma.joinRequest.count({ where: { status: "accepted" } }),
+      prisma.conversation.count(),
+      prisma.message.count(),
+      prisma.feedback.count(),
+      prisma.feedback.count({ where: { type: "Bug" } }),
+      prisma.feedback.count({ where: { resolved: false } }),
+      prisma.user.count({ where: { isBlocked: true } }),
+      prisma.block.count(),
+      prisma.report.count(),
+      prisma.user.findMany({
+        orderBy: { createdAt: "desc" },
+        take: 8,
+        select: { alias: true, email: true, createdAt: true, yearOfStudy: true, gender: true, cgpa: true },
+      }),
+      prisma.user.groupBy({ by: ["yearOfStudy"], _count: { id: true }, orderBy: { yearOfStudy: "asc" } }),
+      prisma.user.groupBy({ by: ["gender"], _count: { id: true } }),
+      prisma.user.count({ where: { isNri: true } }),
+    ]);
 
-  const missingCgpa = await prisma.user.count({ where: { cgpa: null, gender: { not: null } } }); // onboarded but no CGPA
+    const missingCgpa = await prisma.user.count({ where: { cgpa: null, gender: { not: null } } }); // onboarded but no CGPA
 
-  return (
-    <div>
-      <h1 className="text-2xl font-bold text-white mb-0.5">Dashboard</h1>
-      <p className="text-slate-500 text-sm mb-2">
+    return (
+      <div>
+        <h1 className="text-2xl font-bold text-white mb-0.5">Dashboard</h1>
+        <p className="text-slate-500 text-sm mb-2">
         {new Date().toLocaleDateString("en-IN", { weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Kolkata" })}
       </p>
 
@@ -193,4 +194,17 @@ export default async function AdminDashboardPage() {
       </div>
     </div>
   );
+  } catch (err: any) {
+    console.error("[ADMIN DASHBOARD PRISMA ERROR]", err);
+    return (
+      <div className="max-w-xl mx-auto mt-16 bg-red-950/80 border border-red-900 rounded-xl p-8 text-center">
+        <h1 className="text-2xl font-bold text-red-400 mb-2">Admin Dashboard Error</h1>
+        <p className="text-red-300 mb-4">A database error occurred while loading the dashboard. This usually means your production database is missing a table or column, or your DATABASE_URL is not set correctly.</p>
+        <pre className="text-xs text-red-300 bg-red-900/60 rounded p-3 overflow-x-auto max-w-full">
+          {err?.message || String(err)}
+        </pre>
+        <p className="text-slate-400 mt-4">Check your Vercel environment variables and run all migrations on your production database.</p>
+      </div>
+    );
+  }
 }
