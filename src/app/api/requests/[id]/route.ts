@@ -104,3 +104,29 @@ export async function PATCH(req: NextRequest, { params }: Params) {
 
   return NextResponse.json(updated);
 }
+
+export async function DELETE(req: NextRequest, { params }: Params) {
+  const { id } = await params;
+  const session = await getServerSession(authOptions);
+  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const request = await prisma.joinRequest.findUnique({ where: { id } });
+  if (!request) return NextResponse.json({ error: "Not found." }, { status: 404 });
+  if (request.senderId !== session.user.id) {
+    return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+  }
+  if (request.status !== "pending") {
+    return NextResponse.json({ error: "Only pending requests can be withdrawn." }, { status: 409 });
+  }
+
+  await prisma.joinRequest.delete({ where: { id } });
+
+  await createAuditLog({
+    userId: session.user.id,
+    action: "request_withdrawn",
+    req,
+    metadata: { requestId: id },
+  });
+
+  return NextResponse.json({ success: true });
+}

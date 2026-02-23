@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import React from "react";
+import React, { useState } from "react";
 import dynamic from "next/dynamic";
+import { ChevronDown } from "lucide-react";
 
 const ColorBends = dynamic(() => import("@/components/ColorBends"), {
   ssr: false,
@@ -114,6 +115,86 @@ export function HomeContent({ isLoggedIn }: { isLoggedIn: boolean }) {
           </div>
         </div>
       </div>
+
+      {/* FAQ */}
+      <FaqSection />
     </div>
+  );
+}
+
+const FAQS = [
+  {
+    q: "Is ViTenant only for VIT students?",
+    a: "Yes. You need a valid @vitstudent.ac.in email address to create an account. This keeps the platform trusted and VIT-exclusive.",
+  },
+  {
+    q: "Is it free to use?",
+    a: "Completely free. Creating an account, browsing listings, and sending join requests costs nothing.",
+  },
+  {
+    q: "Why do I get an alias instead of using my real name?",
+    a: "Your alias keeps you anonymous while you're exploring. You decide when (or whether) to share personal details — only after you've connected with someone you trust.",
+  },
+  {
+    q: "How do I find a room?",
+    a: "Head to Browse Rooms, filter by gender, year, NRI status, and more, then send a join request to a listing that suits you.",
+  },
+  {
+    q: "Can I withdraw a request I already sent?",
+    a: "Yes. Go to Join Requests → Sent Requests and click Withdraw on any pending request. Once a request is accepted or rejected, it can no longer be withdrawn.",
+  },
+  {
+    q: "What happens after my request is accepted?",
+    a: "A private chat is automatically opened between you and the listing owner so you can discuss the details securely.",
+  },
+  {
+    q: "Can I report or block someone?",
+    a: "Yes. Every user profile has report and block options. Blocked users can't see your listings or send you requests.",
+  },
+  {
+    q: "Is my personal information safe?",
+    a: "Your details are only visible to verified VIT users on the platform. We never share your data with third parties.",
+  },
+];
+
+function FaqSection() {
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <section className="bg-slate-950 border-t border-slate-800 py-24 px-4" id="faq">
+      <div className="max-w-3xl mx-auto">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl md:text-5xl font-black text-blue-400">FAQs</h2>
+          <div className="mt-4 mx-auto w-16 h-1 rounded-full bg-blue-600" />
+          <p className="text-slate-400 mt-4">Everything you need to know before moving in.</p>
+        </div>
+        <div className="space-y-2">
+          {FAQS.map((faq, i) => (
+            <div
+              key={i}
+              className="border border-slate-800 rounded-xl overflow-hidden bg-slate-900/50"
+            >
+              <button
+                className="w-full flex items-center justify-between px-5 py-4 text-left gap-4 group"
+                onClick={() => setOpen(open === i ? null : i)}
+              >
+                <span className="text-white font-medium text-sm md:text-base group-hover:text-blue-300 transition-colors">
+                  {faq.q}
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200 ${
+                    open === i ? "rotate-180 text-blue-400" : ""
+                  }`}
+                />
+              </button>
+              {open === i && (
+                <div className="px-5 pb-5 text-slate-400 text-sm leading-relaxed border-t border-slate-800 pt-3">
+                  {faq.a}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

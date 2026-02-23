@@ -3,6 +3,7 @@ import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { RequestActions } from "@/components/RequestActions";
+import { WithdrawRequestButton } from "@/components/WithdrawRequestButton";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import type { Metadata } from "next";
@@ -141,21 +142,28 @@ export default async function RequestsPage() {
                       </Link>
                     </div>
                   )}
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-slate-300 text-sm">To: </span>
-                    <span className="text-blue-400 font-mono text-sm">{r.receiver.alias}</span>
-                    <StatusBadge status={r.status} />
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-slate-300 text-sm">To: </span>
+                        <span className="text-blue-400 font-mono text-sm">{r.receiver.alias}</span>
+                        <StatusBadge status={r.status} />
+                      </div>
+                      <Link
+                        href={`/listings/${r.listing.id}`}
+                        className="text-slate-300 text-sm hover:text-white"
+                      >
+                        {r.listing.title}
+                      </Link>
+                      <p className="text-slate-400 text-sm mt-2 italic">"{r.message}"</p>
+                      <p className="text-xs text-slate-600 mt-1">
+                        {new Date(r.createdAt).toLocaleDateString("en-IN")}
+                      </p>
+                    </div>
+                    {r.status === "pending" && (
+                      <WithdrawRequestButton requestId={r.id} />
+                    )}
                   </div>
-                  <Link
-                    href={`/listings/${r.listing.id}`}
-                    className="text-slate-300 text-sm hover:text-white"
-                  >
-                    {r.listing.title}
-                  </Link>
-                  <p className="text-slate-400 text-sm mt-2 italic">"{r.message}"</p>
-                  <p className="text-xs text-slate-600 mt-1">
-                    {new Date(r.createdAt).toLocaleDateString("en-IN")}
-                  </p>
                 </div>
               ))}
             </div>
