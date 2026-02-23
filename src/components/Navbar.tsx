@@ -138,8 +138,8 @@ export function Navbar() {
         </Link>
       </div>
 
-      {/* Bottom dock */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 flex justify-center pointer-events-none">
+      {/* Top dock */}
+      <div className="fixed top-0 left-0 right-0 z-40 flex justify-center pointer-events-none">
         <div className="pointer-events-auto">
           <Dock items={dockItems} />
         </div>

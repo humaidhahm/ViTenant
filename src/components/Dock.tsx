@@ -125,10 +125,10 @@ function DockLabel({ children, className = "", isHovered }: DockLabelProps) {
       {isVisible && (
         <motion.div
           initial={{ opacity: 0, y: 0 }}
-          animate={{ opacity: 1, y: -10 }}
+          animate={{ opacity: 1, y: 10 }}
           exit={{ opacity: 0, y: 0 }}
           transition={{ duration: 0.2 }}
-          className={`${className} absolute -top-6 left-1/2 w-fit whitespace-pre rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 text-xs text-white`}
+          className={`${className} absolute top-full mt-1 left-1/2 w-fit whitespace-pre rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 text-xs text-white`}
           role="tooltip"
           style={{ x: "-50%" }}
         >
@@ -176,7 +176,7 @@ export default function Dock({
   return (
     <motion.div
       style={{ height, scrollbarWidth: "none" }}
-      className="mx-2 flex max-w-full items-center"
+      className="mx-2 flex max-w-full items-start"
     >
       <motion.div
         onMouseMove={({ pageX }) => {
@@ -187,7 +187,7 @@ export default function Dock({
           isHovered.set(0);
           mouseX.set(Infinity);
         }}
-        className={`${className} absolute bottom-3 left-1/2 -translate-x-1/2 flex items-end w-fit gap-3 rounded-2xl border border-slate-700/60 bg-slate-900/80 backdrop-blur-md pb-2 px-4`}
+        className={`${className} absolute top-3 left-1/2 -translate-x-1/2 flex items-start w-fit gap-3 rounded-2xl border border-slate-700/60 bg-slate-900/80 backdrop-blur-md pt-2 px-4`}
         style={{ height: panelHeight }}
         role="toolbar"
         aria-label="Navigation dock"
