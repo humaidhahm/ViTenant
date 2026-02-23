@@ -193,7 +193,7 @@ export function Navbar() {
       </div>
 
       {/* Bottom tab bar — mobile only */}
-      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-slate-900/95 backdrop-blur-md border-t border-slate-700/60 flex items-stretch safe-area-inset-bottom">
+      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-slate-800 border-t-2 border-blue-500/40 flex items-stretch safe-area-inset-bottom shadow-[0_-4px_24px_rgba(59,130,246,0.12)]">
         {dockItems.map((item, i) => (
           <button
             key={i}
