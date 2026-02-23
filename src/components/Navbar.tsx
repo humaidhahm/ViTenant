@@ -136,11 +136,6 @@ export function Navbar() {
       label: "FAQ",
       onClick: () => router.push("/#faq"),
     },
-    {
-      icon: <GoogleIcon />,
-      label: "Sign in with Google",
-      onClick: () => router.push("/login"),
-    },
   ];
 
   const dockItems = status === "authenticated" ? authedItems : guestItems;
@@ -148,24 +143,37 @@ export function Navbar() {
   return (
     <>
       {/* Top-left logo */}
-      <div className="fixed top-0 left-0 z-50 px-4 py-3">
-        <Link href="/" className="flex items-center gap-2.5">
+      <div className="fixed top-0 left-0 z-50 px-5 py-3">
+        <Link href="/" className="flex items-center gap-3">
           <Image
             src="/logo.png"
             alt="ViTenant"
-            width={34}
-            height={34}
+            width={38}
+            height={38}
             className="rounded-lg"
           />
-          <span className="text-xl font-black">
+          <span className="text-2xl font-black tracking-tight">
             <span className="text-blue-500">Vi</span>
             <span className="text-white">Tenant</span>
           </span>
-          <span className="hidden sm:inline ml-1 text-xs text-slate-500 font-medium bg-slate-800 px-2 py-0.5 rounded-full">
+          <span className="hidden sm:inline ml-1 text-xs text-slate-500 font-semibold bg-slate-800 px-2 py-0.5 rounded-full">
             VIT Only
           </span>
         </Link>
       </div>
+
+      {/* Top-right sign-in button (guests only) */}
+      {status === "unauthenticated" && (
+        <div className="fixed top-0 right-0 z-50 px-5 py-3">
+          <Link
+            href="/login"
+            className="flex items-center gap-2 bg-white hover:bg-gray-100 text-gray-900 font-semibold text-sm px-4 py-2 rounded-xl transition-colors shadow-md"
+          >
+            <GoogleIcon />
+            <span>Sign in with VIT Gmail</span>
+          </Link>
+        </div>
+      )}
 
       {/* Top dock */}
       <div className="fixed top-0 left-0 right-0 z-40 flex justify-center pointer-events-none">
