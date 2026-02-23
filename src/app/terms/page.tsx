@@ -98,7 +98,7 @@ export default function TermsPage() {
           <h2 className="text-lg font-semibold text-white mb-3">7. Data Retention &amp; Deletion</h2>
           <p>
             You may delete your account at any time from{" "}
-            <a href="/settings/privacy" className="text-blue-400 hover:underline">
+            <a href="/profile" className="text-blue-400 hover:underline">
               Settings → Privacy
             </a>
             . This permanently removes your account, all listings, join requests, and messages

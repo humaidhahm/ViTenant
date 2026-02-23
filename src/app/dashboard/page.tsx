@@ -131,7 +131,7 @@ export default async function DashboardPage() {
               <div className="bg-blue-500 h-1.5 rounded-full transition-all" style={{ width: `${pct}%` }} />
             </div>
             <p className="text-slate-400 text-xs mb-3">Add your gender, year, branch, bio, and CGPA so roommates know who they&apos;re connecting with.</p>
-            <a href="/settings/privacy" className="text-xs text-blue-400 hover:text-blue-300 font-medium">Update profile &rarr;</a>
+            <a href="/profile" className="text-xs text-blue-400 hover:text-blue-300 font-medium">Update profile &rarr;</a>
           </div>
         );
       })()}

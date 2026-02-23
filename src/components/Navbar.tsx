@@ -38,7 +38,7 @@ function ProfileIcon({ src }: { src?: string | null }) {
       />
     );
   }
-  return <UserCircle className="w-5 h-5 text-slate-300" />;
+  return <UserCircle className="w-5 h-5 text-pink-400" />;
 }
 
 /* ── Notification badge icon used inside the dock ── */
@@ -62,7 +62,7 @@ function NotificationDockIcon() {
 
   return (
     <div className="relative">
-      <Bell className="w-5 h-5 text-amber-400" />
+      <Bell className="w-5 h-5 text-yellow-400" />
       {total > 0 && (
         <span className="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5 leading-none">
           {total > 99 ? "99+" : total}
@@ -88,30 +88,30 @@ export function Navbar() {
 
   const authedItems: DockItemData[] = [
     {
-      icon: <MessageCircle className="w-5 h-5 text-sky-400" />,
+      icon: <MessageCircle className="w-5 h-5 text-cyan-400" />,
       label: "Chat",
       onClick: () => router.push("/chat"),
     },
     {
-      icon: <ClipboardList className="w-5 h-5 text-amber-400" />,
+      icon: <ClipboardList className="w-5 h-5 text-orange-400" />,
       label: "Requests",
       onClick: () => router.push("/requests"),
     },
     { icon: <></>, label: "", onClick: () => {}, separator: true },
     {
-      icon: <LayoutGrid className="w-5 h-5 text-emerald-400" />,
+      icon: <LayoutGrid className="w-5 h-5 text-teal-400" />,
       label: "Listings",
       onClick: () => router.push("/listings"),
     },
     {
-      icon: <PlusCircle className="w-5 h-5 text-violet-400" />,
+      icon: <PlusCircle className="w-5 h-5 text-fuchsia-400" />,
       label: "Post Room",
       onClick: () => router.push("/listings/create"),
     },
     {
       icon: <ProfileIcon src={profileImg} />,
       label: "Profile",
-      onClick: () => router.push("/settings/privacy"),
+      onClick: () => router.push("/profile"),
     },
     { icon: <></>, label: "", onClick: () => {}, separator: true },
     {
@@ -128,9 +128,19 @@ export function Navbar() {
       onClick: () => router.push("/listings"),
     },
     {
-      icon: <HelpCircle className="w-5 h-5 text-sky-400" />,
+      icon: <HelpCircle className="w-5 h-5 text-cyan-400" />,
       label: "FAQ",
-      onClick: () => router.push("/#faq"),
+      onClick: () => {
+        if (window.location.pathname === "/") {
+          const el = document.getElementById("faq");
+          if (el) {
+            const y = el.getBoundingClientRect().top + window.scrollY - 100;
+            window.scrollTo({ top: y, behavior: "smooth" });
+          }
+        } else {
+          router.push("/#faq");
+        }
+      },
     },
   ];
 
@@ -177,7 +187,17 @@ export function Navbar() {
       ) : status === "authenticated" ? (
         <div className="fixed top-0 right-0 z-50 px-5 py-3 flex items-center gap-1">
           <button
-            onClick={() => router.push("/#faq")}
+            onClick={() => {
+              if (window.location.pathname === "/") {
+                const el = document.getElementById("faq");
+                if (el) {
+                  const y = el.getBoundingClientRect().top + window.scrollY - 100;
+                  window.scrollTo({ top: y, behavior: "smooth" });
+                }
+              } else {
+                router.push("/#faq");
+              }
+            }}
             title="FAQ"
             className="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors backdrop-blur-sm border border-slate-700/50"
           >

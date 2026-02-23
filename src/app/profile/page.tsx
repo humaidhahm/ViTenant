@@ -15,7 +15,7 @@ interface UserProfile {
   aliasRegenCount: number;
 }
 
-export default function PrivacySettingsPage() {
+export default function ProfilePage() {
   const { data: session, status } = useSession();
   const router = useRouter();
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -29,7 +29,6 @@ export default function PrivacySettingsPage() {
   });
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [regenLoading, setRegenLoading] = useState(false);
   const [editingAlias, setEditingAlias] = useState(false);
   const [aliasInput, setAliasInput] = useState("");
   const [aliasSaving, setAliasSaving] = useState(false);
@@ -73,25 +72,6 @@ export default function PrivacySettingsPage() {
     }
   }
 
-  async function regenAlias() {
-    if (!confirm("Regenerate your alias? You can only do this once.")) return;
-    setRegenLoading(true);
-    const res = await fetch("/api/user/profile", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ regenAlias: true }),
-    });
-    setRegenLoading(false);
-    if (res.ok) {
-      const data = await res.json();
-      setProfile((prev) => prev ? { ...prev, alias: data.alias, aliasRegenCount: 1 } : prev);
-      router.refresh();
-    } else {
-      const data = await res.json();
-      alert(data.error ?? "Cannot regenerate alias.");
-    }
-  }
-
   async function saveCustomAlias(e: React.FormEvent) {
     e.preventDefault();
     setAliasError("");
@@ -125,7 +105,7 @@ export default function PrivacySettingsPage() {
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-10">
-      <h1 className="text-3xl font-bold text-white mb-2">Privacy & Settings</h1>
+      <h1 className="text-3xl font-bold text-white mb-2">Profile</h1>
       <p className="text-slate-400 text-sm mb-8">Manage your anonymous profile</p>
 
       {/* Alias card */}
@@ -133,7 +113,12 @@ export default function PrivacySettingsPage() {
         <div className="flex items-center justify-between mb-3">
           <div>
             <p className="text-xs text-slate-500 mb-1">Your Username</p>
-            <p className="text-2xl font-mono font-bold text-blue-400">{profile.alias}</p>
+            <p
+              className="text-2xl font-bold text-blue-400"
+              style={{ fontFamily: "var(--font-space-grotesk)" }}
+            >
+              {profile.alias}
+            </p>
             <p className="text-xs text-slate-500 mt-1">This is your public identity on ViTenant</p>
           </div>
           {!editingAlias && (
@@ -186,25 +171,6 @@ export default function PrivacySettingsPage() {
             <Check className="w-3.5 h-3.5" /> Username updated!
           </p>
         )}
-
-        {/* Keep regen as a secondary option */}
-        <div className="mt-4 pt-4 border-t border-slate-800 flex items-center justify-between">
-          <div>
-            <p className="text-xs text-slate-400">Random alias</p>
-            <p className="text-xs text-slate-600">
-              {profile.aliasRegenCount >= 1 ? "One-time randomise already used" : "Randomise to a new campus alias (once only)"}
-            </p>
-          </div>
-          <button
-            onClick={regenAlias}
-            disabled={regenLoading || profile.aliasRegenCount >= 1}
-            className={`btn-secondary text-sm px-4 py-2 ${
-              profile.aliasRegenCount >= 1 ? "opacity-40 cursor-not-allowed" : ""
-            }`}
-          >
-            {regenLoading ? "…" : profile.aliasRegenCount >= 1 ? "Used" : "Randomise"}
-          </button>
-        </div>
       </div>
 
       {/* Profile form */}
