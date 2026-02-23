@@ -104,205 +104,213 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-10">
+    <div className="max-w-5xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-bold text-white mb-2">Profile</h1>
       <p className="text-slate-400 text-sm mb-8">Manage your anonymous profile</p>
 
-      {/* Alias card */}
-      <div className="card mb-6">
-        <div className="flex items-center justify-between mb-3">
-          <div>
-            <p className="text-xs text-slate-500 mb-1">Your Username</p>
-            <p
-              className="text-2xl font-bold text-blue-400"
-              style={{ fontFamily: "var(--font-space-grotesk)" }}
-            >
-              {profile.alias}
-            </p>
-            <p className="text-xs text-slate-500 mt-1">This is your public identity on ViTenant</p>
-          </div>
-          {!editingAlias && (
-            <button
-              onClick={() => { setAliasInput(profile.alias); setEditingAlias(true); setAliasError(""); }}
-              className="btn-secondary text-sm px-4 py-2 flex items-center gap-1.5"
-            >
-              <Pencil className="w-3.5 h-3.5" /> Edit
-            </button>
-          )}
-        </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+        {/* Left: Personal details */}
+        <div>
+          {/* Alias card */}
+          <div className="card mb-6">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <p className="text-xs text-slate-500 mb-1">Your Username</p>
+                <p
+                  className="text-2xl font-bold text-blue-400"
+                  style={{ fontFamily: "var(--font-space-grotesk)" }}
+                >
+                  {profile.alias}
+                </p>
+                <p className="text-xs text-slate-500 mt-1">This is your public identity on ViTenant</p>
+              </div>
+              {!editingAlias && (
+                <button
+                  onClick={() => { setAliasInput(profile.alias); setEditingAlias(true); setAliasError(""); }}
+                  className="btn-secondary text-sm px-4 py-2 flex items-center gap-1.5"
+                >
+                  <Pencil className="w-3.5 h-3.5" /> Edit
+                </button>
+              )}
+            </div>
 
-        {editingAlias && (
-          <form onSubmit={saveCustomAlias} className="mt-3 space-y-3">
+            {editingAlias && (
+              <form onSubmit={saveCustomAlias} className="mt-3 space-y-3">
+                <div>
+                  <input
+                    value={aliasInput}
+                    onChange={(e) => setAliasInput(e.target.value)}
+                    placeholder="Enter a username…"
+                    className="input"
+                    maxLength={25}
+                    autoFocus
+                  />
+                  <p className="text-xs text-slate-500 mt-1">
+                    3–25 characters, letters / numbers / underscores only.
+                  </p>
+                  {aliasError && <p className="text-xs text-red-400 mt-1">{aliasError}</p>}
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="submit"
+                    disabled={aliasSaving || aliasInput.trim().length < 3}
+                    className="btn-primary text-sm px-5 py-2"
+                  >
+                    {aliasSaving ? "Saving…" : "Save Username"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setEditingAlias(false); setAliasError(""); }}
+                    className="btn-secondary text-sm px-4 py-2"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {aliasSaved && !editingAlias && (
+              <p className="text-green-400 text-xs mt-2 flex items-center gap-1">
+                <Check className="w-3.5 h-3.5" /> Username updated!
+              </p>
+            )}
+          </div>
+
+          {/* Profile form */}
+          <form onSubmit={handleSave} className="card space-y-5">
+            <h2 className="font-semibold text-white">Profile Details</h2>
+            <p className="text-xs text-slate-500 -mt-3">
+              This info is private and used only for better matching suggestions.
+            </p>
+
             <div>
-              <input
-                value={aliasInput}
-                onChange={(e) => setAliasInput(e.target.value)}
-                placeholder="Enter a username…"
+              <label className="label">Gender</label>
+              <select
+                value={form.gender}
+                onChange={(e) => setForm({ ...form, gender: e.target.value })}
                 className="input"
-                maxLength={25}
-                autoFocus
+              >
+                <option value="">Select…</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="label">Year of Study</label>
+              <select
+                value={form.yearOfStudy}
+                onChange={(e) => setForm({ ...form, yearOfStudy: e.target.value })}
+                className="input"
+              >
+                <option value="">Select year</option>
+                <option value="1">1st Year</option>
+                <option value="2">2nd Year</option>
+                <option value="3">3rd Year</option>
+                <option value="4">4th Year</option>
+                <option value="5">5th Year</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="label">Branch / Programme</label>
+              <input
+                value={form.branch}
+                onChange={(e) => setForm({ ...form, branch: e.target.value })}
+                placeholder="e.g. CSE, ECE, Mechanical"
+                className="input"
+                maxLength={80}
+              />
+            </div>
+
+            <div className="flex items-center gap-3">
+              <input
+                id="isNri"
+                type="checkbox"
+                checked={form.isNri}
+                onChange={(e) => setForm({ ...form, isNri: e.target.checked })}
+                className="w-4 h-4 accent-blue-500"
+              />
+              <label htmlFor="isNri" className="text-sm text-slate-300 cursor-pointer">
+                NRI Student
+              </label>
+            </div>
+
+            <div>
+              <label className="label">Bio (optional)</label>
+              <textarea
+                value={form.bio}
+                onChange={(e) => setForm({ ...form, bio: e.target.value })}
+                placeholder="A brief intro about your living preferences…"
+                className="input min-h-[80px] resize-none"
+                maxLength={500}
+              />
+            </div>
+
+            <div>
+              <label className="label">CGPA</label>
+              <input
+                type="number"
+                min="0"
+                max="10"
+                step="0.01"
+                value={form.cgpa}
+                onChange={(e) => setForm({ ...form, cgpa: e.target.value })}
+                placeholder="e.g. 8.75  (0 – 10)"
+                className="input"
               />
               <p className="text-xs text-slate-500 mt-1">
-                3–25 characters, letters / numbers / underscores only.
+                Shown as a flair on your listings in the browse page.
               </p>
-              {aliasError && <p className="text-xs text-red-400 mt-1">{aliasError}</p>}
             </div>
-            <div className="flex gap-2">
-              <button
-                type="submit"
-                disabled={aliasSaving || aliasInput.trim().length < 3}
-                className="btn-primary text-sm px-5 py-2"
-              >
-                {aliasSaving ? "Saving…" : "Save Username"}
+
+            <div className="flex items-center gap-4">
+              <button type="submit" disabled={saving} className="btn-primary px-8 py-2.5">
+                {saving ? "Saving…" : "Save Changes"}
               </button>
-              <button
-                type="button"
-                onClick={() => { setEditingAlias(false); setAliasError(""); }}
-                className="btn-secondary text-sm px-4 py-2"
-              >
-                Cancel
-              </button>
+              {saved && (
+                <p className="text-green-400 text-sm flex items-center gap-1">
+                  <Check className="w-4 h-4" /> Saved!
+                </p>
+              )}
             </div>
           </form>
-        )}
-
-        {aliasSaved && !editingAlias && (
-          <p className="text-green-400 text-xs mt-2 flex items-center gap-1">
-            <Check className="w-3.5 h-3.5" /> Username updated!
-          </p>
-        )}
-      </div>
-
-      {/* Profile form */}
-      <form onSubmit={handleSave} className="card space-y-5">
-        <h2 className="font-semibold text-white">Profile Details</h2>
-        <p className="text-xs text-slate-500 -mt-3">
-          This info is private and used only for better matching suggestions.
-        </p>
-
-        <div>
-          <label className="label">Gender</label>
-          <select
-            value={form.gender}
-            onChange={(e) => setForm({ ...form, gender: e.target.value })}
-            className="input"
-          >
-            <option value="">Select…</option>
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-          </select>
         </div>
 
-        <div>
-          <label className="label">Year of Study</label>
-          <select
-            value={form.yearOfStudy}
-            onChange={(e) => setForm({ ...form, yearOfStudy: e.target.value })}
-            className="input"
-          >
-            <option value="">Select year</option>
-            <option value="1">1st Year</option>
-            <option value="2">2nd Year</option>
-            <option value="3">3rd Year</option>
-            <option value="4">4th Year</option>
-            <option value="5">5th Year</option>
-          </select>
-        </div>
+        {/* Right: Privacy, Account, Danger Zone */}
+        <div className="space-y-6">
+          {/* Privacy info */}
+          <div className="card">
+            <h3 className="font-semibold text-white mb-3">Privacy Guarantees</h3>
+            <ul className="space-y-2 text-sm text-slate-400">
+              {[
+                "Your real email is never shown publicly",
+                "No profile photos are stored or displayed",
+                "Financial information is never discussed on ViTenant",
+                "Your alias is the only public identifier",
+                "All chats are anonymous by default",
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <Check className="w-4 h-4 text-green-400 shrink-0 mt-0.5" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
 
-        <div>
-          <label className="label">Branch / Programme</label>
-          <input
-            value={form.branch}
-            onChange={(e) => setForm({ ...form, branch: e.target.value })}
-            placeholder="e.g. CSE, ECE, Mechanical"
-            className="input"
-            maxLength={80}
-          />
-        </div>
-
-        <div className="flex items-center gap-3">
-          <input
-            id="isNri"
-            type="checkbox"
-            checked={form.isNri}
-            onChange={(e) => setForm({ ...form, isNri: e.target.checked })}
-            className="w-4 h-4 accent-blue-500"
-          />
-          <label htmlFor="isNri" className="text-sm text-slate-300 cursor-pointer">
-            NRI Student
-          </label>
-        </div>
-
-        <div>
-          <label className="label">Bio (optional)</label>
-          <textarea
-            value={form.bio}
-            onChange={(e) => setForm({ ...form, bio: e.target.value })}
-            placeholder="A brief intro about your living preferences…"
-            className="input min-h-[80px] resize-none"
-            maxLength={500}
-          />
-        </div>
-
-        <div>
-          <label className="label">CGPA</label>
-          <input
-            type="number"
-            min="0"
-            max="10"
-            step="0.01"
-            value={form.cgpa}
-            onChange={(e) => setForm({ ...form, cgpa: e.target.value })}
-            placeholder="e.g. 8.75  (0 – 10)"
-            className="input"
-          />
-          <p className="text-xs text-slate-500 mt-1">
-            Shown as a flair on your listings in the browse page.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-4">
-          <button type="submit" disabled={saving} className="btn-primary px-8 py-2.5">
-            {saving ? "Saving…" : "Save Changes"}
-          </button>
-          {saved && (
-            <p className="text-green-400 text-sm flex items-center gap-1">
-              <Check className="w-4 h-4" /> Saved!
+          {/* Account info */}
+          <div className="card">
+            <h3 className="font-semibold text-white mb-2">Account</h3>
+            <p className="text-sm text-slate-400">
+              Signed in as{" "}
+              <span className="font-mono text-blue-300">{session?.user?.email}</span>
             </p>
-          )}
+          </div>
+
+          {/* Danger zone */}
+          <DangerZone />
         </div>
-      </form>
-
-      {/* Privacy info */}
-      <div className="mt-6 card">
-        <h3 className="font-semibold text-white mb-3">Privacy Guarantees</h3>
-        <ul className="space-y-2 text-sm text-slate-400">
-          {[
-            "Your real email is never shown publicly",
-            "No profile photos are stored or displayed",
-            "Financial information is never discussed on ViTenant",
-            "Your alias is the only public identifier",
-            "All chats are anonymous by default",
-          ].map((item) => (
-            <li key={item} className="flex items-start gap-2">
-              <Check className="w-4 h-4 text-green-400 shrink-0 mt-0.5" />
-              {item}
-            </li>
-          ))}
-        </ul>
       </div>
-
-      {/* Account info */}
-      <div className="mt-6 card">
-        <h3 className="font-semibold text-white mb-2">Account</h3>
-        <p className="text-sm text-slate-400">
-          Signed in as{" "}
-          <span className="font-mono text-blue-300">{session?.user?.email}</span>
-        </p>
-      </div>
-
-      {/* Danger zone */}
-      <DangerZone />
     </div>
   );
 }
