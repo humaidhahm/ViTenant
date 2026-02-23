@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { randomUUID } from "crypto";
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -27,16 +26,20 @@ export async function POST(req: NextRequest) {
   const email = session?.user?.email ?? null;
   const alias = (session?.user as any)?.alias ?? null;
 
-  await prisma.feedback.create({
-    data: {
-      id: randomUUID(),
-      type,
-      title: title.trim(),
-      description: description.trim(),
-      email,
-      alias,
-    },
-  });
+  try {
+    await prisma.feedback.create({
+      data: {
+        type,
+        title: title.trim(),
+        description: description.trim(),
+        email,
+        alias,
+      },
+    });
+  } catch (e: any) {
+    console.error("[feedback] DB error:", e?.message);
+    return NextResponse.json({ error: "Failed to save feedback. Please try again." }, { status: 500 });
+  }
 
   return NextResponse.json({ ok: true });
 }
