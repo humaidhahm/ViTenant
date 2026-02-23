@@ -136,29 +136,7 @@ export default async function ListingsPage({
         )}
       </div>
 
-      {/* Search bar */}
-      <form method="GET" className="flex flex-wrap gap-3 mb-5">
-        {/* Preserve non-q filters as hidden inputs */}
-        {sort && sort !== "newest" && <input type="hidden" name="sort" value={sort} />}
-        {ac     && <input type="hidden" name="ac"     value={ac} />}
-        {gender && <input type="hidden" name="gender" value={gender} />}
-        {beds   && <input type="hidden" name="beds"   value={beds} />}
 
-        <input
-          name="q"
-          defaultValue={q}
-          placeholder="Search rooms, configurations…"
-          className="input max-w-xs"
-        />
-        <button type="submit" className="btn-secondary px-5 py-2">
-          Search
-        </button>
-        {hasActiveFilters && (
-          <Link href="/listings" className="btn-secondary inline-flex items-center justify-center px-4 py-2 text-sm opacity-70 hover:opacity-100">
-            Clear
-          </Link>
-        )}
-      </form>
 
       {/* Sort + Filter bar */}
       <div className="flex flex-wrap items-center gap-3 mb-7">
