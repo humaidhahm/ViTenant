@@ -175,7 +175,7 @@ export default async function ListingDetailPage({ params }: Props) {
                 )}
               </div>
               {listing.owner.bio && (
-                <p className="text-slate-500 text-xs italic max-w-xs truncate">&ldquo;{listing.owner.bio}&rdquo;</p>
+                <p className="text-slate-500 text-xs italic whitespace-pre-line break-words">&ldquo;{listing.owner.bio}&rdquo;</p>
               )}
             </div>
             <p className="text-xs text-slate-500 mt-2">Identity is private</p>

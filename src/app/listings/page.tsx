@@ -315,9 +315,7 @@ export default async function ListingsPage({
                           </span>
                         )}
                       </div>
-                      {listing.owner.bio && (
-                        <p className="text-slate-500 text-xs italic max-w-xs truncate">&ldquo;{listing.owner.bio}&rdquo;</p>
-                      )}
+                      {/* Bio intentionally not shown in panel view */}
                     </div>
                     <span className="text-slate-500 text-xs whitespace-nowrap">
                       {new Date(listing.createdAt).toLocaleString("en-IN", {
