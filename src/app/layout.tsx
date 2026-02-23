@@ -6,6 +6,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ClientShell } from "@/components/ClientShell";
+import { SmoothScroll } from "@/components/SmoothScroll";
 
 const inter = Inter({ subsets: ["latin"], display: "swap" });
 
@@ -49,6 +50,7 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://accounts.google.com" />
       </head>
       <body className={inter.className}>
+        <SmoothScroll />
         <Providers>
           <ClientShell>
             <Navbar />
