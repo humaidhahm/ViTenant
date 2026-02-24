@@ -1,3 +1,4 @@
+
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
@@ -5,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { RequestActions } from "@/components/RequestActions";
 import { WithdrawRequestButton } from "@/components/WithdrawRequestButton";
 import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Megaphone } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -13,12 +14,14 @@ export const metadata: Metadata = {
   description: "Review incoming and sent roommate join requests.",
 };
 
+
 export default async function RequestsPage() {
   const session = await getServerSession(authOptions);
   if (!session?.user) redirect("/login");
 
   const userId = session.user.id;
 
+  // Fetch join requests as before
   const [received, sent] = await Promise.all([
     prisma.joinRequest.findMany({
       where: { receiverId: userId },
@@ -46,9 +49,42 @@ export default async function RequestsPage() {
     }),
   ]);
 
+  // Fetch admin notifications from API
+  let adminNotifications: { id: string; message: string; createdAt: string }[] = [];
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || ''}/api/admin-notifications`, { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      adminNotifications = data.notifications || [];
+    }
+  } catch {}
+
   return (
     <div className="max-w-4xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-bold text-white mb-8">Join Requests</h1>
+
+      {/* Admin Notifications Section */}
+      <section className="mb-10">
+        <h2 className="text-xl font-semibold text-white mb-4 flex items-center gap-2">
+          <Megaphone className="w-5 h-5 text-fuchsia-400" /> Admin Notifications
+        </h2>
+        {adminNotifications.length === 0 ? (
+          <p className="text-slate-500">No admin notifications at this time.</p>
+        ) : (
+          <div className="space-y-3">
+            {adminNotifications.map((n) => (
+              <div key={n.id} className="card border-fuchsia-900 bg-fuchsia-950/20">
+                <div className="flex items-center gap-2 mb-1">
+                  <Megaphone className="w-4 h-4 text-fuchsia-400" />
+                  <span className="text-fuchsia-200 text-sm font-semibold">Admin Alert</span>
+                  <span className="text-xs text-slate-500 ml-auto">{new Date(n.createdAt).toLocaleString("en-IN")}</span>
+                </div>
+                <p className="text-fuchsia-100 text-sm whitespace-pre-line">{n.message}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       <div className="space-y-10">
         {/* Received requests */}
