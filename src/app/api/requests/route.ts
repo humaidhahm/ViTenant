@@ -7,6 +7,7 @@ import { createAuditLog } from "@/lib/audit";
 import { sendEmail, newRequestEmail } from "@/lib/mailer";
 
 export async function GET(req: NextRequest) {
+  const start = Date.now();
   const session = await getServerSession(authOptions);
   if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 

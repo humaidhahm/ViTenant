@@ -66,19 +66,9 @@ export default async function ListingsPage({
                 { title: { contains: q, mode: "insensitive" } },
                 { roomConfiguration: { contains: q, mode: "insensitive" } },
                 { description: { contains: q, mode: "insensitive" } },
-              import { Suspense } from "react";
-              import Loading from "./loading";
               ],
-              export default function ListingsPageWrapper(props: { searchParams: Promise<SearchParams> }) {
-                return (
-                  <Suspense fallback={<Loading />}>
-                    <ListingsPage {...props} />
-                  </Suspense>
-                );
-              }
-
-              async function ListingsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
-                ...existing code...
+            }
+          : {}),
         ...(Object.keys(ownerFilter).length > 0 ? { owner: ownerFilter } : {}),
       },
       select: {

@@ -45,6 +45,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
+  const start = Date.now();
   // Simple secret-key guard — pass ?secret=YOUR_ADMIN_SECRET in the URL
   const { searchParams } = new URL(req.url);
   const secret = searchParams.get("secret");
