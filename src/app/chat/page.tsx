@@ -1,13 +1,22 @@
-"use client";
-
-import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import { useEffect, useState, useCallback } from "react";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
+import type { Metadata } from "next";
 
-interface ConvUser { id: string; alias: string; }
-interface Message { id: string; content: string; createdAt: string; }
+interface ConvUser {
+  id: string;
+  alias: string;
+}
+
+interface Message {
+  id: string;
+  content: string;
+  createdAt: Date;
+}
+
 interface Conversation {
   id: string;
   initiatorId: string;
@@ -17,58 +26,49 @@ interface Conversation {
   messages: Message[];
 }
 
+export const metadata: Metadata = {
+  title: "Messages - ViTenant",
+  description: "View your anonymous roommate conversations.",
+};
+
 function stripPhone(content: string) {
-  if (content.startsWith("📱__PHONE__:")) return "Shared a phone number";
+  if (content.includes("__PHONE__:")) {
+    return "Shared a phone number";
+  }
   return content;
 }
 
-export default function ChatPage() {
-  const { data: session, status } = useSession();
-  const router = useRouter();
-  const [conversations, setConversations] = useState<Conversation[]>([]);
-  const [loading, setLoading] = useState(true);
+export default async function ChatPage() {
+  const session = await getServerSession(authOptions);
+  if (!session?.user) redirect("/login");
 
-  const fetchConversations = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
-    try {
-      const res = await fetch("/api/conversations");
-      if (res.ok) setConversations(await res.json());
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  }, []);
+  const userId = session.user.id;
 
-  useEffect(() => {
-    if (status === "unauthenticated") { router.push("/login"); return; }
-    if (status === "authenticated") fetchConversations();
-  }, [status, router, fetchConversations]);
-
-  // Refresh every 10s silently & on window focus
-  useEffect(() => {
-    if (status !== "authenticated") return;
-    const interval = setInterval(() => fetchConversations(true), 10000);
-    const onFocus = () => fetchConversations(true);
-    window.addEventListener("focus", onFocus);
-    return () => { clearInterval(interval); window.removeEventListener("focus", onFocus); };
-  }, [status, fetchConversations]);
-
-  if (status === "loading" || loading) {
-    return (
-      <div className="max-w-2xl mx-auto px-4 py-10">
-        <div className="flex items-center gap-3 text-slate-400">
-          <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-          Loading messages…
-        </div>
-      </div>
-    );
-  }
-
-  const userId = (session?.user as any)?.id;
+  const conversations: Conversation[] = await prisma.conversation.findMany({
+    where: {
+      OR: [{ initiatorId: userId }, { participantId: userId }],
+      isActive: true,
+    },
+    select: {
+      id: true,
+      initiatorId: true,
+      participantId: true,
+      initiator: { select: { id: true, alias: true } },
+      participant: { select: { id: true, alias: true } },
+      messages: {
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: { id: true, content: true, createdAt: true },
+      },
+    },
+    orderBy: { createdAt: "desc" },
+    take: 100,
+  });
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-bold text-white mb-2">Messages</h1>
-      <p className="text-slate-400 text-sm mb-8">Anonymous chats — only aliases are shown</p>
+      <p className="text-slate-400 text-sm mb-8">Anonymous chats - only aliases are shown</p>
 
       {conversations.length === 0 ? (
         <div className="text-center py-16">

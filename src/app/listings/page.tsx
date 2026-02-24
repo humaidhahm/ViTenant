@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { Home, Lock, MapPin, Calendar } from "lucide-react";
 import ListingsCount from "@/components/ListingsCount";
 import type { Metadata } from "next";
+import type { Prisma } from "@prisma/client";
 
 export const metadata: Metadata = {
   title: "Browse Rooms — ViTenant",
@@ -46,12 +47,43 @@ export default async function ListingsPage({
   const session = await getServerSession(authOptions);
   const { q, sort = "newest", ac, gender, beds, nri, year } = sp;
 
-  const bedsMin = beds ? parseInt(beds) : undefined;
-  const hasActiveFilters = !!(q || (sort && sort !== "newest") || ac || gender || beds || nri || year);
+  const parsedBeds = beds ? Number.parseInt(beds, 10) : NaN;
+  const bedsMin = Number.isFinite(parsedBeds) ? parsedBeds : undefined;
 
-  const ownerFilter: Record<string, unknown> = {};
+  const ownerFilter: Prisma.UserWhereInput = {};
   if (nri === "nri") ownerFilter.isNri = true;
-  if (year) ownerFilter.yearOfStudy = parseInt(year);
+  if (year) {
+    const parsedYear = Number.parseInt(year, 10);
+    if (Number.isFinite(parsedYear)) ownerFilter.yearOfStudy = parsedYear;
+  }
+
+  const andFilters: Prisma.ListingWhereInput[] = [];
+
+  if (q) {
+    andFilters.push({
+      OR: [
+        { title: { contains: q, mode: "insensitive" } },
+        { roomConfiguration: { contains: q, mode: "insensitive" } },
+        { description: { contains: q, mode: "insensitive" } },
+      ],
+    });
+  }
+
+  if (ac === "ac") {
+    andFilters.push({ roomConfiguration: { startsWith: "AC", mode: "insensitive" } });
+  } else if (ac === "nonac") {
+    andFilters.push({ roomConfiguration: { contains: "Non-AC", mode: "insensitive" } });
+  }
+
+  if (gender === "ladies") {
+    andFilters.push({ roomConfiguration: { contains: "Ladies Hostel", mode: "insensitive" } });
+  } else if (gender === "mens") {
+    andFilters.push({ roomConfiguration: { contains: "Men's Hostel", mode: "insensitive" } });
+  }
+
+  if (Object.keys(ownerFilter).length > 0) {
+    andFilters.push({ owner: ownerFilter });
+  }
 
   const [meRow, rawListings] = await Promise.all([
     session?.user?.id
@@ -60,16 +92,7 @@ export default async function ListingsPage({
     prisma.listing.findMany({
       where: {
         isActive: true,
-        ...(q
-          ? {
-              OR: [
-                { title: { contains: q, mode: "insensitive" } },
-                { roomConfiguration: { contains: q, mode: "insensitive" } },
-                { description: { contains: q, mode: "insensitive" } },
-              ],
-            }
-          : {}),
-        ...(Object.keys(ownerFilter).length > 0 ? { owner: ownerFilter } : {}),
+        ...(andFilters.length > 0 ? { AND: andFilters } : {}),
       },
       select: {
         id: true,
@@ -81,7 +104,7 @@ export default async function ListingsPage({
         bedsFilled: true,
         availableFrom: true,
         createdAt: true,
-        owner: { select: { alias: true, isNri: true, cgpa: true, yearOfStudy: true, bio: true } },
+        owner: { select: { alias: true, isNri: true, cgpa: true, yearOfStudy: true } },
       },
       orderBy:
         sort === "oldest" ? { createdAt: "asc" }

@@ -36,7 +36,10 @@ export default async function ListingDetailPage({ params }: Props) {
       include: {
         owner: { select: { id: true, alias: true, isNri: true, cgpa: true, yearOfStudy: true, bio: true } },
         joinRequests: session?.user
-          ? { where: { senderId: session.user.id } }
+          ? {
+              where: { senderId: session.user.id },
+              select: { id: true, status: true },
+            }
           : false,
       },
     }),

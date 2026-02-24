@@ -20,9 +20,10 @@ export default async function RequestsPage() {
   if (!session?.user) redirect("/login");
 
   const userId = session.user.id;
+  const now = new Date();
 
-  // Fetch join requests as before
-  const [received, sent] = await Promise.all([
+  // Fetch all page data in parallel.
+  const [received, sent, adminNotifications] = await Promise.all([
     prisma.joinRequest.findMany({
       where: { receiverId: userId },
       select: {
@@ -47,17 +48,20 @@ export default async function RequestsPage() {
       },
       orderBy: { createdAt: "desc" },
     }),
+    prisma.adminNotification.findMany({
+      where: {
+        isActive: true,
+        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+      },
+      select: {
+        id: true,
+        message: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+    }),
   ]);
-
-  // Fetch admin notifications from API
-  let adminNotifications: { id: string; message: string; createdAt: string }[] = [];
-  try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || ''}/api/admin-notifications`, { cache: 'no-store' });
-    if (res.ok) {
-      const data = await res.json();
-      adminNotifications = data.notifications || [];
-    }
-  } catch {}
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-10">
