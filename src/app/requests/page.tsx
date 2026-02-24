@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { RequestActions } from "@/components/RequestActions";
 import { WithdrawRequestButton } from "@/components/WithdrawRequestButton";
 import Link from "next/link";
-import { CheckCircle2, Megaphone } from "lucide-react";
+import { CheckCircle2, Megaphone, ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -89,8 +89,9 @@ export default async function RequestsPage() {
       <div className="space-y-10">
         {/* Received requests */}
         <section>
-          <h2 className="text-xl font-semibold text-white mb-4">
-            Received Requests{" "}
+          <h2 className="text-xl font-semibold text-white mb-4 flex items-center gap-2">
+            <ArrowDownLeft className="w-6 h-6 text-green-400" />
+            Received Requests
             {received.filter((r) => r.status === "pending").length > 0 && (
               <span className="badge bg-yellow-900 text-yellow-300 border border-yellow-800 ml-2">
                 {received.filter((r) => r.status === "pending").length} pending
@@ -158,7 +159,10 @@ export default async function RequestsPage() {
 
         {/* Sent requests */}
         <section>
-          <h2 className="text-xl font-semibold text-white mb-4">Sent Requests</h2>
+          <h2 className="text-xl font-semibold text-white mb-4 flex items-center gap-2">
+            <ArrowUpRight className="w-6 h-6 text-blue-400" />
+            Sent Requests
+          </h2>
           {sent.length === 0 ? (
             <p className="text-slate-500">No requests sent yet.</p>
           ) : (
