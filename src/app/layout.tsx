@@ -31,15 +31,22 @@ export const metadata: Metadata = {
       "Find roommates at VIT anonymously. No real names, no phone numbers — just your campus alias. VIT students only.",
     url: "https://vitenant.vercel.app",
     siteName: "ViTenant",
-    images: [{ url: "/logo.png", width: 512, height: 512 }],
+    images: [
+      {
+        url: "/og-homepage.jpg",
+        width: 1200,
+        height: 630,
+        alt: "ViTenant homepage preview",
+      },
+    ],
     type: "website",
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "ViTenant – VIT Roommate Finder",
     description:
       "Find roommates at VIT anonymously. Only @vitstudent.ac.in emails allowed.",
-    images: ["/logo.png"],
+    images: ["/og-homepage.jpg"],
   },
 };
 
