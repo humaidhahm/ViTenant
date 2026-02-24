@@ -56,5 +56,13 @@ export async function GET(req: NextRequest) {
     orderBy: { createdAt: "desc" },
     take: 200,
   });
-  return NextResponse.json(items);
+  const elapsed = Date.now() - start;
+  if (elapsed > 500) {
+    console.warn(`[SLOW API] /feedback took ${elapsed}ms`);
+  }
+  return NextResponse.json(items, {
+    headers: {
+      "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60",
+    },
+  });
 }

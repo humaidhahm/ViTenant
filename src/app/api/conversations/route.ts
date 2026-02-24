@@ -31,5 +31,13 @@ export async function GET() {
     take: 50, // pagination cap
   });
 
-  return NextResponse.json(conversations);
+  const elapsed = Date.now() - start;
+  if (elapsed > 500) {
+    console.warn(`[SLOW API] /conversations took ${elapsed}ms`);
+  }
+  return NextResponse.json(conversations, {
+    headers: {
+      "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60",
+    },
+  });
 }

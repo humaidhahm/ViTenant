@@ -66,13 +66,19 @@ export default async function ListingsPage({
                 { title: { contains: q, mode: "insensitive" } },
                 { roomConfiguration: { contains: q, mode: "insensitive" } },
                 { description: { contains: q, mode: "insensitive" } },
+              import { Suspense } from "react";
+              import Loading from "./loading";
               ],
-            }
-          : {}),
-        ...(ac === "ac"    ? { roomConfiguration: { startsWith: "AC ·" } }     : {}),
-        ...(ac === "nonac" ? { roomConfiguration: { startsWith: "Non-AC ·" } } : {}),
-        ...(gender === "ladies" ? { roomConfiguration: { contains: "Ladies" } } : {}),
-        ...(gender === "mens"   ? { roomConfiguration: { contains: "Men's" } }  : {}),
+              export default function ListingsPageWrapper(props: { searchParams: Promise<SearchParams> }) {
+                return (
+                  <Suspense fallback={<Loading />}>
+                    <ListingsPage {...props} />
+                  </Suspense>
+                );
+              }
+
+              async function ListingsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+                ...existing code...
         ...(Object.keys(ownerFilter).length > 0 ? { owner: ownerFilter } : {}),
       },
       select: {

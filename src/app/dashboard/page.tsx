@@ -159,9 +159,19 @@ export default async function DashboardPage() {
                   key={slot.id}
                   href={`/listings/${l.id}`}
                   className="flex items-center justify-between p-4 card hover:border-green-700 transition-colors border-green-900 bg-green-950/10"
+                import { Suspense } from "react";
+                import Loading from "./loading";
                 >
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
+                export default function DashboardPageWrapper() {
+                  return (
+                    <Suspense fallback={<Loading />}>
+                      <DashboardPage />
+                    </Suspense>
+                  );
+                }
+
+                async function DashboardPage() {
+                  ...existing code...
                       <Check className="w-3.5 h-3.5 text-green-400" />
                       <span className="text-green-400 text-xs font-semibold">Confirmed slot</span>
                     </div>
