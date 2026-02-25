@@ -21,6 +21,28 @@ export default async function RequestsPage() {
 
   const userId = session.user.id;
   const now = new Date();
+  const adminNotificationsPromise = prisma.adminNotification
+    .findMany({
+      where: {
+        isActive: true,
+        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+      },
+      select: {
+        id: true,
+        message: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+    })
+    .catch((err) => {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes("AdminNotification") && msg.includes("does not exist")) {
+        console.warn("[requests] AdminNotification table missing. Returning empty notifications list.");
+        return [];
+      }
+      throw err;
+    });
 
   // Fetch all page data in parallel.
   const [received, sent, adminNotifications] = await Promise.all([
@@ -48,19 +70,7 @@ export default async function RequestsPage() {
       },
       orderBy: { createdAt: "desc" },
     }),
-    prisma.adminNotification.findMany({
-      where: {
-        isActive: true,
-        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-      },
-      select: {
-        id: true,
-        message: true,
-        createdAt: true,
-      },
-      orderBy: { createdAt: "desc" },
-      take: 50,
-    }),
+    adminNotificationsPromise,
   ]);
 
   return (
