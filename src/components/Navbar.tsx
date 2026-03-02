@@ -118,6 +118,7 @@ export function Navbar() {
     {
       icon: <GraduationCap className="w-5 h-5 text-yellow-300" />,
       label: "2025 Info",
+      badge: "New!",
       onClick: () => router.push("/counselling-info"),
     },
   ];

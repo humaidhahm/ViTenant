@@ -310,7 +310,7 @@ export default function CounsellingInfoPage() {
       </div>
 
       <p className="text-xs text-slate-600 mt-3">
-        Data sourced from official VIT Chennai STR records. Figures may change — always verify with official counselling materials.
+        Data crowdsourced from students of VIT Vellore. Figures may change — always verify with official counselling materials.
       </p>
     </div>
   );
