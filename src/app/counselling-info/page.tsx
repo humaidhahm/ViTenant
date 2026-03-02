@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Clock } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "2025 Counselling Info — ViTenant",
-  description: "Blockwise STR details for VIT Chennai Men's Hostel — helpful for 2025 counselling seat allocation.",
+  title: "2026 Counselling Info — ViTenant",
+  description: "Blockwise STR details for VIT Vellore Men's Hostel — helpful for 2026-27 hostel counselling seat allocation.",
 };
 
 const blocks = [
@@ -211,10 +211,11 @@ function GeneralInfo() {
       <div className="card border-blue-900/50 bg-blue-950/10">
         <h4 className="text-sm font-bold text-blue-300 mb-3">Key Dates &amp; Process</h4>
         <ul className="space-y-2 text-sm text-slate-300">
+          <li className="flex gap-2"><span className="text-orange-400 font-bold shrink-0">Mar 6, 2026</span> — Counselling for <span className="text-orange-300 font-semibold">NRI &amp; Foreign category</span> students</li>
+          <li className="flex gap-2"><span className="text-emerald-400 font-bold shrink-0">Mar 7–8, 2026</span> — Counselling for <span className="text-emerald-300 font-semibold">Indian category</span> students</li>
           <li className="flex gap-2"><span className="text-blue-400 font-bold shrink-0">May 4, 2026</span> — View allotted room type &amp; fee payment opens on VTOP at 2:30 PM</li>
           <li className="flex gap-2"><span className="text-pink-400 font-bold shrink-0">May 9, 2026</span> — Deadline to select preferred mess</li>
           <li className="flex gap-2"><span className="text-yellow-400 font-bold shrink-0">Jul 3, 2026</span> — Deadline to complete fee payment &amp; generate receipt</li>
-          <li className="flex gap-2"><span className="text-emerald-400 font-bold shrink-0">Mar 6, 2026</span> — Working day; students attending counselling get OD for their scheduled slot &amp; the subsequent slot</li>
         </ul>
       </div>
 
@@ -226,7 +227,7 @@ function GeneralInfo() {
           <span className="text-emerald-300 font-semibold">GP 1, 2, 3 &amp; 4</span> — for Indian category students
         </p>
         <p className="text-xs text-slate-400">
-          Blocks allotted for <span className="text-white font-semibold">senior students (2026–27)</span>: A, B, C, D, E, F, H, J &amp; S
+          Blocks allotted for <span className="text-white font-semibold">seniors — II, III &amp; final years (2026–27)</span>:<br /><span className="font-mono text-xs text-slate-300">MHA, MHB, MHBX, MHC, MHD, MHDX, MHE, MHF, MHG, MHH, MHJ, MHK, MHL, MHM, MHT, MHR</span>
         </p>
       </div>
 
@@ -303,7 +304,7 @@ export default function CounsellingInfoPage() {
     <div className="max-w-7xl mx-auto px-3 sm:px-6 py-6">
       {/* Header */}
       <div className="mb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold text-white">2025 Counselling Info</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-white">2026 Counselling Info</h1>
         <p className="text-slate-400 mt-1 text-sm">
           VIT Vellore hostel allotment info for the 2026–27 academic year. Crowdsourced from students.
         </p>
