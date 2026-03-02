@@ -156,27 +156,23 @@ export function AdminNotificationsPanel() {
                   <button
                     key={n.id}
                     type="button"
-                    onClick={() => dismiss(n.id)}
-                    className={`w-full text-left mb-1.5 rounded-lg p-2.5 transition-colors cursor-pointer ${
-                      isRead
-                        ? "bg-slate-800/30 border border-slate-700/30 opacity-50"
-                        : "bg-fuchsia-950/30 border border-fuchsia-900/50 hover:bg-fuchsia-950/50"
-                    }`}
+                    onClick={() => !isRead && dismiss(n.id)}
+                    className={`w-full text-left mb-1.5 rounded-lg p-2.5 transition-colors bg-fuchsia-950/30 border border-fuchsia-900/50 ${isRead ? "cursor-default" : "cursor-pointer hover:bg-fuchsia-950/50"}`}
                   >
                     <div className="flex items-center gap-1.5 mb-1">
                       {isRead ? (
-                        <Check className="w-3 h-3 text-slate-500 shrink-0" />
+                        <Check className="w-3 h-3 text-fuchsia-400 shrink-0" />
                       ) : (
                         <Megaphone className="w-3 h-3 text-fuchsia-400 shrink-0" />
                       )}
-                      <span className={`text-[10px] font-semibold ${isRead ? "text-slate-500" : "text-fuchsia-300"}`}>
+                      <span className="text-[10px] font-semibold text-fuchsia-300">
                         {isRead ? "Dismissed" : "Admin Notice"}
                       </span>
                       <span className="text-slate-600 text-[9px] ml-auto shrink-0">
                         {new Date(n.createdAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}
                       </span>
                     </div>
-                    <p className={`text-[10px] leading-relaxed whitespace-pre-line ${isRead ? "text-slate-500" : "text-fuchsia-100"}`}>{n.message}</p>
+                    <p className="text-[10px] leading-relaxed whitespace-pre-line text-fuchsia-100">{n.message}</p>
                     {!isRead && (
                       <p className="text-[9px] text-slate-600 mt-1.5">Click to dismiss</p>
                     )}
