@@ -1,7 +1,24 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Megaphone, ClipboardList, MessageCircle, Bell, X } from "lucide-react";
+import { Megaphone, ClipboardList, MessageCircle, Bell, X, Check } from "lucide-react";
 import Link from "next/link";
+
+const LS_KEY = "vitenant_read_notif_ids";
+
+function getReadIds(): Set<string> {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    return new Set(raw ? JSON.parse(raw) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function saveReadIds(ids: Set<string>) {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify([...ids]));
+  } catch {}
+}
 
 interface AdminNotification {
   id: string;
@@ -18,6 +35,11 @@ export function AdminNotificationsPanel() {
   const [notifications, setNotifications] = useState<AdminNotification[]>([]);
   const [counts, setCounts] = useState<AlertCounts>({ requests: 0, messages: 0 });
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [readIds, setReadIds] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    setReadIds(getReadIds());
+  }, []);
 
   useEffect(() => {
     async function load() {
@@ -40,7 +62,17 @@ export function AdminNotificationsPanel() {
     return () => clearInterval(id);
   }, []);
 
-  const totalCount = counts.requests + counts.messages + notifications.length;
+  function dismiss(id: string) {
+    setReadIds((prev) => {
+      const next = new Set(prev);
+      next.add(id);
+      saveReadIds(next);
+      return next;
+    });
+  }
+
+  const unreadNotifCount = notifications.filter((n) => !readIds.has(n.id)).length;
+  const totalCount = counts.requests + counts.messages + unreadNotifCount;
 
   return (
     <div className="fixed right-0 top-1/2 -translate-y-1/2 z-50 pointer-events-auto flex items-start">
@@ -118,18 +150,39 @@ export function AdminNotificationsPanel() {
                 <p className="text-[10px] text-slate-600">No admin alerts at this time</p>
               </div>
             ) : (
-              notifications.map((n) => (
-                <div key={n.id} className="mb-1.5 bg-fuchsia-950/30 border border-fuchsia-900/50 rounded-lg p-2.5">
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <Megaphone className="w-3 h-3 text-fuchsia-400 shrink-0" />
-                    <span className="text-fuchsia-300 text-[10px] font-semibold">Admin Notice</span>
-                    <span className="text-slate-600 text-[9px] ml-auto shrink-0">
-                      {new Date(n.createdAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}
-                    </span>
-                  </div>
-                  <p className="text-fuchsia-100 text-[10px] leading-relaxed whitespace-pre-line">{n.message}</p>
-                </div>
-              ))
+              notifications.map((n) => {
+                const isRead = readIds.has(n.id);
+                return (
+                  <button
+                    key={n.id}
+                    type="button"
+                    onClick={() => dismiss(n.id)}
+                    className={`w-full text-left mb-1.5 rounded-lg p-2.5 transition-colors cursor-pointer ${
+                      isRead
+                        ? "bg-slate-800/30 border border-slate-700/30 opacity-50"
+                        : "bg-fuchsia-950/30 border border-fuchsia-900/50 hover:bg-fuchsia-950/50"
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 mb-1">
+                      {isRead ? (
+                        <Check className="w-3 h-3 text-slate-500 shrink-0" />
+                      ) : (
+                        <Megaphone className="w-3 h-3 text-fuchsia-400 shrink-0" />
+                      )}
+                      <span className={`text-[10px] font-semibold ${isRead ? "text-slate-500" : "text-fuchsia-300"}`}>
+                        {isRead ? "Dismissed" : "Admin Notice"}
+                      </span>
+                      <span className="text-slate-600 text-[9px] ml-auto shrink-0">
+                        {new Date(n.createdAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}
+                      </span>
+                    </div>
+                    <p className={`text-[10px] leading-relaxed whitespace-pre-line ${isRead ? "text-slate-500" : "text-fuchsia-100"}`}>{n.message}</p>
+                    {!isRead && (
+                      <p className="text-[9px] text-slate-600 mt-1.5">Click to dismiss</p>
+                    )}
+                  </button>
+                );
+              })
             )}
           </div>
         </div>
