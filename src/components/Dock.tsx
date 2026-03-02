@@ -80,18 +80,22 @@ function DockItem({
       tabIndex={0}
       onKeyDown={(e) => e.key === "Enter" && onClick?.()}
     >
-      <motion.div
-        ref={ref}
-        style={{ width: size, height: size }}
-        className="inline-flex items-center justify-center rounded-full bg-slate-800/80 border border-slate-700 shadow-md"
-      >
-        {icon}
-      </motion.div>
+      <div className="relative">
+        <motion.div
+          ref={ref}
+          style={{ width: size, height: size }}
+          className="inline-flex items-center justify-center rounded-full bg-slate-800/80 border border-slate-700 shadow-md"
+        >
+          {icon}
+        </motion.div>
+        {badge && (
+          <span className="absolute -top-2 -right-3 text-[8px] font-bold bg-blue-500 text-white px-1.5 rounded-full leading-none py-0.5 rotate-12 shadow-md whitespace-nowrap pointer-events-none">
+            {badge}
+          </span>
+        )}
+      </div>
       <div className="flex flex-col items-center gap-0.5 mt-1">
         <span className="text-[10px] font-medium text-slate-400 leading-none">{label}</span>
-        {badge && (
-          <span className="text-[8px] font-bold bg-yellow-400 text-black px-1 rounded-full leading-none py-0.5">{badge}</span>
-        )}
       </div>
     </div>
   );
