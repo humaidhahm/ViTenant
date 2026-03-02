@@ -250,7 +250,7 @@ export function ProfileClient({ initialProfile, userEmail }: ProfileClientProps)
             </div>
 
             <div>
-              <label className="label">CGPA</label>
+              <label className="label">CGPA <span className="text-slate-500 font-normal">(optional)</span></label>
               <input
                 type="number"
                 min="0"
@@ -262,12 +262,12 @@ export function ProfileClient({ initialProfile, userEmail }: ProfileClientProps)
                 className="input"
               />
               <p className="text-xs text-slate-500 mt-1">
-                Shown as a flair on listings if no counselling rank is set.
+                Shown as a flair on listings only if no counselling rank is set.
               </p>
             </div>
 
             <div>
-              <label className="label">2025 Counselling Rank <span className="text-slate-500 font-normal">(optional)</span></label>
+              <label className="label">2025 Counselling Rank</label>
               <input
                 type="number"
                 min="1"
@@ -278,7 +278,7 @@ export function ProfileClient({ initialProfile, userEmail }: ProfileClientProps)
                 className="input"
               />
               <p className="text-xs text-slate-500 mt-1">
-                Your 2025 hostel counselling rank. Shown instead of CGPA on listings.
+                Required. Shown as a flair on your listings in the browse page.
               </p>
             </div>
 
