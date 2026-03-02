@@ -206,7 +206,7 @@ function Cell({ value }: { value: number | null }) {
 
 function GeneralInfo() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
 
       {/* Key dates — full width */}
       <div className="card border-blue-900/50 bg-blue-950/10 md:col-span-2">
