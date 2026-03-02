@@ -206,103 +206,57 @@ function Cell({ value }: { value: number | null }) {
 
 function GeneralInfo() {
   return (
-    <div className="flex flex-wrap gap-3 items-start">
+    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
 
-      {/* Key dates — full width */}
-      <div className="card border-blue-900/50 bg-blue-950/10 w-full">
-        <h4 className="text-xs font-bold text-blue-300 mb-2">Common Key Dates</h4>
-        <div className="grid sm:grid-cols-2 gap-x-6 gap-y-1">
-          <div className="flex gap-2 text-xs text-slate-300"><span className="text-blue-400 font-bold shrink-0 w-24">May 4, 2026</span>View allotted room type &amp; fee payment opens on VTOP at 2:30 PM</div>
-          <div className="flex gap-2 text-xs text-slate-300"><span className="text-pink-400 font-bold shrink-0 w-24">May 9, 2026</span>Deadline to select preferred mess</div>
-          <div className="flex gap-2 text-xs text-slate-300"><span className="text-yellow-400 font-bold shrink-0 w-24">Jul 3, 2026</span>Deadline to complete fee payment &amp; generate receipt</div>
-          <div className="flex gap-2 text-xs text-slate-300"><span className="text-slate-400 font-bold shrink-0 w-24">Counselling</span>OD granted for scheduled slot &amp; subsequent slot</div>
+      {/* Key Dates */}
+      <div className="card border-blue-900/50 bg-blue-950/10 sm:col-span-2">
+        <h4 className="text-xs font-bold text-blue-300 mb-2">Key Dates</h4>
+        <div className="space-y-1.5">
+          <div className="flex gap-2 text-xs"><span className="text-blue-400 font-bold shrink-0 w-20">May 4</span><span className="text-slate-300">Fee payment opens on VTOP at 2:30 PM</span></div>
+          <div className="flex gap-2 text-xs"><span className="text-pink-400 font-bold shrink-0 w-20">May 9</span><span className="text-slate-300">Deadline to select preferred mess</span></div>
+          <div className="flex gap-2 text-xs"><span className="text-yellow-400 font-bold shrink-0 w-20">Jul 3</span><span className="text-slate-300">Deadline to pay fees &amp; generate receipt</span></div>
         </div>
-        <p className="text-[10px] text-slate-500 mt-1.5">Counselling dates differ per hostel — see each section below.</p>
-      </div>
-
-      {/* Categories */}
-      <div className="card border-slate-700 shrink-0">
-        <h4 className="text-xs font-bold text-slate-200 mb-1.5">Category Groups</h4>
-        <p className="text-xs text-slate-400 mb-1"><span className="text-orange-300 font-semibold">NRI 1, 2 &amp; 3</span> — NRI &amp; foreign category students</p>
-        <p className="text-xs text-slate-400"><span className="text-emerald-300 font-semibold">GP 1, 2, 3 &amp; 4</span> — Indian category students</p>
+        <p className="text-[10px] text-slate-500 mt-2">Hostel-specific counselling dates are in each section below.</p>
       </div>
 
       {/* NCGPA */}
-      <div className="card border-fuchsia-900/50 bg-fuchsia-950/10 flex-1 min-w-[220px]">
-        <h4 className="text-xs font-bold text-fuchsia-300 mb-1.5">NCGPA Based Ranking</h4>
-        <p className="text-[10px] text-slate-400 mb-2">Room reservations are solely based on Normalised CGPA Ranking.</p>
+      <div className="card border-fuchsia-900/50 bg-fuchsia-950/10 sm:col-span-2">
+        <h4 className="text-xs font-bold text-fuchsia-300 mb-1.5">NCGPA Ranking</h4>
+        <p className="text-[10px] text-slate-400 mb-2">Rooms are allotted purely by Normalised CGPA rank.</p>
         <div className="bg-slate-800 rounded-lg px-3 py-2 text-center">
           <span className="text-xs font-mono font-bold text-white">NCGPA = CGPA × (GROUP TOPPER / BRANCH TOPPER)</span>
         </div>
       </div>
 
-      {/* Hostel allotment groups — full width */}
-      <div className="card border-slate-700 w-full">
-        <h4 className="text-xs font-bold text-slate-200 mb-2">Hostel Room Allotment Policy (2026–27)</h4>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
+      {/* Allotment Groups */}
+      <div className="card border-slate-700 sm:col-span-2">
+        <h4 className="text-xs font-bold text-slate-200 mb-2">Your Allotment Group</h4>
+        <div className="grid grid-cols-2 gap-1.5">
           {[
-            { group: "G1", color: "text-blue-400 border-blue-800 bg-blue-950/20", items: ["III Year — B.Des, B.Tech, M.Tech (Int.) & M.Sc. (Int.)", "II Year — BBA, BCA, B.Com & B.Sc.", "III Year — B.Arch"] },
-            { group: "G2", color: "text-teal-400 border-teal-800 bg-teal-950/20", items: ["II Year — B.Tech, B.Arch, B.Sc (Agri), B.Des, M.Tech (Int.) & M.Sc. (Int.)"] },
-            { group: "G3", color: "text-fuchsia-400 border-fuchsia-800 bg-fuchsia-950/20", items: ["I Year — BBA, BCA, B.Com, B.Sc, B.Arch, B.Des, B.Tech & B.Sc (Agri)", "I Year — M.Tech (Int.) & M.Sc. (Int.)"] },
-            { group: "G4", color: "text-orange-400 border-orange-800 bg-orange-950/20", items: ["I Year — M.Arch, MBA, M.Des, MSc, MSW", "IV Year — M.Tech (Int.) & M.Sc. (Int.)"] },
+            { group: "G1", color: "text-blue-400 border-blue-800/60 bg-blue-950/20", desc: "III yr B.Tech/B.Des/M.Tech(Int) · II yr BBA/BCA/B.Com/B.Sc · III yr B.Arch" },
+            { group: "G2", color: "text-teal-400 border-teal-800/60 bg-teal-950/20", desc: "II yr B.Tech/B.Arch/B.Sc(Agri)/B.Des/M.Tech(Int)/M.Sc(Int)" },
+            { group: "G3", color: "text-fuchsia-400 border-fuchsia-800/60 bg-fuchsia-950/20", desc: "I yr B.Tech/BBA/BCA/B.Com/B.Sc/B.Arch/B.Des/M.Tech(Int)/M.Sc(Int)" },
+            { group: "G4", color: "text-orange-400 border-orange-800/60 bg-orange-950/20", desc: "I yr MBA/M.Arch/M.Des/MSc/MSW · IV yr M.Tech(Int)/M.Sc(Int)" },
           ].map((g) => (
-            <div key={g.group} className={`rounded-lg border p-2.5 ${g.color}`}>
-              <p className="font-bold text-xs mb-1">Group {g.group}</p>
-              <ul className="space-y-0.5">
-                {g.items.map((item, i) => (
-                  <li key={i} className="text-[10px] text-slate-300 flex gap-1"><span className="text-slate-500 shrink-0">{i + 1}.</span>{item}</li>
-                ))}
-              </ul>
+            <div key={g.group} className={`rounded-lg border p-2 ${g.color}`}>
+              <p className="font-bold text-xs mb-0.5">Group {g.group}</p>
+              <p className="text-[10px] text-slate-400 leading-relaxed">{g.desc}</p>
             </div>
           ))}
         </div>
+        <p className="text-[10px] text-slate-500 mt-2">G2 can pick G1 rooms; G3 can pick G1 &amp; G2; G1 &amp; G4 within own group only.</p>
       </div>
 
-      {/* Counselling Process */}
-      <div className="card border-slate-700 flex-1 min-w-[220px]">
-        <h4 className="text-xs font-bold text-slate-200 mb-2">Counselling Process</h4>
-        <ul className="space-y-1 text-[10px] text-slate-400">
-          <li className="flex gap-1.5"><span className="text-emerald-500 shrink-0">•</span>NCGPA rank &amp; slot timings available in student portal one day prior</li>
-          <li className="flex gap-1.5"><span className="text-emerald-500 shrink-0">•</span>Room vacancies displayed at Anna Auditorium during session</li>
-          <li className="flex gap-1.5"><span className="text-emerald-500 shrink-0">•</span>Students called by NCGPA rank within their group</li>
-          <li className="flex gap-1.5"><span className="text-emerald-500 shrink-0">•</span>Room allotted only when group meets full room strength</li>
-          <li className="flex gap-1.5"><span className="text-emerald-500 shrink-0">•</span>G2 may pick G1; G3 may pick G1 &amp; G2; G1 &amp; G4 within own group only</li>
-          <li className="flex gap-1.5"><span className="text-emerald-500 shrink-0">•</span>Higher-ranked students can group lower-NCGPA peers for shared rooms</li>
-          <li className="flex gap-1.5"><span className="text-emerald-500 shrink-0">•</span>Indians may choose NRI &amp; Foreign students as roommates</li>
-        </ul>
-      </div>
-
-      {/* Hall Guidelines */}
-      <div className="card border-amber-900/50 bg-amber-950/10 flex-1 min-w-[220px]">
-        <h4 className="text-xs font-bold text-amber-300 mb-2">Counselling Hall Guidelines</h4>
-        <ul className="space-y-1 text-[10px] text-slate-400">
-          <li className="flex gap-1.5"><span className="text-amber-500 shrink-0">•</span>Only top-ranked student per group may enter CS Hall</li>
-          <li className="flex gap-1.5"><span className="text-amber-500 shrink-0">•</span>Must bring own ID card &amp; ID cards of all chosen roommates</li>
-          <li className="flex gap-1.5"><span className="text-amber-500 shrink-0">•</span>Room type/block selection is <span className="text-white font-semibold">final and irrevocable</span></li>
-          <li className="flex gap-1.5"><span className="text-amber-500 shrink-0">•</span>Leader must be ready to split group if required room type is unavailable</li>
-          <li className="flex gap-1.5"><span className="text-amber-500 shrink-0">•</span>Absent students may authorise a friend with ACW/Chief Warden approval 1 week prior</li>
-          <li className="flex gap-1.5"><span className="text-amber-500 shrink-0">•</span>Bunk bed occupants eligible for lower bunk for Fall or Winter semester</li>
-        </ul>
-      </div>
-
-      {/* Refund Policy */}
-      <div className="card border-slate-700 shrink-0">
-        <h4 className="text-xs font-bold text-slate-200 mb-2">Refund Policy</h4>
-        <ul className="space-y-1 text-[10px] text-slate-400">
-          <li className="flex gap-1.5"><span className="text-blue-500 shrink-0">•</span>Final year students on external internships/projects are eligible for a fee refund</li>
-          <li className="flex gap-1.5"><span className="text-blue-500 shrink-0">•</span>Processed monthly pro-rata per institute refund policy</li>
-          <li className="flex gap-1.5"><span className="text-blue-500 shrink-0">•</span>Submit internship offer letter to initiate the refund</li>
-        </ul>
-      </div>
-
-      {/* Important Notes */}
-      <div className="card border-red-900/50 bg-red-950/10 flex-1 min-w-[220px]">
-        <h4 className="text-xs font-bold text-red-300 mb-2">Important Notes</h4>
-        <ul className="space-y-1 text-[10px] text-slate-400">
-          <li className="flex gap-1.5"><span className="text-red-500 shrink-0">•</span>Do not skip counselling without prior permission</li>
-          <li className="flex gap-1.5"><span className="text-red-500 shrink-0">•</span>Updated fee structure will be shared once finalised</li>
-          <li className="flex gap-1.5"><span className="text-red-500 shrink-0">•</span>Verify your mobile number with your proctor in advance</li>
-          <li className="flex gap-1.5"><span className="text-red-400 font-semibold shrink-0">⚠</span><span className="text-red-300 font-semibold">Room changes not permitted after counselling under any circumstances</span></li>
+      {/* Key Rules */}
+      <div className="card border-amber-900/50 bg-amber-950/10 sm:col-span-2">
+        <h4 className="text-xs font-bold text-amber-300 mb-2">Rules to Remember</h4>
+        <ul className="space-y-1.5 text-[10px] text-slate-400">
+          <li className="flex gap-1.5"><span className="text-red-400 font-bold shrink-0">⚠</span><span className="text-red-300 font-semibold">Room selection is final — no changes after counselling</span></li>
+          <li className="flex gap-1.5"><span className="text-amber-500 shrink-0">•</span>Bring your ID card + ID cards of all chosen roommates</li>
+          <li className="flex gap-1.5"><span className="text-amber-500 shrink-0">•</span>Only the top-ranked student from a group enters the CS Hall</li>
+          <li className="flex gap-1.5"><span className="text-amber-500 shrink-0">•</span>Check your NCGPA rank &amp; slot time on the portal the day before</li>
+          <li className="flex gap-1.5"><span className="text-amber-500 shrink-0">•</span>Don&apos;t skip counselling without prior warden permission</li>
+          <li className="flex gap-1.5"><span className="text-blue-500 shrink-0">•</span>Final yr students on external internship can apply for a fee refund</li>
         </ul>
       </div>
 
