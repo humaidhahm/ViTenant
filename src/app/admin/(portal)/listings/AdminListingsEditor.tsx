@@ -71,7 +71,12 @@ function BlockPicker({
   const available = hostelType === "Men's Hostel" ? MEN_BLOCKS : hostelType === "Ladies Hostel" ? LADIES_BLOCKS : ALL_BLOCKS;
 
   function toggle(code: string) {
-    onChange(blocks.includes(code) ? blocks.filter(b => b !== code) : [...blocks, code]);
+    if (code === "Any") {
+      onChange(["Any"]);
+    } else {
+      const withoutAny = blocks.filter(b => b !== "Any");
+      onChange(withoutAny.includes(code) ? withoutAny.filter(b => b !== code) : [...withoutAny, code]);
+    }
   }
   function move(i: number, dir: -1 | 1) {
     const next = [...blocks];
@@ -84,6 +89,18 @@ function BlockPicker({
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-1.5">
+        <button
+          type="button"
+          onClick={() => toggle("Any")}
+          className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all ${
+            blocks[0] === "Any"
+              ? "bg-slate-600 border-slate-500 text-white"
+              : "bg-slate-800 border-slate-700 text-slate-400 hover:border-slate-500"
+          }`}
+        >
+          Any
+        </button>
+        <div className="w-px bg-slate-700 mx-0.5" />
         {available.map(({ code, name }) => (
           <button
             key={code}
@@ -107,8 +124,8 @@ function BlockPicker({
             return (
               <div key={code} className="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5">
                 <span className="text-xs text-slate-500 w-4 shrink-0">#{i + 1}</span>
-                <span className="text-xs text-white font-semibold shrink-0">Block {code}</span>
-                <span className="text-xs text-slate-400 flex-1 min-w-0 truncate">{info.name}</span>
+                <span className="text-xs text-white font-semibold shrink-0">{code === "Any" ? "Any Block" : `Block ${code}`}</span>
+                <span className="text-xs text-slate-400 flex-1 min-w-0 truncate">{code === "Any" ? "No block preference" : info.name}</span>
                 <button type="button" onClick={() => move(i, -1)} disabled={i === 0}
                   className="p-0.5 text-slate-400 hover:text-white disabled:opacity-30"><ChevronUp size={12} /></button>
                 <button type="button" onClick={() => move(i, 1)} disabled={i === blocks.length - 1}
@@ -146,10 +163,13 @@ export function AdminListingsEditor({ listings }: { listings: Listing[] }) {
   async function save(l: Listing) {
     if (editBlocks.length === 0) return;
     setSaving(true);
-    const locationDescription = editBlocks.map(c => `Block ${c}`).join(", ");
+    const locationDescription = editBlocks[0] === "Any"
+      ? "Any Block"
+      : editBlocks.map(c => `Block ${c}`).join(", ");
     const ht = hostelType(l);
     const acType = l.roomConfiguration.includes("Non-AC") ? "Non-AC" : "AC";
-    const title = ht ? `${acType} Room – Block ${editBlocks[0]} (${ht})` : l.title;
+    const blockLabel = editBlocks[0] === "Any" ? "Any Block" : `Block ${editBlocks[0]}`;
+    const title = ht ? `${acType} Room – ${blockLabel} (${ht})` : l.title;
 
     const res = await fetch(`/api/listings/${l.id}`, {
       method: "PATCH",

@@ -67,9 +67,14 @@ export default function CreateListingPage() {
   const availableBlocks = hostelType === "Men's Hostel" ? MEN_BLOCKS : hostelType === "Ladies Hostel" ? LADIES_BLOCKS : [];
 
   function toggleBlock(code: string) {
-    setSelectedBlocks((prev) =>
-      prev.includes(code) ? prev.filter((b) => b !== code) : [...prev, code]
-    );
+    if (code === "Any") {
+      setSelectedBlocks(["Any"]);
+    } else {
+      setSelectedBlocks((prev) => {
+        const withoutAny = prev.filter(b => b !== "Any");
+        return withoutAny.includes(code) ? withoutAny.filter(b => b !== code) : [...withoutAny, code];
+      });
+    }
   }
 
   function moveBlock(index: number, dir: -1 | 1) {
@@ -93,7 +98,9 @@ export default function CreateListingPage() {
     if (filled > total) { setError("Beds filled cannot exceed total beds."); return; }
     if (!description.trim() || description.trim().length < 20) { setError("Description must be at least 20 characters."); return; }
 
-    const blockName = selectedBlocks.map((code) => `Block ${code}`).join(", ");
+    const blockName = selectedBlocks[0] === "Any"
+      ? "Any Block"
+      : selectedBlocks.map((code) => `Block ${code}`).join(", ");
 
     setLoading(true);
     const res = await fetch("/api/listings", {
@@ -177,6 +184,19 @@ export default function CreateListingPage() {
               </p>
               {/* Block grid */}
               <div className="flex flex-wrap gap-2">
+                {/* Any option */}
+                <button
+                  type="button"
+                  onClick={() => toggleBlock("Any")}
+                  className={`px-3 py-1.5 rounded-lg text-sm font-semibold border transition-all ${
+                    selectedBlocks[0] === "Any"
+                      ? "bg-slate-600 border-slate-500 text-white"
+                      : "bg-slate-800 border-slate-700 text-slate-400 hover:border-slate-500"
+                  }`}
+                >
+                  Any
+                </button>
+                <div className="w-px bg-slate-700 mx-0.5" />
                 {availableBlocks.map(({ code, name }) => {
                   const selected = selectedBlocks.includes(code);
                   return (
@@ -203,14 +223,15 @@ export default function CreateListingPage() {
                   <p className="text-xs text-slate-500 font-medium">Priority order (top = most preferred):</p>
                   {selectedBlocks.map((code, i) => {
                     const info = availableBlocks.find((b) => b.code === code);
+                    const isAny = code === "Any";
                     return (
                       <div
                         key={code}
                         className="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2"
                       >
                         <span className="text-xs text-slate-500 w-4 shrink-0">#{i + 1}</span>
-                        <span className="text-sm text-white font-semibold shrink-0">Block {code}</span>
-                        <span className="text-xs text-slate-400 flex-1 min-w-0 truncate">{info?.name}</span>
+                        <span className="text-sm text-white font-semibold shrink-0">{isAny ? "Any Block" : `Block ${code}`}</span>
+                        <span className="text-xs text-slate-400 flex-1 min-w-0 truncate">{isAny ? "No block preference" : info?.name}</span>
                         <div className="flex items-center gap-1 shrink-0">
                           <button
                             type="button"

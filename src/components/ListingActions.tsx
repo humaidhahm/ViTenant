@@ -74,7 +74,14 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description, 
   const availableBlocks = hostelType === "Men's Hostel" ? MEN_BLOCKS : hostelType === "Ladies Hostel" ? LADIES_BLOCKS : [];
 
   function toggleEditBlock(code: string) {
-    setEditBlocks((prev) => prev.includes(code) ? prev.filter(b => b !== code) : [...prev, code]);
+    if (code === "Any") {
+      setEditBlocks(["Any"]);
+    } else {
+      setEditBlocks((prev) => {
+        const withoutAny = prev.filter(b => b !== "Any");
+        return withoutAny.includes(code) ? withoutAny.filter(b => b !== code) : [...withoutAny, code];
+      });
+    }
   }
   function moveEditBlock(index: number, dir: -1 | 1) {
     const next = [...editBlocks];
@@ -87,10 +94,11 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description, 
   async function handleSaveEdit() {
     setLoading(true);
     const locationDesc = editBlocks.length > 0
-      ? editBlocks.map(code => `Block ${code}`).join(", ")
+      ? (editBlocks[0] === "Any" ? "Any Block" : editBlocks.map(code => `Block ${code}`).join(", "))
       : undefined;
-    const newTitle = editBlocks.length > 0 && hostelType
-      ? `${acType ?? "AC"} Room – Block ${editBlocks[0]} (${hostelType})`
+    const blockLabel = editBlocks.length > 0 ? (editBlocks[0] === "Any" ? "Any Block" : `Block ${editBlocks[0]}`) : null;
+    const newTitle = blockLabel && hostelType
+      ? `${acType ?? "AC"} Room – ${blockLabel} (${hostelType})`
       : undefined;
     await fetch(`/api/listings/${listingId}`, {
       method: "PATCH",
@@ -210,6 +218,18 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description, 
                 <div>
                   <label className="block text-xs text-slate-400 mb-1">Blocks</label>
                   <div className="flex flex-wrap gap-1.5 mb-2">
+                    <button
+                      type="button"
+                      onClick={() => toggleEditBlock("Any")}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all ${
+                        editBlocks[0] === "Any"
+                          ? "bg-slate-600 border-slate-500 text-white"
+                          : "bg-slate-800 border-slate-700 text-slate-400 hover:border-slate-500"
+                      }`}
+                    >
+                      Any
+                    </button>
+                    <div className="w-px bg-slate-700 mx-0.5" />
                     {availableBlocks.map(({ code, name }) => {
                       const selected = editBlocks.includes(code);
                       return (
@@ -236,8 +256,8 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description, 
                         return (
                           <div key={code} className="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5">
                             <span className="text-xs text-slate-500 w-4 shrink-0">#{i + 1}</span>
-                            <span className="text-xs text-white font-semibold shrink-0">Block {code}</span>
-                            <span className="text-xs text-slate-400 flex-1 min-w-0 truncate">{info?.name}</span>
+                            <span className="text-xs text-white font-semibold shrink-0">{code === "Any" ? "Any Block" : `Block ${code}`}</span>
+                            <span className="text-xs text-slate-400 flex-1 min-w-0 truncate">{code === "Any" ? "No block preference" : info?.name}</span>
                             <button type="button" onClick={() => moveEditBlock(i, -1)} disabled={i === 0}
                               className="p-0.5 text-slate-400 hover:text-white disabled:opacity-30"><ChevronUp size={12} /></button>
                             <button type="button" onClick={() => moveEditBlock(i, 1)} disabled={i === editBlocks.length - 1}
