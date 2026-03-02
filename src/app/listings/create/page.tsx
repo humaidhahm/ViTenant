@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { ChevronUp, ChevronDown, X } from "lucide-react";
+import { ChevronUp, ChevronDown, X, Lock } from "lucide-react";
 
 // Block definitions per hostel
 const MEN_BLOCKS = [
@@ -129,33 +129,39 @@ export default function CreateListingPage() {
         {/* Hostel Type */}
         <div>
           <label className="label">Hostel Type *</label>
-          {lockedHostel ? (
-            <div className={`mt-1 py-3 rounded-lg font-semibold border text-center ${
-              lockedHostel === "Men's Hostel"
-                ? "bg-blue-950 border-blue-900 text-blue-300"
-                : "bg-pink-950 border-pink-900 text-pink-300"
-            }`}>
-              {lockedHostel}
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-3 mt-1">
-              {(["Men's Hostel", "Ladies Hostel"] as const).map((opt) => (
+          <div className="grid grid-cols-2 gap-3 mt-1">
+            {(["Men's Hostel", "Ladies Hostel"] as const).map((opt) => {
+              const isSelected = hostelType === opt;
+              const isLocked = lockedHostel !== null && lockedHostel !== opt;
+              const isMens = opt === "Men's Hostel";
+              return (
                 <button
                   key={opt}
                   type="button"
-                  onClick={() => setHostelType(opt)}
-                  className={`py-3 rounded-lg font-semibold border transition-all ${
-                    hostelType === opt
-                      ? opt === "Men's Hostel"
+                  disabled={isLocked}
+                  onClick={() => !isLocked && setHostelType(opt)}
+                  className={`relative py-3 rounded-lg font-semibold border transition-all ${
+                    isLocked
+                      ? isMens
+                        ? "bg-slate-900 border-slate-800 text-slate-600 cursor-not-allowed"
+                        : "bg-pink-950/30 border-pink-900/40 text-pink-700 cursor-not-allowed"
+                      : isSelected
+                      ? isMens
                         ? "bg-blue-600 border-blue-500 text-white"
                         : "bg-pink-600 border-pink-500 text-white"
                       : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
                   }`}
                 >
+                  {isLocked && (
+                    <Lock className="w-3 h-3 absolute top-1.5 right-2 opacity-50" />
+                  )}
                   {opt}
                 </button>
-              ))}
-            </div>
+              );
+            })}
+          </div>
+          {lockedHostel && (
+            <p className="text-xs text-slate-500 mt-1.5">Locked to your gender profile.</p>
           )}
         </div>
 
