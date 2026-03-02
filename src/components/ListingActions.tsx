@@ -59,11 +59,12 @@ interface Props {
   description?: string | null;
   locationDescription?: string | null;
   hostelType?: "Men's Hostel" | "Ladies Hostel" | null;
+  acType?: "AC" | "Non-AC" | null;
 }
 
 type ModalType = "markFilled" | "deactivate" | "delete" | null;
 
-export function ListingActions({ listingId, bedsTotal, bedsFilled, description, locationDescription, hostelType }: Props) {
+export function ListingActions({ listingId, bedsTotal, bedsFilled, description, locationDescription, hostelType, acType }: Props) {
   const [loading, setLoading] = useState(false);
   const [modal, setModal] = useState<ModalType>(null);
   const [showEdit, setShowEdit] = useState(false);
@@ -93,7 +94,7 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description, 
       ? editBlocks.map(code => `Block ${code}`).join(", ")
       : undefined;
     const newTitle = editBlocks.length > 0 && hostelType
-      ? `${editDesc.includes("Non-AC") ? "Non-AC" : "AC"} Room â€“ Block ${editBlocks[0]} (${hostelType})`
+      ? `${acType ?? "AC"} Room – Block ${editBlocks[0]} (${hostelType})`
       : undefined;
     await fetch(`/api/listings/${listingId}`, {
       method: "PATCH",

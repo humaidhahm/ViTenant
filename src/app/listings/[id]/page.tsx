@@ -197,6 +197,7 @@ export default async function ListingDetailPage({ params }: Props) {
                   listing.roomConfiguration.includes("Men's Hostel") ? "Men's Hostel" :
                   listing.roomConfiguration.includes("Ladies Hostel") ? "Ladies Hostel" : null
                 }
+                acType={listing.roomConfiguration.includes("Non-AC") ? "Non-AC" : "AC"}
               />
               {/* Slot visualiser for owner */}
               <div className="card">
