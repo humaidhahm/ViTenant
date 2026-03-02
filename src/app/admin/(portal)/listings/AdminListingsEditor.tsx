@@ -47,9 +47,6 @@ function parseBlockCodes(loc: string | null | undefined): string[] {
   }
   return results;
 }
-  }
-  return results;
-}
 
 interface Listing {
   id: string;
