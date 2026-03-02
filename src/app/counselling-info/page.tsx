@@ -206,10 +206,10 @@ function Cell({ value }: { value: number | null }) {
 
 function GeneralInfo() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+    <div className="flex flex-wrap gap-3 items-start">
 
       {/* Key dates — full width */}
-      <div className="card border-blue-900/50 bg-blue-950/10 md:col-span-2">
+      <div className="card border-blue-900/50 bg-blue-950/10 w-full">
         <h4 className="text-xs font-bold text-blue-300 mb-2">Common Key Dates</h4>
         <div className="grid sm:grid-cols-2 gap-x-6 gap-y-1">
           <div className="flex gap-2 text-xs text-slate-300"><span className="text-blue-400 font-bold shrink-0 w-24">May 4, 2026</span>View allotted room type &amp; fee payment opens on VTOP at 2:30 PM</div>
@@ -221,14 +221,14 @@ function GeneralInfo() {
       </div>
 
       {/* Categories */}
-      <div className="card border-slate-700">
+      <div className="card border-slate-700 shrink-0">
         <h4 className="text-xs font-bold text-slate-200 mb-1.5">Category Groups</h4>
         <p className="text-xs text-slate-400 mb-1"><span className="text-orange-300 font-semibold">NRI 1, 2 &amp; 3</span> — NRI &amp; foreign category students</p>
         <p className="text-xs text-slate-400"><span className="text-emerald-300 font-semibold">GP 1, 2, 3 &amp; 4</span> — Indian category students</p>
       </div>
 
       {/* NCGPA */}
-      <div className="card border-fuchsia-900/50 bg-fuchsia-950/10">
+      <div className="card border-fuchsia-900/50 bg-fuchsia-950/10 flex-1 min-w-[220px]">
         <h4 className="text-xs font-bold text-fuchsia-300 mb-1.5">NCGPA Based Ranking</h4>
         <p className="text-[10px] text-slate-400 mb-2">Room reservations are solely based on Normalised CGPA Ranking.</p>
         <div className="bg-slate-800 rounded-lg px-3 py-2 text-center">
@@ -237,7 +237,7 @@ function GeneralInfo() {
       </div>
 
       {/* Hostel allotment groups — full width */}
-      <div className="card border-slate-700 md:col-span-2">
+      <div className="card border-slate-700 w-full">
         <h4 className="text-xs font-bold text-slate-200 mb-2">Hostel Room Allotment Policy (2026–27)</h4>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
           {[
@@ -259,7 +259,7 @@ function GeneralInfo() {
       </div>
 
       {/* Counselling Process */}
-      <div className="card border-slate-700">
+      <div className="card border-slate-700 flex-1 min-w-[220px]">
         <h4 className="text-xs font-bold text-slate-200 mb-2">Counselling Process</h4>
         <ul className="space-y-1 text-[10px] text-slate-400">
           <li className="flex gap-1.5"><span className="text-emerald-500 shrink-0">•</span>NCGPA rank &amp; slot timings available in student portal one day prior</li>
@@ -273,7 +273,7 @@ function GeneralInfo() {
       </div>
 
       {/* Hall Guidelines */}
-      <div className="card border-amber-900/50 bg-amber-950/10">
+      <div className="card border-amber-900/50 bg-amber-950/10 flex-1 min-w-[220px]">
         <h4 className="text-xs font-bold text-amber-300 mb-2">Counselling Hall Guidelines</h4>
         <ul className="space-y-1 text-[10px] text-slate-400">
           <li className="flex gap-1.5"><span className="text-amber-500 shrink-0">•</span>Only top-ranked student per group may enter CS Hall</li>
@@ -286,7 +286,7 @@ function GeneralInfo() {
       </div>
 
       {/* Refund Policy */}
-      <div className="card border-slate-700">
+      <div className="card border-slate-700 shrink-0">
         <h4 className="text-xs font-bold text-slate-200 mb-2">Refund Policy</h4>
         <ul className="space-y-1 text-[10px] text-slate-400">
           <li className="flex gap-1.5"><span className="text-blue-500 shrink-0">•</span>Final year students on external internships/projects are eligible for a fee refund</li>
@@ -296,7 +296,7 @@ function GeneralInfo() {
       </div>
 
       {/* Important Notes */}
-      <div className="card border-red-900/50 bg-red-950/10">
+      <div className="card border-red-900/50 bg-red-950/10 flex-1 min-w-[220px]">
         <h4 className="text-xs font-bold text-red-300 mb-2">Important Notes</h4>
         <ul className="space-y-1 text-[10px] text-slate-400">
           <li className="flex gap-1.5"><span className="text-red-500 shrink-0">•</span>Do not skip counselling without prior permission</li>
