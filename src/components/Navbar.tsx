@@ -14,6 +14,7 @@ import {
   HelpCircle,
   Bug,
   LogOut,
+  GraduationCap,
 } from "lucide-react";
 import Dock, { type DockItemData } from "@/components/Dock";
 
@@ -115,9 +116,9 @@ export function Navbar() {
     },
     { icon: <></>, label: "", onClick: () => {}, separator: true },
     {
-      icon: <NotificationDockIcon />,
-      label: "Alerts",
-      onClick: () => router.push("/requests"),
+      icon: <GraduationCap className="w-5 h-5 text-yellow-300" />,
+      label: "2025 Info",
+      onClick: () => router.push("/counselling-info"),
     },
   ];
 

@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { RequestActions } from "@/components/RequestActions";
 import { WithdrawRequestButton } from "@/components/WithdrawRequestButton";
 import Link from "next/link";
-import { CheckCircle2, Megaphone, ArrowDownLeft, ArrowUpRight } from "lucide-react";
+import { CheckCircle2, ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -20,32 +20,8 @@ export default async function RequestsPage() {
   if (!session?.user) redirect("/login");
 
   const userId = session.user.id;
-  const now = new Date();
-  const adminNotificationsPromise = prisma.adminNotification
-    .findMany({
-      where: {
-        isActive: true,
-        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-      },
-      select: {
-        id: true,
-        message: true,
-        createdAt: true,
-      },
-      orderBy: { createdAt: "desc" },
-      take: 50,
-    })
-    .catch((err) => {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (msg.includes("AdminNotification") && msg.includes("does not exist")) {
-        console.warn("[requests] AdminNotification table missing. Returning empty notifications list.");
-        return [];
-      }
-      throw err;
-    });
 
-  // Fetch all page data in parallel.
-  const [received, sent, adminNotifications] = await Promise.all([
+  const [received, sent] = await Promise.all([
     prisma.joinRequest.findMany({
       where: { receiverId: userId },
       select: {
@@ -70,35 +46,11 @@ export default async function RequestsPage() {
       },
       orderBy: { createdAt: "desc" },
     }),
-    adminNotificationsPromise,
   ]);
 
   return (
     <div className="max-w-4xl mx-auto px-4 pt-14 pb-10">
       <h1 className="text-3xl font-bold text-white mb-8">Join Requests</h1>
-
-      {/* Admin Notifications Section */}
-      <section className="mb-10">
-        <h2 className="text-xl font-semibold text-white mb-4 flex items-center gap-2">
-          <Megaphone className="w-5 h-5 text-fuchsia-400" /> Admin Notifications
-        </h2>
-        {adminNotifications.length === 0 ? (
-          <p className="text-slate-500">No admin notifications at this time.</p>
-        ) : (
-          <div className="space-y-3">
-            {adminNotifications.map((n) => (
-              <div key={n.id} className="card border-fuchsia-900 bg-fuchsia-950/20">
-                <div className="flex items-center gap-2 mb-1">
-                  <Megaphone className="w-4 h-4 text-fuchsia-400" />
-                  <span className="text-fuchsia-200 text-sm font-semibold">Admin Alert</span>
-                  <span className="text-xs text-slate-500 ml-auto">{new Date(n.createdAt).toLocaleString("en-IN")}</span>
-                </div>
-                <p className="text-fuchsia-100 text-sm whitespace-pre-line">{n.message}</p>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
 
       <div className="space-y-10">
         {/* Received requests */}
