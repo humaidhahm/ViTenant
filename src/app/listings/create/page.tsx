@@ -7,6 +7,7 @@ import { ChevronUp, ChevronDown, X } from "lucide-react";
 // Block definitions per hostel
 const MEN_BLOCKS = [
   { code: "A",  name: "Albert Einstein" },
+  { code: "B",  name: "Block B" },
   { code: "BX", name: "BX Block" },
   { code: "C",  name: "Rabindranath Tagore" },
   { code: "D",  name: "Nelson Mandela" },
@@ -19,13 +20,8 @@ const MEN_BLOCKS = [
   { code: "K",  name: "Dr S Radhakrishnan" },
   { code: "L",  name: "Netaji SC Bose" },
   { code: "M",  name: "Quaid-E-Millat" },
-  { code: "MX", name: "Quaid-E-Millat (MX)" },
-  { code: "N",  name: "Charles Darwin" },
-  { code: "P",  name: "Sardar Patel" },
-  { code: "Q",  name: "Vajpayee" },
   { code: "R",  name: "M Karunanidhi" },
-  { code: "S",  name: "Jagdish Chandra Bose" },
-  { code: "T",  name: "Dr APJ Abdul Kalam" },
+  { code: "T",  name: "Jagdish Chandra Bose" },
 ];
 
 const LADIES_BLOCKS = [
@@ -133,33 +129,33 @@ export default function CreateListingPage() {
         {/* Hostel Type */}
         <div>
           <label className="label">Hostel Type *</label>
-          <div className="grid grid-cols-2 gap-3 mt-1">
-            {(["Men's Hostel", "Ladies Hostel"] as const).map((opt) => {
-              const isSelected = hostelType === opt;
-              const isLocked = lockedHostel !== null && lockedHostel !== opt;
-              return (
+          {lockedHostel ? (
+            <div className={`mt-1 py-3 rounded-lg font-semibold border text-center ${
+              lockedHostel === "Men's Hostel"
+                ? "bg-blue-950 border-blue-900 text-blue-300"
+                : "bg-pink-950 border-pink-900 text-pink-300"
+            }`}>
+              {lockedHostel}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 mt-1">
+              {(["Men's Hostel", "Ladies Hostel"] as const).map((opt) => (
                 <button
                   key={opt}
                   type="button"
-                  disabled={isLocked}
-                  onClick={() => !isLocked && setHostelType(opt)}
+                  onClick={() => setHostelType(opt)}
                   className={`py-3 rounded-lg font-semibold border transition-all ${
-                    isSelected
+                    hostelType === opt
                       ? opt === "Men's Hostel"
                         ? "bg-blue-600 border-blue-500 text-white"
                         : "bg-pink-600 border-pink-500 text-white"
-                      : isLocked
-                      ? "bg-slate-900 border-slate-800 text-slate-600 cursor-not-allowed"
                       : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
                   }`}
                 >
                   {opt}
                 </button>
-              );
-            })}
-          </div>
-          {lockedHostel && (
-            <p className="text-xs text-slate-500 mt-1.5">Locked based on your gender profile.</p>
+              ))}
+            </div>
           )}
         </div>
 

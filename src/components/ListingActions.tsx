@@ -5,6 +5,7 @@ import { CheckCircle2, PauseCircle, Trash2, Check, ChevronUp, ChevronDown, X } f
 
 const MEN_BLOCKS = [
   { code: "A",  name: "Albert Einstein" },
+  { code: "B",  name: "Block B" },
   { code: "BX", name: "BX Block" },
   { code: "C",  name: "Rabindranath Tagore" },
   { code: "D",  name: "Nelson Mandela" },
@@ -17,13 +18,8 @@ const MEN_BLOCKS = [
   { code: "K",  name: "Dr S Radhakrishnan" },
   { code: "L",  name: "Netaji SC Bose" },
   { code: "M",  name: "Quaid-E-Millat" },
-  { code: "MX", name: "Quaid-E-Millat (MX)" },
-  { code: "N",  name: "Charles Darwin" },
-  { code: "P",  name: "Sardar Patel" },
-  { code: "Q",  name: "Vajpayee" },
   { code: "R",  name: "M Karunanidhi" },
-  { code: "S",  name: "Jagdish Chandra Bose" },
-  { code: "T",  name: "Dr APJ Abdul Kalam" },
+  { code: "T",  name: "Jagdish Chandra Bose" },
 ];
 const LADIES_BLOCKS = [
   { code: "A", name: "Block A" },
