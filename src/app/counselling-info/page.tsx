@@ -207,27 +207,24 @@ function Cell({ value }: { value: number | null }) {
 function GeneralInfo() {
   return (
     <div className="space-y-4">
-      {/* Key dates */}
+      {/* Key dates - common to both */}
       <div className="card border-blue-900/50 bg-blue-950/10">
-        <h4 className="text-sm font-bold text-blue-300 mb-3">Key Dates &amp; Process</h4>
+        <h4 className="text-sm font-bold text-blue-300 mb-3">Common Key Dates</h4>
         <ul className="space-y-2 text-sm text-slate-300">
-          <li className="flex gap-2"><span className="text-orange-400 font-bold shrink-0">Mar 6, 2026</span> — Counselling for <span className="text-orange-300 font-semibold">NRI &amp; Foreign category</span> students</li>
-          <li className="flex gap-2"><span className="text-emerald-400 font-bold shrink-0">Mar 7–8, 2026</span> — Counselling for <span className="text-emerald-300 font-semibold">Indian category</span> students</li>
           <li className="flex gap-2"><span className="text-blue-400 font-bold shrink-0">May 4, 2026</span> — View allotted room type &amp; fee payment opens on VTOP at 2:30 PM</li>
           <li className="flex gap-2"><span className="text-pink-400 font-bold shrink-0">May 9, 2026</span> — Deadline to select preferred mess</li>
           <li className="flex gap-2"><span className="text-yellow-400 font-bold shrink-0">Jul 3, 2026</span> — Deadline to complete fee payment &amp; generate receipt</li>
+          <li className="flex gap-2"><span className="text-slate-400 font-bold shrink-0">Counselling day</span> — Students attending get OD for their scheduled slot &amp; the subsequent slot</li>
         </ul>
+        <p className="text-xs text-slate-500 mt-2">Counselling dates differ per hostel — see each section below.</p>
       </div>
 
       {/* Categories */}
       <div className="card border-slate-700">
         <h4 className="text-sm font-bold text-slate-200 mb-2">Category Groups</h4>
-        <p className="text-xs text-slate-400 mb-2">
+        <p className="text-xs text-slate-400">
           <span className="text-orange-300 font-semibold">NRI 1, 2 &amp; 3</span> — for NRI &amp; foreign category students &nbsp;|&nbsp;
           <span className="text-emerald-300 font-semibold">GP 1, 2, 3 &amp; 4</span> — for Indian category students
-        </p>
-        <p className="text-xs text-slate-400">
-          Blocks allotted for <span className="text-white font-semibold">seniors — II, III &amp; final years (2026–27)</span>:<br /><span className="font-mono text-xs text-slate-300">MHA, MHB, MHBX, MHC, MHD, MHDX, MHE, MHF, MHG, MHH, MHJ, MHK, MHL, MHM, MHT, MHR</span>
         </p>
       </div>
 
@@ -292,7 +289,45 @@ function GeneralInfo() {
         <ul className="space-y-1.5 text-xs text-slate-400">
           <li className="flex gap-2"><span className="text-emerald-500 shrink-0">•</span>NCGPA rank and slot timings will be available in the student&apos;s login portal one day prior to the counselling date</li>
           <li className="flex gap-2"><span className="text-emerald-500 shrink-0">•</span>Room vacancy details will be displayed on screen at Anna Auditorium during the counselling session</li>
+          <li className="flex gap-2"><span className="text-emerald-500 shrink-0">•</span>Students will be called as per their NCGPA rank within their group</li>
+          <li className="flex gap-2"><span className="text-emerald-500 shrink-0">•</span>Room allotment carried out only if the group meets the full room strength (e.g. 4 students for a 4-bedded room)</li>
+          <li className="flex gap-2"><span className="text-emerald-500 shrink-0">•</span>Students can choose roommates within their own group. G2 may choose G1; G3 may choose G1 &amp; G2. G1 &amp; G4 must stay within their own group. Indians can choose NRI &amp; Foreign students as roommates</li>
+          <li className="flex gap-2"><span className="text-emerald-500 shrink-0">•</span>Higher-ranked students can group lower-NCGPA students for shared accommodation (2–6 bedded rooms)</li>
           <li className="flex gap-2"><span className="text-emerald-500 shrink-0">•</span>Room check-in will only be permitted after fee payment is successfully completed</li>
+        </ul>
+      </div>
+
+      {/* Hall Guidelines */}
+      <div className="card border-amber-900/50 bg-amber-950/10">
+        <h4 className="text-sm font-bold text-amber-300 mb-2">Counselling Hall Guidelines</h4>
+        <ul className="space-y-1.5 text-xs text-slate-400">
+          <li className="flex gap-2"><span className="text-amber-500 shrink-0">•</span>Only the top-ranked student in each group is permitted to enter the counselling hall (CS Hall)</li>
+          <li className="flex gap-2"><span className="text-amber-500 shrink-0">•</span>The top-ranked student must bring their own ID card and ID cards of all chosen roommates</li>
+          <li className="flex gap-2"><span className="text-amber-500 shrink-0">•</span>Once a room type/block is selected, the decision is <span className="text-white font-semibold">final and irrevocable</span></li>
+          <li className="flex gap-2"><span className="text-amber-500 shrink-0">•</span>The group leader must come prepared to split the group if the required room type is unavailable</li>
+          <li className="flex gap-2"><span className="text-amber-500 shrink-0">•</span>Students unable to attend may authorise a friend with prior ACW/Chief Warden approval at least one week in advance</li>
+          <li className="flex gap-2"><span className="text-amber-500 shrink-0">•</span>Students with bunk beds are eligible for the lower bunk for either Fall or Winter semester</li>
+        </ul>
+      </div>
+
+      {/* Refund Policy */}
+      <div className="card border-slate-700">
+        <h4 className="text-sm font-bold text-slate-200 mb-2">Refund Policy</h4>
+        <ul className="space-y-1.5 text-xs text-slate-400">
+          <li className="flex gap-2"><span className="text-blue-500 shrink-0">•</span>Final year students vacating for projects or internships outside VIT are eligible for a fee refund</li>
+          <li className="flex gap-2"><span className="text-blue-500 shrink-0">•</span>Refund processed on a monthly pro-rata basis per the institute&apos;s refund policy</li>
+          <li className="flex gap-2"><span className="text-blue-500 shrink-0">•</span>Submit your internship offer letter to initiate the refund process</li>
+        </ul>
+      </div>
+
+      {/* Important Notes */}
+      <div className="card border-red-900/50 bg-red-950/10">
+        <h4 className="text-sm font-bold text-red-300 mb-2">Important Notes</h4>
+        <ul className="space-y-1.5 text-xs text-slate-400">
+          <li className="flex gap-2"><span className="text-red-500 shrink-0">•</span>No hosteller should skip the counselling process unless prior permission is obtained</li>
+          <li className="flex gap-2"><span className="text-red-500 shrink-0">•</span>Updated fees structure will be shared once finalised</li>
+          <li className="flex gap-2"><span className="text-red-500 shrink-0">•</span>Ensure your mobile number is verified with your proctor in advance to receive counselling updates</li>
+          <li className="flex gap-2"><span className="text-red-400 font-semibold shrink-0">⚠</span><span className="text-red-300 font-semibold">Room changes will not be permitted under any circumstances after the counselling process</span></li>
         </ul>
       </div>
     </div>
@@ -334,6 +369,14 @@ export default function CounsellingInfoPage() {
             <div className="w-1 h-6 rounded-full bg-blue-500" />
             <h2 className="text-lg font-bold text-white">Men&apos;s Hostel</h2>
             <span className="text-xs text-slate-500 ml-auto">22,011 seats · 19 blocks</span>
+          </div>
+          <div className="card border-blue-900/50 bg-blue-950/10 mb-4">
+            <h4 className="text-xs font-bold text-blue-300 mb-2">Counselling Schedule — Anna Auditorium &amp; CS Hall</h4>
+            <div className="space-y-1">
+              <div className="flex gap-2 text-xs"><span className="text-orange-400 font-bold shrink-0 w-24">Mar 6, 2026</span><span className="text-slate-300">NRI &amp; Foreign category students</span></div>
+              <div className="flex gap-2 text-xs"><span className="text-emerald-400 font-bold shrink-0 w-24">Mar 7–8, 2026</span><span className="text-slate-300">Indian category (GP1, GP2, GP3) students</span></div>
+            </div>
+            <p className="text-xs text-slate-500 mt-2">Senior blocks: <span className="font-mono text-slate-400">MHA MHB MHBX MHC MHD MHDX MHE MHF MHG MHH MHJ MHK MHL MHM MHT MHR</span></p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
             <div className="card text-center py-2">
@@ -425,11 +468,30 @@ export default function CounsellingInfoPage() {
             <div className="w-1 h-6 rounded-full bg-pink-500" />
             <h2 className="text-lg font-bold text-white">Ladies&apos; Hostel</h2>
           </div>
-          <div className="card border-slate-700 bg-slate-900/50 text-center py-16 h-[calc(100%-3rem)]">
+          {/* Counselling Schedule */}
+          <div className="card border-pink-900/50 bg-pink-950/10 mb-4">
+            <h4 className="text-xs font-bold text-pink-300 mb-3">Counselling Schedule — Anna Auditorium &amp; CS Hall</h4>
+            <p className="text-xs font-semibold text-orange-300 mb-1.5">March 5, 2026 (Thursday)</p>
+            <div className="space-y-1 pl-2 border-l border-orange-800 mb-3">
+              <div className="flex justify-between text-xs"><span className="text-slate-300">NRI 1 — Rank 1 to 87</span><span className="text-slate-400">7:00 PM onward</span></div>
+              <div className="flex justify-between text-xs"><span className="text-slate-300">NRI 2 — Rank 1 to 111</span><span className="text-slate-400">7:20 PM onward</span></div>
+              <div className="flex justify-between text-xs"><span className="text-slate-300">NRI 3 — Rank 1 to 110</span><span className="text-slate-400">7:40 PM onward</span></div>
+              <div className="flex justify-between text-xs"><span className="text-slate-300">GP4 — Rank 1 to 687</span><span className="text-slate-400">8:00 PM onward</span></div>
+            </div>
+            <p className="text-xs font-semibold text-emerald-300 mb-1.5">March 6, 2026 (Friday)</p>
+            <div className="space-y-1 pl-2 border-l border-emerald-800">
+              <div className="flex justify-between text-xs"><span className="text-slate-300">GP1 — Rank 1 to 1415</span><span className="text-slate-400">8:00 AM onward</span></div>
+              <div className="flex justify-between text-xs"><span className="text-slate-300">GP2 — Rank 1 to 2061</span><span className="text-slate-400">11:00 AM onward</span></div>
+              <div className="flex justify-between text-xs"><span className="text-slate-300">GP3 — Rank 1 to 1729</span><span className="text-slate-400">2:00 PM onward</span></div>
+            </div>
+            <p className="text-xs text-slate-500 mt-3">Senior blocks: <span className="font-mono text-slate-400">A B C D E F H J S</span></p>
+          </div>
+          {/* STR placeholder */}
+          <div className="card border-slate-700 bg-slate-900/50 text-center py-12">
             <Clock className="w-10 h-10 text-slate-500 mb-3 mx-auto" />
-            <p className="text-slate-300 font-semibold text-sm">Data not available right now</p>
+            <p className="text-slate-300 font-semibold text-sm">Room availability data coming soon</p>
             <p className="text-slate-500 text-xs mt-2 max-w-xs mx-auto leading-relaxed">
-              We don&apos;t have the Ladies&apos; Hostel STR data yet. Once we get it, we&apos;ll update it here!
+              We don&apos;t have the Ladies&apos; Hostel STR table yet. Once we get it, we&apos;ll update it here!
             </p>
           </div>
         </div>
