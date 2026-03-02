@@ -37,12 +37,16 @@ const ALL_CODES = ALL_BLOCKS.map(b => b.code);
 
 function parseBlockCodes(loc: string | null | undefined): string[] {
   if (!loc) return [];
-  const pattern = /[Bb]lock\s+([A-Z]{1,2})/g;
+  // Match both "X Block" (new) and "Block X" (legacy) formats
+  const pattern = /\b([A-Z]{1,2})\s+[Bb]lock\b|\b[Bb]lock\s+([A-Z]{1,2})\b/g;
   const results: string[] = [];
   let m;
   while ((m = pattern.exec(loc)) !== null) {
-    const code = m[1].toUpperCase();
+    const code = (m[1] || m[2]).toUpperCase();
     if (ALL_CODES.includes(code) && !results.includes(code)) results.push(code);
+  }
+  return results;
+}
   }
   return results;
 }
@@ -123,8 +127,8 @@ function BlockPicker({
             const info = available.find(b => b.code === code) ?? { name: code };
             return (
               <div key={code} className="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5">
-                <span className="text-xs text-slate-500 w-4 shrink-0">#{i + 1}</span>
-                <span className="text-xs text-white font-semibold shrink-0">{code === "Any" ? "Any Block" : `Block ${code}`}</span>
+                <span className="text-xs text-slate-500 shrink-0">&gt;</span>
+                <span className="text-xs text-white font-semibold shrink-0">{code === "Any" ? "Any Block" : `${code} Block`}</span>
                 <span className="text-xs text-slate-400 flex-1 min-w-0 truncate">{code === "Any" ? "No block preference" : info.name}</span>
                 <button type="button" onClick={() => move(i, -1)} disabled={i === 0}
                   className="p-0.5 text-slate-400 hover:text-white disabled:opacity-30"><ChevronUp size={12} /></button>
@@ -165,10 +169,10 @@ export function AdminListingsEditor({ listings }: { listings: Listing[] }) {
     setSaving(true);
     const locationDescription = editBlocks[0] === "Any"
       ? "Any Block"
-      : editBlocks.map(c => `Block ${c}`).join(", ");
+      : editBlocks.map(c => `${c} Block`).join(", ");
     const ht = hostelType(l);
     const acType = l.roomConfiguration.includes("Non-AC") ? "Non-AC" : "AC";
-    const blockLabel = editBlocks[0] === "Any" ? "Any Block" : `Block ${editBlocks[0]}`;
+    const blockLabel = editBlocks[0] === "Any" ? "Any Block" : `${editBlocks[0]} Block`;
     const title = ht ? `${acType} Room – ${blockLabel} (${ht})` : l.title;
 
     const res = await fetch(`/api/listings/${l.id}`, {

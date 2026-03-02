@@ -100,7 +100,7 @@ export default function CreateListingPage() {
 
     const blockName = selectedBlocks[0] === "Any"
       ? "Any Block"
-      : selectedBlocks.map((code) => `Block ${code}`).join(", ");
+      : selectedBlocks.map((code) => `${code} Block`).join(", ");
 
     setLoading(true);
     const res = await fetch("/api/listings", {
@@ -229,8 +229,8 @@ export default function CreateListingPage() {
                         key={code}
                         className="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2"
                       >
-                        <span className="text-xs text-slate-500 w-4 shrink-0">#{i + 1}</span>
-                        <span className="text-sm text-white font-semibold shrink-0">{isAny ? "Any Block" : `Block ${code}`}</span>
+                        <span className="text-xs text-slate-500 shrink-0">&gt;</span>
+                        <span className="text-sm text-white font-semibold shrink-0">{isAny ? "Any Block" : `${code} Block`}</span>
                         <span className="text-xs text-slate-400 flex-1 min-w-0 truncate">{isAny ? "No block preference" : info?.name}</span>
                         <div className="flex items-center gap-1 shrink-0">
                           <button

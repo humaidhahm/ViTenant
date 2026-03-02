@@ -37,12 +37,12 @@ const ALL_CODES = [...MEN_BLOCKS, ...LADIES_BLOCKS].map(b => b.code);
 
 function parseBlockCodes(locationDescription: string | null | undefined): string[] {
   if (!locationDescription) return [];
-  // Match "Block X" patterns where X is a known block code
-  const pattern = /[Bb]lock\s+([A-Z]{1,2}X?)/g;
+  // Match both "X Block" (new) and "Block X" (legacy) formats
+  const pattern = /\b([A-Z]{1,2})\s+[Bb]lock\b|\b[Bb]lock\s+([A-Z]{1,2})\b/g;
   const results: string[] = [];
   let m;
   while ((m = pattern.exec(locationDescription)) !== null) {
-    const code = m[1].toUpperCase();
+    const code = (m[1] || m[2]).toUpperCase();
     if (ALL_CODES.includes(code) && !results.includes(code)) results.push(code);
   }
   return results;
@@ -94,9 +94,9 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description, 
   async function handleSaveEdit() {
     setLoading(true);
     const locationDesc = editBlocks.length > 0
-      ? (editBlocks[0] === "Any" ? "Any Block" : editBlocks.map(code => `Block ${code}`).join(", "))
+      ? (editBlocks[0] === "Any" ? "Any Block" : editBlocks.map(code => `${code} Block`).join(", "))
       : undefined;
-    const blockLabel = editBlocks.length > 0 ? (editBlocks[0] === "Any" ? "Any Block" : `Block ${editBlocks[0]}`) : null;
+    const blockLabel = editBlocks.length > 0 ? (editBlocks[0] === "Any" ? "Any Block" : `${editBlocks[0]} Block`) : null;
     const newTitle = blockLabel && hostelType
       ? `${acType ?? "AC"} Room – ${blockLabel} (${hostelType})`
       : undefined;
@@ -255,8 +255,8 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description, 
                         const info = availableBlocks.find(b => b.code === code);
                         return (
                           <div key={code} className="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5">
-                            <span className="text-xs text-slate-500 w-4 shrink-0">#{i + 1}</span>
-                            <span className="text-xs text-white font-semibold shrink-0">{code === "Any" ? "Any Block" : `Block ${code}`}</span>
+                            <span className="text-xs text-slate-500 shrink-0">&gt;</span>
+                            <span className="text-xs text-white font-semibold shrink-0">{code === "Any" ? "Any Block" : `${code} Block`}</span>
                             <span className="text-xs text-slate-400 flex-1 min-w-0 truncate">{code === "Any" ? "No block preference" : info?.name}</span>
                             <button type="button" onClick={() => moveEditBlock(i, -1)} disabled={i === 0}
                               className="p-0.5 text-slate-400 hover:text-white disabled:opacity-30"><ChevronUp size={12} /></button>
