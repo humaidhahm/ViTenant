@@ -124,7 +124,7 @@ export function AdminNotificationsPanel() {
                     <Megaphone className="w-3 h-3 text-fuchsia-400 shrink-0" />
                     <span className="text-fuchsia-300 text-[10px] font-semibold">Admin Notice</span>
                     <span className="text-slate-600 text-[9px] ml-auto shrink-0">
-                      {new Date(n.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                      {new Date(n.createdAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}
                     </span>
                   </div>
                   <p className="text-fuchsia-100 text-[10px] leading-relaxed whitespace-pre-line">{n.message}</p>
