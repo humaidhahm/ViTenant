@@ -28,7 +28,8 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const listing = await prisma.listing.findUnique({ where: { id } });
-  if (!listing || listing.ownerId !== session.user.id) {
+  const isAdmin = !!process.env.ADMIN_EMAIL && session.user.email === process.env.ADMIN_EMAIL;
+  if (!listing || (!isAdmin && listing.ownerId !== session.user.id)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
