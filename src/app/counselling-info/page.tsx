@@ -297,109 +297,10 @@ function GeneralInfo() {
   );
 }
 
-function RoomsTable() {
-  return (
-    <div className="space-y-4">
-      {/* Summary cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="card text-center py-3">
-          <p className="text-2xl font-bold text-blue-400">19</p>
-          <p className="text-xs text-slate-400 mt-1">Blocks</p>
-        </div>
-        <div className="card text-center py-3">
-          <p className="text-2xl font-bold text-emerald-400">22,011</p>
-          <p className="text-xs text-slate-400 mt-1">Total Seats</p>
-        </div>
-        <div className="card text-center py-3">
-          <p className="text-2xl font-bold text-fuchsia-400">AC &amp; NAC</p>
-          <p className="text-xs text-slate-400 mt-1">Room Types</p>
-        </div>
-        <div className="card text-center py-3">
-          <p className="text-2xl font-bold text-yellow-400">1–8</p>
-          <p className="text-xs text-slate-400 mt-1">Bed Options</p>
-        </div>
-      </div>
-
-      <div className="overflow-x-auto rounded-xl border border-slate-700">
-        <table className="w-full border-collapse text-sm min-w-[900px]">
-          <thead>
-            <tr className="bg-slate-800">
-              <th rowSpan={2} className="border border-slate-700 px-3 py-2 text-center text-slate-300 font-semibold text-xs w-10">Ser No</th>
-              <th rowSpan={2} className="border border-slate-700 px-3 py-2 text-center text-slate-300 font-semibold text-xs w-12">Block</th>
-              <th rowSpan={2} className="border border-slate-700 px-3 py-2 text-left text-slate-300 font-semibold text-xs">Name of the Building</th>
-              <th colSpan={2} className="border border-slate-700 px-2 py-2 text-center text-blue-300 font-semibold text-xs bg-blue-950/40">1 Bed</th>
-              <th colSpan={2} className="border border-slate-700 px-2 py-2 text-center text-teal-300 font-semibold text-xs bg-teal-950/40">2 Bed</th>
-              <th colSpan={2} className="border border-slate-700 px-2 py-2 text-center text-fuchsia-300 font-semibold text-xs bg-fuchsia-950/40">3 Bed</th>
-              <th colSpan={2} className="border border-slate-700 px-2 py-2 text-center text-orange-300 font-semibold text-xs bg-orange-950/40">4 Bed</th>
-              <th colSpan={2} className="border border-slate-700 px-2 py-2 text-center text-yellow-300 font-semibold text-xs bg-yellow-950/40">6 Bed</th>
-              <th colSpan={2} className="border border-slate-700 px-2 py-2 text-center text-pink-300 font-semibold text-xs bg-pink-950/40">8 Bed</th>
-              <th rowSpan={2} className="border border-slate-700 px-3 py-2 text-center text-emerald-300 font-semibold text-xs w-16">Total</th>
-              <th rowSpan={2} className="border border-slate-700 px-3 py-2 text-center text-slate-300 font-semibold text-xs w-20">Year</th>
-            </tr>
-            <tr className="bg-slate-800/70">
-              <th className="border border-slate-700 px-2 py-1.5 text-center text-blue-400 font-medium text-xs bg-blue-950/20">AC</th>
-              <th className="border border-slate-700 px-2 py-1.5 text-center text-blue-400 font-medium text-xs bg-blue-950/20">NAC</th>
-              <th className="border border-slate-700 px-2 py-1.5 text-center text-teal-400 font-medium text-xs bg-teal-950/20">AC</th>
-              <th className="border border-slate-700 px-2 py-1.5 text-center text-teal-400 font-medium text-xs bg-teal-950/20">NAC</th>
-              <th className="border border-slate-700 px-2 py-1.5 text-center text-fuchsia-400 font-medium text-xs bg-fuchsia-950/20">AC</th>
-              <th className="border border-slate-700 px-2 py-1.5 text-center text-fuchsia-400 font-medium text-xs bg-fuchsia-950/20">NAC</th>
-              <th className="border border-slate-700 px-2 py-1.5 text-center text-orange-400 font-medium text-xs bg-orange-950/20">AC</th>
-              <th className="border border-slate-700 px-2 py-1.5 text-center text-orange-400 font-medium text-xs bg-orange-950/20">NAC</th>
-              <th className="border border-slate-700 px-2 py-1.5 text-center text-yellow-400 font-medium text-xs bg-yellow-950/20">AC</th>
-              <th className="border border-slate-700 px-2 py-1.5 text-center text-yellow-400 font-medium text-xs bg-yellow-950/20">NAC</th>
-              <th className="border border-slate-700 px-2 py-1.5 text-center text-pink-400 font-medium text-xs bg-pink-950/20">AC</th>
-              <th className="border border-slate-700 px-2 py-1.5 text-center text-pink-400 font-medium text-xs bg-pink-950/20">NAC</th>
-            </tr>
-          </thead>
-          <tbody>
-            {blocks.map((b, i) => (
-              <tr key={b.sno} className={i % 2 === 0 ? "bg-slate-900/60 hover:bg-slate-800/60 transition-colors" : "bg-slate-900/20 hover:bg-slate-800/40 transition-colors"}>
-                <td className="border border-slate-700 px-2 py-1.5 text-center text-slate-400 text-xs">{b.sno}</td>
-                <td className="border border-slate-700 px-2 py-1.5 text-center font-bold text-blue-400 text-xs">{b.block}</td>
-                <td className="border border-slate-700 px-3 py-1.5 text-left text-slate-200 text-xs font-medium whitespace-nowrap">{b.name}</td>
-                <Cell value={b.beds1ac} />
-                <Cell value={b.beds1nac} />
-                <Cell value={b.beds2ac} />
-                <Cell value={b.beds2nac} />
-                <Cell value={b.beds3ac} />
-                <Cell value={b.beds3nac} />
-                <Cell value={b.beds4ac} />
-                <Cell value={b.beds4nac} />
-                <Cell value={b.beds6ac} />
-                <Cell value={b.beds6nac} />
-                <Cell value={b.beds8ac} />
-                <Cell value={b.beds8nac} />
-                <td className="border border-slate-700 px-2 py-1.5 text-center font-bold text-emerald-400 text-xs">{b.total.toLocaleString()}</td>
-                <td className="border border-slate-700 px-2 py-1.5 text-center text-slate-400 text-xs">{b.year}</td>
-              </tr>
-            ))}
-            <tr className="bg-slate-700/50 font-bold">
-              <td colSpan={3} className="border border-slate-600 px-3 py-2 text-right text-slate-300 text-xs font-bold">Total</td>
-              <td className="border border-slate-600 px-2 py-2 text-center text-blue-300 text-xs">533</td>
-              <td className="border border-slate-600 px-2 py-2 text-center text-blue-300 text-xs">481</td>
-              <td className="border border-slate-600 px-2 py-2 text-center text-teal-300 text-xs">3270</td>
-              <td className="border border-slate-600 px-2 py-2 text-center text-teal-300 text-xs">742</td>
-              <td className="border border-slate-600 px-2 py-2 text-center text-fuchsia-300 text-xs">2832</td>
-              <td className="border border-slate-600 px-2 py-2 text-center text-fuchsia-300 text-xs">1131</td>
-              <td className="border border-slate-600 px-2 py-2 text-center text-orange-300 text-xs">5388</td>
-              <td className="border border-slate-600 px-2 py-2 text-center text-orange-300 text-xs">1628</td>
-              <td className="border border-slate-600 px-2 py-2 text-center text-yellow-300 text-xs">4620</td>
-              <td className="border border-slate-600 px-2 py-2 text-center text-yellow-300 text-xs">1122</td>
-              <td className="border border-slate-600 px-2 py-2 text-center text-pink-300 text-xs">264</td>
-              <td className="border border-slate-600 px-2 py-2 text-center text-pink-300 text-xs">0</td>
-              <td className="border border-slate-600 px-2 py-2 text-center text-emerald-300 text-xs font-bold">22,011</td>
-              <td className="border border-slate-600 px-2 py-2"></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
 export default function CounsellingInfoPage() {
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 py-6">
+      {/* Header */}
       <div className="mb-6">
         <h1 className="text-2xl sm:text-3xl font-bold text-white">2025 Counselling Info</h1>
         <p className="text-slate-400 mt-1 text-sm">
@@ -407,65 +308,133 @@ export default function CounsellingInfoPage() {
         </p>
       </div>
 
-      {/* ── Men's Hostel ── */}
-      <section className="mb-10">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-1 h-7 rounded-full bg-blue-500" />
-          <h2 className="text-xl font-bold text-white">Men&apos;s Hostel</h2>
-        </div>
-
-        <div className="space-y-6">
-          {/* General Info */}
-          <div>
-            <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
-              <span className="w-4 h-px bg-slate-600" />General Info<span className="flex-1 h-px bg-slate-800" />
-            </h3>
-            <GeneralInfo />
-          </div>
-
-          {/* Rooms Available */}
-          <div>
-            <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
-              <span className="w-4 h-px bg-slate-600" />Rooms Available<span className="flex-1 h-px bg-slate-800" />
-            </h3>
-            <RoomsTable />
-          </div>
-        </div>
+      {/* ── Common General Info ── */}
+      <section className="mb-8">
+        <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+          <span className="w-4 h-px bg-slate-600" />General Info — Applies to Both Hostels<span className="flex-1 h-px bg-slate-800" />
+        </h2>
+        <GeneralInfo />
       </section>
 
-      {/* ── Ladies' Hostel ── */}
-      <section className="mb-6">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-1 h-7 rounded-full bg-pink-500" />
-          <h2 className="text-xl font-bold text-white">Ladies&apos; Hostel</h2>
-        </div>
+      {/* ── Divider ── */}
+      <div className="flex items-center gap-3 mb-6">
+        <div className="flex-1 h-px bg-slate-700" />
+        <span className="text-xs text-slate-500 uppercase tracking-widest">Rooms Available</span>
+        <div className="flex-1 h-px bg-slate-700" />
+      </div>
 
-        <div className="space-y-6">
-          {/* General Info */}
-          <div>
-            <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
-              <span className="w-4 h-px bg-slate-600" />General Info<span className="flex-1 h-px bg-slate-800" />
-            </h3>
-            <GeneralInfo />
+      {/* ── Side-by-side hostel columns ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        {/* Men's Hostel */}
+        <div>
+          <div className="flex items-center gap-2 mb-4">
+            <div className="w-1 h-6 rounded-full bg-blue-500" />
+            <h2 className="text-lg font-bold text-white">Men&apos;s Hostel</h2>
+            <span className="text-xs text-slate-500 ml-auto">22,011 seats · 19 blocks</span>
           </div>
-
-          {/* Rooms Available — not yet */}
-          <div>
-            <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
-              <span className="w-4 h-px bg-slate-600" />Rooms Available<span className="flex-1 h-px bg-slate-800" />
-            </h3>
-            <div className="card border-slate-700 bg-slate-900/50 text-center py-10">
-              <p className="text-2xl mb-2">🚧</p>
-              <p className="text-slate-300 font-semibold text-sm">Data not available right now</p>
-              <p className="text-slate-500 text-xs mt-1.5 max-w-xs mx-auto">
-                We don&apos;t have the Ladies&apos; Hostel STR data yet. Once we get it, we&apos;ll update it here!
-              </p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+            <div className="card text-center py-2">
+              <p className="text-xl font-bold text-blue-400">19</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">Blocks</p>
+            </div>
+            <div className="card text-center py-2">
+              <p className="text-xl font-bold text-emerald-400">22,011</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">Total Seats</p>
+            </div>
+            <div className="card text-center py-2">
+              <p className="text-sm font-bold text-fuchsia-400">AC &amp; NAC</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">Room Types</p>
+            </div>
+            <div className="card text-center py-2">
+              <p className="text-xl font-bold text-yellow-400">1–8</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">Bed Options</p>
             </div>
           </div>
+          <div className="overflow-x-auto rounded-xl border border-slate-700">
+            <table className="w-full border-collapse text-sm min-w-[700px]">
+              <thead>
+                <tr className="bg-slate-800">
+                  <th rowSpan={2} className="border border-slate-700 px-2 py-2 text-center text-slate-300 font-semibold text-xs">#</th>
+                  <th rowSpan={2} className="border border-slate-700 px-2 py-2 text-center text-slate-300 font-semibold text-xs">Block</th>
+                  <th rowSpan={2} className="border border-slate-700 px-2 py-2 text-left text-slate-300 font-semibold text-xs">Building</th>
+                  <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-blue-300 font-semibold text-xs bg-blue-950/40">1B</th>
+                  <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-teal-300 font-semibold text-xs bg-teal-950/40">2B</th>
+                  <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-fuchsia-300 font-semibold text-xs bg-fuchsia-950/40">3B</th>
+                  <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-orange-300 font-semibold text-xs bg-orange-950/40">4B</th>
+                  <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-yellow-300 font-semibold text-xs bg-yellow-950/40">6B</th>
+                  <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-pink-300 font-semibold text-xs bg-pink-950/40">8B</th>
+                  <th rowSpan={2} className="border border-slate-700 px-2 py-2 text-center text-emerald-300 font-semibold text-xs">Total</th>
+                </tr>
+                <tr className="bg-slate-800/70">
+                  <th className="border border-slate-700 px-1 py-1 text-center text-blue-400 font-medium text-[10px] bg-blue-950/20">AC</th>
+                  <th className="border border-slate-700 px-1 py-1 text-center text-blue-400 font-medium text-[10px] bg-blue-950/20">NAC</th>
+                  <th className="border border-slate-700 px-1 py-1 text-center text-teal-400 font-medium text-[10px] bg-teal-950/20">AC</th>
+                  <th className="border border-slate-700 px-1 py-1 text-center text-teal-400 font-medium text-[10px] bg-teal-950/20">NAC</th>
+                  <th className="border border-slate-700 px-1 py-1 text-center text-fuchsia-400 font-medium text-[10px] bg-fuchsia-950/20">AC</th>
+                  <th className="border border-slate-700 px-1 py-1 text-center text-fuchsia-400 font-medium text-[10px] bg-fuchsia-950/20">NAC</th>
+                  <th className="border border-slate-700 px-1 py-1 text-center text-orange-400 font-medium text-[10px] bg-orange-950/20">AC</th>
+                  <th className="border border-slate-700 px-1 py-1 text-center text-orange-400 font-medium text-[10px] bg-orange-950/20">NAC</th>
+                  <th className="border border-slate-700 px-1 py-1 text-center text-yellow-400 font-medium text-[10px] bg-yellow-950/20">AC</th>
+                  <th className="border border-slate-700 px-1 py-1 text-center text-yellow-400 font-medium text-[10px] bg-yellow-950/20">NAC</th>
+                  <th className="border border-slate-700 px-1 py-1 text-center text-pink-400 font-medium text-[10px] bg-pink-950/20">AC</th>
+                  <th className="border border-slate-700 px-1 py-1 text-center text-pink-400 font-medium text-[10px] bg-pink-950/20">NAC</th>
+                </tr>
+              </thead>
+              <tbody>
+                {blocks.map((b, i) => (
+                  <tr key={b.sno} className={i % 2 === 0 ? "bg-slate-900/60 hover:bg-slate-800/60 transition-colors" : "bg-slate-900/20 hover:bg-slate-800/40 transition-colors"}>
+                    <td className="border border-slate-700 px-1.5 py-1.5 text-center text-slate-500 text-xs">{b.sno}</td>
+                    <td className="border border-slate-700 px-1.5 py-1.5 text-center font-bold text-blue-400 text-xs">{b.block}</td>
+                    <td className="border border-slate-700 px-2 py-1.5 text-left text-slate-200 text-xs font-medium whitespace-nowrap">{b.name}</td>
+                    <Cell value={b.beds1ac} /><Cell value={b.beds1nac} />
+                    <Cell value={b.beds2ac} /><Cell value={b.beds2nac} />
+                    <Cell value={b.beds3ac} /><Cell value={b.beds3nac} />
+                    <Cell value={b.beds4ac} /><Cell value={b.beds4nac} />
+                    <Cell value={b.beds6ac} /><Cell value={b.beds6nac} />
+                    <Cell value={b.beds8ac} /><Cell value={b.beds8nac} />
+                    <td className="border border-slate-700 px-1.5 py-1.5 text-center font-bold text-emerald-400 text-xs">{b.total.toLocaleString()}</td>
+                  </tr>
+                ))}
+                <tr className="bg-slate-700/50">
+                  <td colSpan={3} className="border border-slate-600 px-2 py-2 text-right text-slate-300 text-xs font-bold">Total</td>
+                  <td className="border border-slate-600 px-1 py-2 text-center text-blue-300 text-xs">533</td>
+                  <td className="border border-slate-600 px-1 py-2 text-center text-blue-300 text-xs">481</td>
+                  <td className="border border-slate-600 px-1 py-2 text-center text-teal-300 text-xs">3270</td>
+                  <td className="border border-slate-600 px-1 py-2 text-center text-teal-300 text-xs">742</td>
+                  <td className="border border-slate-600 px-1 py-2 text-center text-fuchsia-300 text-xs">2832</td>
+                  <td className="border border-slate-600 px-1 py-2 text-center text-fuchsia-300 text-xs">1131</td>
+                  <td className="border border-slate-600 px-1 py-2 text-center text-orange-300 text-xs">5388</td>
+                  <td className="border border-slate-600 px-1 py-2 text-center text-orange-300 text-xs">1628</td>
+                  <td className="border border-slate-600 px-1 py-2 text-center text-yellow-300 text-xs">4620</td>
+                  <td className="border border-slate-600 px-1 py-2 text-center text-yellow-300 text-xs">1122</td>
+                  <td className="border border-slate-600 px-1 py-2 text-center text-pink-300 text-xs">264</td>
+                  <td className="border border-slate-600 px-1 py-2 text-center text-pink-300 text-xs">0</td>
+                  <td className="border border-slate-600 px-1 py-2 text-center text-emerald-300 text-xs font-bold">22,011</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-      </section>
 
-      <p className="text-xs text-slate-600 mt-3">
+        {/* Ladies' Hostel */}
+        <div>
+          <div className="flex items-center gap-2 mb-4">
+            <div className="w-1 h-6 rounded-full bg-pink-500" />
+            <h2 className="text-lg font-bold text-white">Ladies&apos; Hostel</h2>
+          </div>
+          <div className="card border-slate-700 bg-slate-900/50 text-center py-16 h-[calc(100%-3rem)]">
+            <p className="text-3xl mb-3">🚧</p>
+            <p className="text-slate-300 font-semibold text-sm">Data not available right now</p>
+            <p className="text-slate-500 text-xs mt-2 max-w-xs mx-auto leading-relaxed">
+              We don&apos;t have the Ladies&apos; Hostel STR data yet. Once we get it, we&apos;ll update it here!
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <p className="text-xs text-slate-600 mt-6">
         Data crowdsourced from students of VIT Vellore. Figures may change — always verify with official counselling materials.
       </p>
     </div>
