@@ -30,11 +30,9 @@ export function AdminNotificationsPanel() {
     return () => clearInterval(id);
   }, [dismissed]);
 
-  if (notifications.length === 0) return null;
-
   return (
     <div className="fixed right-0 top-1/3 z-50 flex items-start pointer-events-none">
-      {/* Collapsed tab */}
+      {/* Collapsed tab — always visible */}
       {!open && (
         <button
           onClick={() => { setOpen(true); setDismissed(false); }}
@@ -42,12 +40,14 @@ export function AdminNotificationsPanel() {
           title="Show admin notifications"
         >
           <Megaphone className="w-4 h-4" />
-          <span className="text-[10px] font-bold writing-mode-vert [writing-mode:vertical-rl] rotate-180 tracking-wide">
+          <span className="text-[10px] font-bold [writing-mode:vertical-rl] rotate-180 tracking-wide">
             ALERTS
           </span>
-          <span className="bg-fuchsia-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
-            {notifications.length}
-          </span>
+          {notifications.length > 0 && (
+            <span className="bg-fuchsia-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+              {notifications.length}
+            </span>
+          )}
           <ChevronLeft className="w-3 h-3" />
         </button>
       )}
@@ -75,18 +75,22 @@ export function AdminNotificationsPanel() {
 
           {/* Notifications list */}
           <div className="overflow-y-auto flex-1 p-3 space-y-2 scrollbar-thin scrollbar-track-slate-900 scrollbar-thumb-fuchsia-900">
-            {notifications.map((n) => (
-              <div key={n.id} className="bg-fuchsia-950/30 border border-fuchsia-900/50 rounded-lg p-3">
-                <div className="flex items-center gap-1.5 mb-1.5">
-                  <Megaphone className="w-3 h-3 text-fuchsia-400 shrink-0" />
-                  <span className="text-fuchsia-300 text-xs font-semibold">Admin Notice</span>
-                  <span className="text-slate-500 text-[10px] ml-auto shrink-0">
-                    {new Date(n.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
-                  </span>
+            {notifications.length === 0 ? (
+              <p className="text-slate-500 text-xs text-center py-4">No admin alerts at this time.</p>
+            ) : (
+              notifications.map((n) => (
+                <div key={n.id} className="bg-fuchsia-950/30 border border-fuchsia-900/50 rounded-lg p-3">
+                  <div className="flex items-center gap-1.5 mb-1.5">
+                    <Megaphone className="w-3 h-3 text-fuchsia-400 shrink-0" />
+                    <span className="text-fuchsia-300 text-xs font-semibold">Admin Notice</span>
+                    <span className="text-slate-500 text-[10px] ml-auto shrink-0">
+                      {new Date(n.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                    </span>
+                  </div>
+                  <p className="text-fuchsia-100 text-xs leading-relaxed whitespace-pre-line">{n.message}</p>
                 </div>
-                <p className="text-fuchsia-100 text-xs leading-relaxed whitespace-pre-line">{n.message}</p>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       )}
