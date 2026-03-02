@@ -62,6 +62,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       ...(body.bedsTotal !== undefined && { bedsTotal: Number(body.bedsTotal) }),
       ...(body.title !== undefined && { title: String(body.title).slice(0, 200) }),
       ...(body.description !== undefined && { description: String(body.description) }),
+      ...(body.locationDescription !== undefined && { locationDescription: String(body.locationDescription).slice(0, 200) }),
     },
   });
   return NextResponse.json(updated);

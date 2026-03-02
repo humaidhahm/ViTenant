@@ -192,6 +192,11 @@ export default async function ListingDetailPage({ params }: Props) {
                 bedsTotal={listing.bedsTotal}
                 bedsFilled={listing.bedsFilled}
                 description={listing.description}
+                locationDescription={listing.locationDescription}
+                hostelType={
+                  listing.roomConfiguration.includes("Men's Hostel") ? "Men's Hostel" :
+                  listing.roomConfiguration.includes("Ladies Hostel") ? "Ladies Hostel" : null
+                }
               />
               {/* Slot visualiser for owner */}
               <div className="card">

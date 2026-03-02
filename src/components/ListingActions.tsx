@@ -1,29 +1,100 @@
-"use client";
+﻿"use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, PauseCircle, Trash2, Check } from "lucide-react";
+import { CheckCircle2, PauseCircle, Trash2, Check, ChevronUp, ChevronDown, X } from "lucide-react";
+
+const MEN_BLOCKS = [
+  { code: "A",  name: "Albert Einstein" },
+  { code: "BX", name: "BX Block" },
+  { code: "C",  name: "Rabindranath Tagore" },
+  { code: "D",  name: "Nelson Mandela" },
+  { code: "DX", name: "Nelson Mandela (DX)" },
+  { code: "E",  name: "Sir CV Raman" },
+  { code: "F",  name: "Ramanujam" },
+  { code: "G",  name: "Socrates" },
+  { code: "H",  name: "John Kennedy" },
+  { code: "J",  name: "John Kennedy (J)" },
+  { code: "K",  name: "Dr S Radhakrishnan" },
+  { code: "L",  name: "Netaji SC Bose" },
+  { code: "M",  name: "Quaid-E-Millat" },
+  { code: "MX", name: "Quaid-E-Millat (MX)" },
+  { code: "N",  name: "Charles Darwin" },
+  { code: "P",  name: "Sardar Patel" },
+  { code: "Q",  name: "Vajpayee" },
+  { code: "R",  name: "M Karunanidhi" },
+  { code: "S",  name: "Jagdish Chandra Bose" },
+  { code: "T",  name: "Dr APJ Abdul Kalam" },
+];
+const LADIES_BLOCKS = [
+  { code: "A", name: "Block A" },
+  { code: "B", name: "Block B" },
+  { code: "C", name: "Block C" },
+  { code: "D", name: "Block D" },
+  { code: "E", name: "Block E" },
+  { code: "F", name: "Block F" },
+  { code: "H", name: "Block H" },
+  { code: "J", name: "Block J" },
+  { code: "S", name: "Block S" },
+];
+
+const ALL_CODES = [...MEN_BLOCKS, ...LADIES_BLOCKS].map(b => b.code);
+
+function parseBlockCodes(locationDescription: string | null | undefined): string[] {
+  if (!locationDescription) return [];
+  // Match "Block X" patterns where X is a known block code
+  const pattern = /[Bb]lock\s+([A-Z]{1,2}X?)/g;
+  const results: string[] = [];
+  let m;
+  while ((m = pattern.exec(locationDescription)) !== null) {
+    const code = m[1].toUpperCase();
+    if (ALL_CODES.includes(code) && !results.includes(code)) results.push(code);
+  }
+  return results;
+}
 
 interface Props {
   listingId: string;
   bedsTotal: number;
   bedsFilled: number;
   description?: string | null;
+  locationDescription?: string | null;
+  hostelType?: "Men's Hostel" | "Ladies Hostel" | null;
 }
 
 type ModalType = "markFilled" | "deactivate" | "delete" | null;
 
-export function ListingActions({ listingId, bedsTotal, bedsFilled, description }: Props) {
+export function ListingActions({ listingId, bedsTotal, bedsFilled, description, locationDescription, hostelType }: Props) {
   const [loading, setLoading] = useState(false);
   const [modal, setModal] = useState<ModalType>(null);
   const [showEdit, setShowEdit] = useState(false);
   const [editDesc, setEditDesc] = useState(description ?? "");
   const [editBedsTotal, setEditBedsTotal] = useState(bedsTotal);
   const [editBedsFilled, setEditBedsFilled] = useState(bedsFilled);
+  const [editBlocks, setEditBlocks] = useState<string[]>(() => parseBlockCodes(locationDescription));
   const router = useRouter();
   const alreadyFull = bedsFilled >= bedsTotal;
 
+  const availableBlocks = hostelType === "Men's Hostel" ? MEN_BLOCKS : hostelType === "Ladies Hostel" ? LADIES_BLOCKS : [];
+
+  function toggleEditBlock(code: string) {
+    setEditBlocks((prev) => prev.includes(code) ? prev.filter(b => b !== code) : [...prev, code]);
+  }
+  function moveEditBlock(index: number, dir: -1 | 1) {
+    const next = [...editBlocks];
+    const target = index + dir;
+    if (target < 0 || target >= next.length) return;
+    [next[index], next[target]] = [next[target], next[index]];
+    setEditBlocks(next);
+  }
+
   async function handleSaveEdit() {
     setLoading(true);
+    const locationDesc = editBlocks.length > 0
+      ? editBlocks.map(code => `Block ${code}`).join(", ")
+      : undefined;
+    const newTitle = editBlocks.length > 0 && hostelType
+      ? `${editDesc.includes("Non-AC") ? "Non-AC" : "AC"} Room â€“ Block ${editBlocks[0]} (${hostelType})`
+      : undefined;
     await fetch(`/api/listings/${listingId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -31,6 +102,8 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description }
         description: editDesc,
         bedsTotal: editBedsTotal,
         bedsFilled: Math.min(editBedsFilled, editBedsTotal),
+        ...(locationDesc !== undefined && { locationDescription: locationDesc }),
+        ...(newTitle !== undefined && { title: newTitle }),
       }),
     });
     setLoading(false);
@@ -132,9 +205,59 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description }
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"
             onClick={() => !loading && setShowEdit(false)}
           />
-          <div className="relative bg-slate-900 border border-slate-700 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+          <div className="relative bg-slate-900 border border-slate-700 rounded-2xl p-6 w-full max-w-sm shadow-2xl max-h-[90vh] overflow-y-auto">
             <h2 className="text-lg font-bold text-white mb-4">Edit Room</h2>
             <div className="space-y-4">
+              {/* Block picker */}
+              {availableBlocks.length > 0 && (
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">Blocks</label>
+                  <div className="flex flex-wrap gap-1.5 mb-2">
+                    {availableBlocks.map(({ code, name }) => {
+                      const selected = editBlocks.includes(code);
+                      return (
+                        <button
+                          key={code}
+                          type="button"
+                          onClick={() => toggleEditBlock(code)}
+                          title={name}
+                          className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all ${
+                            selected
+                              ? "bg-blue-600 border-blue-500 text-white"
+                              : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+                          }`}
+                        >
+                          {code}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {editBlocks.length > 0 && (
+                    <div className="space-y-1">
+                      {editBlocks.map((code, i) => {
+                        const info = availableBlocks.find(b => b.code === code);
+                        return (
+                          <div key={code} className="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5">
+                            <span className="text-xs text-slate-500 w-4 shrink-0">#{i + 1}</span>
+                            <span className="text-xs text-white font-semibold shrink-0">Block {code}</span>
+                            <span className="text-xs text-slate-400 flex-1 min-w-0 truncate">{info?.name}</span>
+                            <button type="button" onClick={() => moveEditBlock(i, -1)} disabled={i === 0}
+                              className="p-0.5 text-slate-400 hover:text-white disabled:opacity-30"><ChevronUp size={12} /></button>
+                            <button type="button" onClick={() => moveEditBlock(i, 1)} disabled={i === editBlocks.length - 1}
+                              className="p-0.5 text-slate-400 hover:text-white disabled:opacity-30"><ChevronDown size={12} /></button>
+                            <button type="button" onClick={() => toggleEditBlock(code)}
+                              className="p-0.5 text-slate-400 hover:text-red-400"><X size={12} /></button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                  {editBlocks.length === 0 && locationDescription && (
+                    <p className="text-xs text-slate-500 mt-1">Current: <span className="text-slate-400">{locationDescription}</span></p>
+                  )}
+                </div>
+              )}
+
               <div>
                 <label className="block text-xs text-slate-400 mb-1">Description</label>
                 <textarea
@@ -142,7 +265,7 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description }
                   onChange={(e) => setEditDesc(e.target.value)}
                   rows={4}
                   className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 resize-none"
-                  placeholder="Describe the room, house rules, what kind of flatmate you're looking for…"
+                  placeholder="Describe the room, house rules, what kind of flatmate you're looking forâ€¦"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -183,7 +306,7 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description }
                 disabled={loading}
                 className="flex-1 py-2 text-sm rounded-lg font-semibold bg-blue-600 hover:bg-blue-500 text-white transition-colors"
               >
-                {loading ? "Saving…" : "Save Changes"}
+                {loading ? "Savingâ€¦" : "Save Changes"}
               </button>
             </div>
           </div>
@@ -215,7 +338,7 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description }
                 disabled={loading}
                 className={`flex-1 py-2 text-sm rounded-lg font-semibold transition-colors ${cfg.confirmClass}`}
               >
-                {loading ? "Please wait…" : cfg.confirmLabel}
+                {loading ? "Please waitâ€¦" : cfg.confirmLabel}
               </button>
             </div>
           </div>
@@ -224,3 +347,4 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description }
     </>
   );
 }
+
