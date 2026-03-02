@@ -1,5 +1,7 @@
 import { withAuth } from "next-auth/middleware";
 
+export const runtime = "nodejs";
+
 // Protect routes — redirect to /login if not authenticated
 export default withAuth({
   pages: {
