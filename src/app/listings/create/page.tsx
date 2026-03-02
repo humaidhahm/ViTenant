@@ -2,6 +2,43 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { ChevronUp, ChevronDown, X } from "lucide-react";
+
+// Block definitions per hostel
+const MEN_BLOCKS = [
+  { code: "A",  name: "Albert Einstein" },
+  { code: "BX", name: "BX Block" },
+  { code: "C",  name: "Rabindranath Tagore" },
+  { code: "D",  name: "Nelson Mandela" },
+  { code: "DX", name: "Nelson Mandela (DX)" },
+  { code: "E",  name: "Sir CV Raman" },
+  { code: "F",  name: "Ramanujam" },
+  { code: "G",  name: "Socrates" },
+  { code: "H",  name: "John Kennedy" },
+  { code: "J",  name: "John Kennedy (J)" },
+  { code: "K",  name: "Dr S Radhakrishnan" },
+  { code: "L",  name: "Netaji SC Bose" },
+  { code: "M",  name: "Quaid-E-Millat" },
+  { code: "MX", name: "Quaid-E-Millat (MX)" },
+  { code: "N",  name: "Charles Darwin" },
+  { code: "P",  name: "Sardar Patel" },
+  { code: "Q",  name: "Vajpayee" },
+  { code: "R",  name: "M Karunanidhi" },
+  { code: "S",  name: "Jagdish Chandra Bose" },
+  { code: "T",  name: "Dr APJ Abdul Kalam" },
+];
+
+const LADIES_BLOCKS = [
+  { code: "A", name: "Block A" },
+  { code: "B", name: "Block B" },
+  { code: "C", name: "Block C" },
+  { code: "D", name: "Block D" },
+  { code: "E", name: "Block E" },
+  { code: "F", name: "Block F" },
+  { code: "H", name: "Block H" },
+  { code: "J", name: "Block J" },
+  { code: "S", name: "Block S" },
+];
 
 function genderToHostel(gender?: string | null): "Men's Hostel" | "Ladies Hostel" | null {
   if (gender === "Male") return "Men's Hostel";
@@ -17,17 +54,35 @@ export default function CreateListingPage() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [blockName, setBlockName] = useState("");
+  const [selectedBlocks, setSelectedBlocks] = useState<string[]>([]);
   const [ac, setAc] = useState<"AC" | "Non-AC" | ("")>("");
   const [hostelType, setHostelType] = useState<"Men's Hostel" | "Ladies Hostel" | "">(lockedHostel ?? "");
-
-  // Auto-select hostel type once session loads
-  useEffect(() => {
-    if (lockedHostel) setHostelType(lockedHostel);
-  }, [lockedHostel]);
   const [bedsTotal, setBedsTotal] = useState("");
   const [bedsFilled, setBedsFilled] = useState("");
   const [description, setDescription] = useState("");
+
+  useEffect(() => {
+    if (lockedHostel) setHostelType(lockedHostel);
+  }, [lockedHostel]);
+
+  // Reset selected blocks when hostel changes
+  useEffect(() => { setSelectedBlocks([]); }, [hostelType]);
+
+  const availableBlocks = hostelType === "Men's Hostel" ? MEN_BLOCKS : hostelType === "Ladies Hostel" ? LADIES_BLOCKS : [];
+
+  function toggleBlock(code: string) {
+    setSelectedBlocks((prev) =>
+      prev.includes(code) ? prev.filter((b) => b !== code) : [...prev, code]
+    );
+  }
+
+  function moveBlock(index: number, dir: -1 | 1) {
+    const next = [...selectedBlocks];
+    const target = index + dir;
+    if (target < 0 || target >= next.length) return;
+    [next[index], next[target]] = [next[target], next[index]];
+    setSelectedBlocks(next);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -36,16 +91,20 @@ export default function CreateListingPage() {
     const filled = parseInt(bedsFilled);
     if (!hostelType) { setError("Please select Men's Hostel or Ladies Hostel."); return; }
     if (!ac.trim()) { setError("Please choose AC or Non-AC."); return; }
+    if (selectedBlocks.length === 0) { setError("Please select at least one block."); return; }
     if (isNaN(total) || total < 1) { setError("Total beds must be at least 1."); return; }
     if (isNaN(filled) || filled < 0) { setError("Beds filled cannot be negative."); return; }
     if (filled > total) { setError("Beds filled cannot exceed total beds."); return; }
     if (!description.trim() || description.trim().length < 20) { setError("Description must be at least 20 characters."); return; }
+
+    const blockName = selectedBlocks.map((code) => `Block ${code}`).join(", ");
+
     setLoading(true);
     const res = await fetch("/api/listings", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        blockName: blockName.trim(),
+        blockName,
         hostelType,
         ac,
         bedsTotal: total,
@@ -104,17 +163,84 @@ export default function CreateListingPage() {
           )}
         </div>
 
-        {/* Block Name */}
+        {/* Block Picker */}
         <div>
-          <label className="label">Block Name *</label>
-          <input
-            value={blockName}
-            onChange={(e) => setBlockName(e.target.value)}
-            placeholder="e.g. S Block, Jhansi Rani Block, Albert Einstein Block, F Block"
-            className="input"
-            required
-            maxLength={120}
-          />
+          <label className="label">Block(s) *</label>
+          {!hostelType ? (
+            <p className="text-xs text-slate-500 mt-1.5">Select a hostel type first to see blocks.</p>
+          ) : (
+            <>
+              <p className="text-xs text-slate-500 mt-0.5 mb-2">
+                Click to add. Drag the order to set priority — first block is shown in the title.
+              </p>
+              {/* Block grid */}
+              <div className="flex flex-wrap gap-2">
+                {availableBlocks.map(({ code, name }) => {
+                  const selected = selectedBlocks.includes(code);
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => toggleBlock(code)}
+                      title={name}
+                      className={`px-3 py-1.5 rounded-lg text-sm font-semibold border transition-all ${
+                        selected
+                          ? "bg-blue-600 border-blue-500 text-white"
+                          : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+                      }`}
+                    >
+                      {code}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Selected ordered list */}
+              {selectedBlocks.length > 0 && (
+                <div className="mt-3 space-y-1.5">
+                  <p className="text-xs text-slate-500 font-medium">Priority order (top = most preferred):</p>
+                  {selectedBlocks.map((code, i) => {
+                    const info = availableBlocks.find((b) => b.code === code);
+                    return (
+                      <div
+                        key={code}
+                        className="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2"
+                      >
+                        <span className="text-xs text-slate-500 w-4 shrink-0">#{i + 1}</span>
+                        <span className="text-sm text-white font-semibold shrink-0">Block {code}</span>
+                        <span className="text-xs text-slate-400 flex-1 min-w-0 truncate">{info?.name}</span>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => moveBlock(i, -1)}
+                            disabled={i === 0}
+                            className="p-0.5 rounded text-slate-400 hover:text-white disabled:opacity-30 transition-colors"
+                          >
+                            <ChevronUp size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => moveBlock(i, 1)}
+                            disabled={i === selectedBlocks.length - 1}
+                            className="p-0.5 rounded text-slate-400 hover:text-white disabled:opacity-30 transition-colors"
+                          >
+                            <ChevronDown size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleBlock(code)}
+                            className="p-0.5 rounded text-slate-400 hover:text-red-400 transition-colors ml-0.5"
+                          >
+                            <X size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          )}
         </div>
 
         {/* AC / Non-AC */}
