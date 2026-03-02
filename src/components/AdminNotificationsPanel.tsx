@@ -43,7 +43,7 @@ export function AdminNotificationsPanel() {
   const totalCount = counts.requests + counts.messages + notifications.length;
 
   return (
-    <div className="fixed right-0 top-24 z-50 pointer-events-auto flex items-start">
+    <div className="fixed right-0 top-1/2 -translate-y-1/2 z-50 pointer-events-auto flex items-start">
       {/* Mobile-only toggle tab */}
       <button
         className="sm:hidden flex flex-col items-center justify-center w-7 bg-slate-800/95 border border-r-0 border-slate-700 rounded-l-lg shadow-lg h-16 backdrop-blur-sm"
