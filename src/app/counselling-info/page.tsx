@@ -238,9 +238,9 @@ function GeneralInfo() {
             { group: "G3", color: "text-fuchsia-400 border-fuchsia-800/60 bg-fuchsia-950/20", desc: "I yr B.Tech/BBA/BCA/B.Com/B.Sc/B.Arch/B.Des/M.Tech(Int)/M.Sc(Int)" },
             { group: "G4", color: "text-orange-400 border-orange-800/60 bg-orange-950/20", desc: "I yr MBA/M.Arch/M.Des/MSc/MSW · IV yr M.Tech(Int)/M.Sc(Int)" },
           ].map((g) => (
-            <div key={g.group} className={`rounded-lg border p-2 ${g.color}`}>
+            <div key={g.group} className={`rounded-lg border p-2 min-w-0 overflow-hidden ${g.color}`}>
               <p className="font-bold text-xs mb-0.5">Group {g.group}</p>
-              <p className="text-[10px] text-slate-400 leading-relaxed">{g.desc}</p>
+              <p className="text-[10px] text-slate-400 leading-relaxed break-words">{g.desc}</p>
             </div>
           ))}
         </div>
