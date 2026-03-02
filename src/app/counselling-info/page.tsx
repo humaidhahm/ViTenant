@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Clock } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "2025 Counselling Info — ViTenant",
@@ -424,7 +425,7 @@ export default function CounsellingInfoPage() {
             <h2 className="text-lg font-bold text-white">Ladies&apos; Hostel</h2>
           </div>
           <div className="card border-slate-700 bg-slate-900/50 text-center py-16 h-[calc(100%-3rem)]">
-            <p className="text-3xl mb-3">🚧</p>
+            <Clock className="w-10 h-10 text-slate-500 mb-3 mx-auto" />
             <p className="text-slate-300 font-semibold text-sm">Data not available right now</p>
             <p className="text-slate-500 text-xs mt-2 max-w-xs mx-auto leading-relaxed">
               We don&apos;t have the Ladies&apos; Hostel STR data yet. Once we get it, we&apos;ll update it here!
