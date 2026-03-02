@@ -24,6 +24,7 @@ export default async function ProfilePage() {
       isNri: true,
       bio: true,
       cgpa: true,
+      counsellingRank: true,
       aliasRegenCount: true,
     },
   });

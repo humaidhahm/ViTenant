@@ -104,7 +104,7 @@ export default async function ListingsPage({
         bedsFilled: true,
         availableFrom: true,
         createdAt: true,
-        owner: { select: { alias: true, isNri: true, cgpa: true, yearOfStudy: true } },
+        owner: { select: { alias: true, isNri: true, cgpa: true, counsellingRank: true, yearOfStudy: true } },
       },
       orderBy:
         sort === "oldest" ? { createdAt: "asc" }
@@ -328,11 +328,15 @@ export default async function ListingsPage({
                             {[,"1st","2nd","3rd","4th","5th"][listing.owner.yearOfStudy] ?? `${listing.owner.yearOfStudy}th`} Year
                           </span>
                         )}
-                        {listing.owner.cgpa != null && (
+                        {listing.owner.counsellingRank != null ? (
+                          <span className="badge bg-fuchsia-950 text-fuchsia-300 border border-fuchsia-900 text-[10px] px-1.5 py-0">
+                            Rank {listing.owner.counsellingRank}
+                          </span>
+                        ) : listing.owner.cgpa != null ? (
                           <span className="badge bg-violet-950 text-violet-300 border border-violet-900 text-[10px] px-1.5 py-0">
                             {listing.owner.cgpa.toFixed(2)} GPA
                           </span>
-                        )}
+                        ) : null}
                       </div>
                       {/* Bio intentionally not shown in panel view */}
                     </div>

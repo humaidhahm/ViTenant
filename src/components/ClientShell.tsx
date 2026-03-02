@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import React from "react";
 import { usePathname } from "next/navigation";
 import { CgpaPromptModal } from "@/components/CgpaPromptModal";
+import { CounsellingRankPromptModal } from "@/components/CounsellingRankPromptModal";
 import { AdminNotificationsPanel } from "@/components/AdminNotificationsPanel";
 
 const ClickSpark = dynamic(() => import("@/components/ClickSpark"), { ssr: false });
@@ -22,6 +23,7 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
         <div className={!isLandingPage ? "sm:pr-64" : ""}>{children}</div>
       )}
       <CgpaPromptModal />
+      <CounsellingRankPromptModal />
       {!isLandingPage && <AdminNotificationsPanel />}
     </>
   );

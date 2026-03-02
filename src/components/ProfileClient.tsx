@@ -13,6 +13,7 @@ export interface UserProfile {
   isNri: boolean;
   bio: string | null;
   cgpa: number | null;
+  counsellingRank: number | null;
   aliasRegenCount: number;
 }
 
@@ -31,6 +32,7 @@ export function ProfileClient({ initialProfile, userEmail }: ProfileClientProps)
     isNri: initialProfile.isNri ?? false,
     bio: initialProfile.bio ?? "",
     cgpa: initialProfile.cgpa != null ? String(initialProfile.cgpa) : "",
+    counsellingRank: initialProfile.counsellingRank != null ? String(initialProfile.counsellingRank) : "",
   });
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -49,6 +51,7 @@ export function ProfileClient({ initialProfile, userEmail }: ProfileClientProps)
       body: JSON.stringify({
         ...form,
         cgpa: form.cgpa !== "" ? Number(form.cgpa) : null,
+        counsellingRank: form.counsellingRank !== "" ? Number(form.counsellingRank) : null,
       }),
     });
     setSaving(false);
@@ -63,6 +66,7 @@ export function ProfileClient({ initialProfile, userEmail }: ProfileClientProps)
         isNri: data.isNri ?? prev.isNri,
         bio: data.bio ?? null,
         cgpa: data.cgpa ?? null,
+        counsellingRank: data.counsellingRank ?? null,
       }));
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
@@ -258,7 +262,23 @@ export function ProfileClient({ initialProfile, userEmail }: ProfileClientProps)
                 className="input"
               />
               <p className="text-xs text-slate-500 mt-1">
-                Shown as a flair on your listings in the browse page.
+                Shown as a flair on listings if no counselling rank is set.
+              </p>
+            </div>
+
+            <div>
+              <label className="label">2025 Counselling Rank <span className="text-slate-500 font-normal">(optional)</span></label>
+              <input
+                type="number"
+                min="1"
+                step="1"
+                value={form.counsellingRank}
+                onChange={(e) => setForm({ ...form, counsellingRank: e.target.value })}
+                placeholder="e.g. 342"
+                className="input"
+              />
+              <p className="text-xs text-slate-500 mt-1">
+                Your 2025 hostel counselling rank. Shown instead of CGPA on listings.
               </p>
             </div>
 

@@ -28,6 +28,7 @@ model User {
   isNri         Boolean   @default(false)
   bio           String?
   cgpa          Float?
+  counsellingRank Int?
   createdAt     DateTime  @default(now())
   verified      Boolean   @default(false)
   isBlocked     Boolean   @default(false)

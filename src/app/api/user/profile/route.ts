@@ -20,6 +20,7 @@ export async function GET() {
       isNri: true,
       bio: true,
       cgpa: true,
+      counsellingRank: true,
       createdAt: true,
       aliasRegenCount: true,
     },
@@ -37,7 +38,7 @@ export async function PATCH(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
   }
-  const { gender, yearOfStudy, branch, isNri, bio, cgpa, regenAlias, customAlias } = body;
+  const { gender, yearOfStudy, branch, isNri, bio, cgpa, counsellingRank, regenAlias, customAlias } = body;
 
   if (regenAlias) {
     const user = await prisma.user.findUnique({ where: { id: session.user.id } });
@@ -90,6 +91,12 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: "CGPA must be between 0 and 10." }, { status: 400 });
   }
 
+  if (counsellingRank !== undefined && counsellingRank !== null && counsellingRank !== "") {
+    const v = Number(counsellingRank);
+    if (!Number.isInteger(v) || v < 1)
+      return NextResponse.json({ error: "Counselling rank must be a positive integer." }, { status: 400 });
+  }
+
   const updated = await prisma.user.update({
     where: { id: session.user.id },
     data: {
@@ -98,6 +105,7 @@ export async function PATCH(req: NextRequest) {
       ...(branch !== undefined && { branch }),
       ...(isNri !== undefined && { isNri }),
       ...(bio !== undefined && { bio: String(bio) }),
+      ...(counsellingRank !== undefined && { counsellingRank: counsellingRank === null || counsellingRank === "" ? null : Number(counsellingRank) }),
       ...(cgpa !== undefined && { cgpa: cgpa === "" || cgpa === null ? null : Number(cgpa) }),
     },
     select: {
