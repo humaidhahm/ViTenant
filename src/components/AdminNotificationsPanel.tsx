@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Megaphone, ClipboardList, MessageCircle } from "lucide-react";
+import { Megaphone, ClipboardList, MessageCircle, Bell, X } from "lucide-react";
 import Link from "next/link";
 
 interface AdminNotification {
@@ -17,6 +17,7 @@ interface AlertCounts {
 export function AdminNotificationsPanel() {
   const [notifications, setNotifications] = useState<AdminNotification[]>([]);
   const [counts, setCounts] = useState<AlertCounts>({ requests: 0, messages: 0 });
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -42,8 +43,29 @@ export function AdminNotificationsPanel() {
   const totalCount = counts.requests + counts.messages + notifications.length;
 
   return (
-    <div className="fixed right-0 top-24 z-50 pointer-events-auto hidden sm:block">
-      <div className="w-64 bg-slate-900/95 border border-slate-700 border-r-0 rounded-l-xl shadow-2xl backdrop-blur-sm max-h-[70vh] flex flex-col">
+    <div className="fixed right-0 top-24 z-50 pointer-events-auto flex items-start">
+      {/* Mobile-only toggle tab */}
+      <button
+        className="sm:hidden flex flex-col items-center justify-center w-7 bg-slate-800/95 border border-r-0 border-slate-700 rounded-l-lg shadow-lg h-16 backdrop-blur-sm"
+        onClick={() => setMobileOpen((o) => !o)}
+        aria-label="Toggle notifications"
+      >
+        {mobileOpen ? (
+          <X className="w-3.5 h-3.5 text-slate-400" />
+        ) : (
+          <>
+            <Bell className="w-3.5 h-3.5 text-slate-300" />
+            {totalCount > 0 && (
+              <span className="bg-red-500 text-white text-[8px] font-bold rounded-full w-4 h-4 flex items-center justify-center mt-1 leading-none">
+                {totalCount > 9 ? "9+" : totalCount}
+              </span>
+            )}
+          </>
+        )}
+      </button>
+
+      {/* Panel — always visible on desktop, toggle-controlled on mobile */}
+      <div className={`w-64 bg-slate-900/95 border border-slate-700 border-r-0 rounded-l-xl shadow-2xl backdrop-blur-sm max-h-[70vh] flex-col ${mobileOpen ? "flex" : "hidden"} sm:flex`}>
         {/* Header */}
         <div className="flex items-center gap-2 px-3 py-2.5 border-b border-slate-700/60 bg-slate-800/60 rounded-tl-xl shrink-0">
           <span className="text-slate-200 font-semibold text-xs">Notifications</span>
