@@ -352,7 +352,7 @@ export default function CounsellingInfoPage() {
               <div className="flex gap-2 text-xs"><span className="text-orange-400 font-bold shrink-0 w-24">Mar 6, 2026</span><span className="text-slate-300">NRI &amp; Foreign category students</span></div>
               <div className="flex gap-2 text-xs"><span className="text-emerald-400 font-bold shrink-0 w-24">Mar 7–8, 2026</span><span className="text-slate-300">Indian category (GP1, GP2, GP3) students</span></div>
             </div>
-            <p className="text-xs text-slate-500 mt-2">Senior blocks: <span className="font-mono text-slate-400">MHA MHB MHBX MHC MHD MHDX MHE MHF MHG MHH MHJ MHK MHL MHM MHT MHR</span></p>
+            <p className="text-xs text-slate-500 mt-2">Senior blocks: <span className="font-mono text-slate-400">A B BX C D DX E F G H J K L M T R</span></p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
             <div className="card text-center py-2">
