@@ -166,7 +166,7 @@ export default async function DashboardPage() {
                       <span className="text-green-400 text-xs font-semibold">Confirmed slot</span>
                     </div>
                     <p className="text-white font-medium text-sm mt-1">{l.title}</p>
-                    <p className="text-slate-400 text-xs mt-0.5">{l.locationDescription} &middot; Posted by {l.owner.alias}</p>
+                    <p className="text-slate-400 text-xs mt-0.5">{l.locationDescription?.split(", ").join(" > ")} &middot; Posted by {l.owner.alias}</p>
                   </div>
                   <div className="text-right shrink-0 ml-4">
                     <div className="flex gap-1 justify-end mb-1">
@@ -246,7 +246,7 @@ export default async function DashboardPage() {
                         ))}
                       </div>
                     )}
-                    <p className="text-slate-500 text-xs mt-1">{l.locationDescription}</p>
+                    <p className="text-slate-500 text-xs mt-1">{l.locationDescription?.split(", ").join(" > ")}</p>
                   </div>
                 );
               })}

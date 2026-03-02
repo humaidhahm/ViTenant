@@ -270,7 +270,7 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description, 
                     </div>
                   )}
                   {editBlocks.length === 0 && locationDescription && (
-                    <p className="text-xs text-slate-500 mt-1">Current: <span className="text-slate-400">{locationDescription}</span></p>
+                    <p className="text-xs text-slate-500 mt-1">Current: <span className="text-slate-400">{locationDescription?.split(", ").join(" > ")}</span></p>
                   )}
                 </div>
               )}

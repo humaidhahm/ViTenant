@@ -153,7 +153,7 @@ export default async function ListingDetailPage({ params }: Props) {
             </div>
             <div className="mt-4 pt-4 border-t border-slate-800 flex items-start gap-2 text-slate-300">
               <MapPin className="w-4 h-4 text-slate-400 mt-0.5 shrink-0" />
-              <p>{listing.locationDescription}</p>
+              <p>{listing.locationDescription?.split(", ").join(" > ")}</p>
             </div>
           </div>
         </div>

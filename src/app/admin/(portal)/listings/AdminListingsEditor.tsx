@@ -243,7 +243,7 @@ export function AdminListingsEditor({ listings }: { listings: Listing[] }) {
                     {l.bedsFilled}/{l.bedsTotal} beds
                     {" · "}
                     <span className={l.locationDescription ? "text-slate-300" : "text-red-400"}>
-                      {l.locationDescription ?? "no location"}
+                      {(l.locationDescription ?? "no location").split(", ").join(" > ")}
                     </span>
                   </p>
                 </div>

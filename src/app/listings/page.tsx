@@ -307,7 +307,7 @@ export default async function ListingsPage({
 
                   <div className="space-y-1.5 text-sm text-slate-400">
                     <div className="flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 shrink-0" /> {listing.locationDescription}
+                      <MapPin className="w-3.5 h-3.5 shrink-0" /> {listing.locationDescription?.split(", ").join(" > ")}
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Calendar className="w-3.5 h-3.5 shrink-0" /> Available from{" "}
