@@ -7,8 +7,7 @@ import {
   Shirt,
   Zap,
   CheckCircle2,
-  XCircle,
-  ExternalLink,
+  XCircle
   Users,
   Info,
   IndianRupee,
@@ -27,7 +26,6 @@ type HostelBlock = {
   chotaDhobi: boolean;
   mess: string | null;
   note?: string;
-  hostelDekhoUrl?: string;
   pricing?: BedOption[];
 };
 
@@ -37,25 +35,21 @@ const BLOCKS: HostelBlock[] = [
     code: "A", fullName: "Albert Einstein Block", gender: "men",
     acType: "AC", bedTypes: [2, 3], bunker: "Bunker", chotaDhobi: false,
     mess: null,
-    hostelDekhoUrl: "https://hosteldekho.app",
   },
   {
     code: "B", fullName: "Swami Vivekananda Block", gender: "men",
     acType: "AC & Non-AC", bedTypes: [3], bunker: "Bunker", chotaDhobi: false,
     mess: null,
-    hostelDekhoUrl: "https://hosteldekho.app/hostel/6031d38a-3dd6-4690-9547-2f2a88a5913e",
   },
   {
     code: "BX", fullName: "Swami Vivekananda Block (B Annex)", gender: "men",
     acType: "AC & Non-AC", bedTypes: [4, 6], bunker: "Bunker", chotaDhobi: false,
     mess: null,
-    hostelDekhoUrl: "https://hosteldekho.app/hostel/41c23290-762d-4846-acb2-a1d861c42975",
   },
   {
     code: "C", fullName: "Rabindranath Tagore Block", gender: "men",
     acType: "Non-AC", bedTypes: [2, 4], bunker: "Bunker", chotaDhobi: true,
     mess: "SELVIS CATERING PVT. LTD. (Non-Veg & Special)",
-    hostelDekhoUrl: "https://hosteldekho.app/hostel/7ad13a86-e478-42d0-bdcb-26faeb2a6577",
     pricing: [
       { beds: 2, priceINR: { veg: 131100, nonVeg: 140600, special: 152500 } },
       { beds: 4, priceINR: { veg: 117500, nonVeg: 127000, special: 138900 } },
@@ -65,13 +59,11 @@ const BLOCKS: HostelBlock[] = [
     code: "D", fullName: "Nelson Mandela Block", gender: "men",
     acType: "AC & Non-AC", bedTypes: [3, 4], bunker: "Bunker", chotaDhobi: false,
     mess: null,
-    hostelDekhoUrl: "https://hosteldekho.app",
   },
   {
     code: "DX", fullName: "Nelson Mandela Block (D Annex)", gender: "men",
     acType: "AC & Non-AC", bedTypes: [3, 4], bunker: "Bunker", chotaDhobi: false,
     mess: null,
-    hostelDekhoUrl: "https://hosteldekho.app/hostel/c8c3a2c8-f4d5-4eb8-93b0-41ce6a895504",
     pricing: [
       { beds: 3, priceINR: { veg: 158200, nonVeg: 167700, special: 179600 } },
       { beds: 4, priceINR: { veg: 145300, nonVeg: 154800, special: 166700 } },
@@ -82,7 +74,6 @@ const BLOCKS: HostelBlock[] = [
     acType: "Non-AC", bedTypes: [2], bunker: "Non-Bunker", chotaDhobi: true,
     mess: null,
     note: "No in-block mess. Students assigned to nearby blocks.",
-    hostelDekhoUrl: "https://hosteldekho.app/hostel/20e5f869-942d-4797-a03c-c3c88059c51f",
     pricing: [
       { beds: 2, priceINR: { veg: 131100, nonVeg: 140600, special: 152500 } },
     ],
@@ -91,7 +82,6 @@ const BLOCKS: HostelBlock[] = [
     code: "F", fullName: "Ramanujam Block", gender: "men",
     acType: "AC", bedTypes: [2, 4, 6], bunker: "Bunker", chotaDhobi: true,
     mess: "GRACE CATERERS (Veg & Special) + ANNAI ARAVINDHAR CATERERS (Non-Veg)",
-    hostelDekhoUrl: "https://hosteldekho.app/hostel/1a51fe62-c3f5-4219-b069-a95ddbb9f6c1",
     pricing: [
       { beds: 2, priceINR: { veg: 165000, nonVeg: 174500, special: 186400 } },
       { beds: 4, priceINR: { veg: 145300, nonVeg: 154800, special: 166700 } },
@@ -102,7 +92,6 @@ const BLOCKS: HostelBlock[] = [
     code: "G", fullName: "Socrates Block", gender: "men",
     acType: "AC & Non-AC", bedTypes: [1, 4], bunker: "Bunker", chotaDhobi: true,
     mess: "RSM CATERERS (Veg & Special)",
-    hostelDekhoUrl: "https://hosteldekho.app/hostel/091e0b55-4be7-4c82-86bd-ff03d893d4ea",
     pricing: [
       { beds: 1, priceINR: { veg: 198900, nonVeg: 208400, special: 220300 } },
       { beds: 4, priceINR: { veg: 145300, nonVeg: 154800, special: 166700 } },
@@ -112,7 +101,6 @@ const BLOCKS: HostelBlock[] = [
     code: "H", fullName: "John F. Kennedy Block", gender: "men",
     acType: "AC & Non-AC", bedTypes: [1, 3, 6], bunker: "Non-Bunker", chotaDhobi: false,
     mess: null,
-    hostelDekhoUrl: "https://hosteldekho.app/hostel/d49f7042-7892-459a-91c0-275f7bf56d2c",
     pricing: [
       { beds: 1, priceINR: { veg: 198900, nonVeg: 208400, special: 220300 } },
       { beds: 3, priceINR: { veg: 158200, nonVeg: 167700, special: 179600 } },
@@ -123,13 +111,11 @@ const BLOCKS: HostelBlock[] = [
     code: "J", fullName: "John F. Kennedy Block (J Wing)", gender: "men",
     acType: "AC", bedTypes: [2, 3], bunker: "Non-Bunker", chotaDhobi: false,
     mess: null,
-    hostelDekhoUrl: "https://hosteldekho.app",
   },
   {
     code: "K", fullName: "Dr. Sarvepalli Radhakrishnan Block", gender: "men",
     acType: "AC", bedTypes: [4, 6], bunker: "Bunker", chotaDhobi: false,
     mess: "ZENITH MESS (Veg, Non-Veg & Special)",
-    hostelDekhoUrl: "https://hosteldekho.app/hostel/0a50bd30-39e0-4ca1-bf76-e31208392976",
     pricing: [
       { beds: 4, priceINR: { veg: 145300, nonVeg: 154800, special: 166700 } },
       { beds: 6, priceINR: { veg: 136800, nonVeg: 146300, special: 158200 } },
@@ -139,7 +125,6 @@ const BLOCKS: HostelBlock[] = [
     code: "L", fullName: "Netaji Subhas Chandra Bose Block", gender: "men",
     acType: "AC", bedTypes: [2, 3, 4, 6], bunker: "Non-Bunker", chotaDhobi: true,
     mess: "SHREE RAJA RAJESHWARI CATERING (Veg, Non-Veg & Special)",
-    hostelDekhoUrl: "https://hosteldekho.app/hostel/a093249a-9b93-443b-b5fc-bfec9ba583c0",
     pricing: [
       { beds: 2, priceINR: { veg: 165000, nonVeg: 174500, special: 186400 } },
       { beds: 3, priceINR: { veg: 158200, nonVeg: 167700, special: 179600 } },
@@ -151,7 +136,6 @@ const BLOCKS: HostelBlock[] = [
     code: "M", fullName: "Quaid-E-Millat Muhammad Ismail Block", gender: "men",
     acType: "AC", bedTypes: [2, 3, 6], bunker: "Both", chotaDhobi: true,
     mess: "DARLING Mess (located in P Block)",
-    hostelDekhoUrl: "https://hosteldekho.app/hostel/60a95663-cfe8-474b-9b62-af5397a4ca1e",
     pricing: [
       { beds: 2, priceINR: { veg: 165000, nonVeg: 174500, special: 186400 } },
       { beds: 3, priceINR: { veg: 158200, nonVeg: 167700, special: 179600 } },
@@ -163,7 +147,6 @@ const BLOCKS: HostelBlock[] = [
     acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: false,
     mess: "FUSION FOODS CATERING PVT. LTD. (Special Mess)",
     note: "Premium block — higher pricing than standard AC blocks.",
-    hostelDekhoUrl: "https://hosteldekho.app/hostel/74a94941-d3d9-4b3c-a128-b537f2d189f8",
     pricing: [
       { beds: 2, priceINR: { veg: 223600, nonVeg: 233100, special: 245000 } },
       { beds: 3, priceINR: { veg: 210300, nonVeg: 219800, special: 231700 } },
@@ -174,7 +157,6 @@ const BLOCKS: HostelBlock[] = [
     code: "T", fullName: "Jagdish Chandra Bose Block", gender: "men",
     acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: true,
     mess: null,
-    hostelDekhoUrl: "https://hosteldekho.app/hostel/7d26f4fc-8e63-407e-9706-8105a26114c7",
     pricing: [
       { beds: 2, priceINR: { veg: 165000, nonVeg: 174500, special: 186400 } },
       { beds: 3, priceINR: { veg: 158200, nonVeg: 167700, special: 179600 } },
@@ -186,55 +168,46 @@ const BLOCKS: HostelBlock[] = [
     code: "A", fullName: "A Block (Ladies)", gender: "ladies",
     acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: true,
     mess: null,
-    hostelDekhoUrl: "https://hosteldekho.app",
   },
   {
     code: "B", fullName: "B Block (Ladies)", gender: "ladies",
     acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: true,
     mess: null,
-    hostelDekhoUrl: "https://hosteldekho.app",
   },
   {
     code: "C", fullName: "C Block (Ladies)", gender: "ladies",
     acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: true,
     mess: null,
-    hostelDekhoUrl: "https://hosteldekho.app",
   },
   {
     code: "D", fullName: "D Block (Ladies)", gender: "ladies",
     acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: true,
     mess: null,
-    hostelDekhoUrl: "https://hosteldekho.app",
   },
   {
     code: "E", fullName: "E Block (Ladies)", gender: "ladies",
     acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: true,
     mess: null,
-    hostelDekhoUrl: "https://hosteldekho.app",
   },
   {
     code: "F", fullName: "F Block (Ladies)", gender: "ladies",
     acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: true,
     mess: null,
-    hostelDekhoUrl: "https://hosteldekho.app",
   },
   {
     code: "H", fullName: "H Block (Ladies)", gender: "ladies",
     acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: true,
     mess: null,
-    hostelDekhoUrl: "https://hosteldekho.app",
   },
   {
     code: "J", fullName: "J Block (Ladies)", gender: "ladies",
     acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: true,
     mess: null,
-    hostelDekhoUrl: "https://hosteldekho.app",
   },
   {
     code: "S", fullName: "Abdul Kalam Block", gender: "ladies",
     acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: true,
     mess: null,
-    hostelDekhoUrl: "https://hosteldekho.app/hostel/3aaea435-5231-4006-820d-60c64a0b1e24",
     pricing: [
       { beds: 2, priceINR: { veg: 165000, nonVeg: 174500, special: 186400 } },
       { beds: 3, priceINR: { veg: 158200, nonVeg: 167700, special: 179600 } },
