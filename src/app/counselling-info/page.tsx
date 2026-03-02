@@ -203,37 +203,123 @@ function Cell({ value }: { value: number | null }) {
   return <td className="border border-slate-700 px-2 py-1.5 text-center text-slate-200 text-xs font-medium">{value}</td>;
 }
 
-export default function CounsellingInfoPage() {
+function GeneralInfo() {
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 py-6">
-      <div className="mb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold text-white">2025 Counselling Info</h1>
-        <p className="text-slate-400 mt-1 text-sm">
-          Blockwise STR — Men&apos;s Hostel, VIT Chennai. Room capacity data to help with counselling seat selection.
+    <div className="space-y-4">
+      {/* Key dates */}
+      <div className="card border-blue-900/50 bg-blue-950/10">
+        <h4 className="text-sm font-bold text-blue-300 mb-3">Key Dates &amp; Process</h4>
+        <ul className="space-y-2 text-sm text-slate-300">
+          <li className="flex gap-2"><span className="text-blue-400 font-bold shrink-0">May 4, 2026</span> — View allotted room type &amp; fee payment opens on VTOP at 2:30 PM</li>
+          <li className="flex gap-2"><span className="text-pink-400 font-bold shrink-0">May 9, 2026</span> — Deadline to select preferred mess</li>
+          <li className="flex gap-2"><span className="text-yellow-400 font-bold shrink-0">Jul 3, 2026</span> — Deadline to complete fee payment &amp; generate receipt</li>
+          <li className="flex gap-2"><span className="text-emerald-400 font-bold shrink-0">Mar 6, 2026</span> — Working day; students attending counselling get OD for their scheduled slot &amp; the subsequent slot</li>
+        </ul>
+      </div>
+
+      {/* Categories */}
+      <div className="card border-slate-700">
+        <h4 className="text-sm font-bold text-slate-200 mb-2">Category Groups</h4>
+        <p className="text-xs text-slate-400 mb-2">
+          <span className="text-orange-300 font-semibold">NRI 1, 2 &amp; 3</span> — for NRI &amp; foreign category students &nbsp;|&nbsp;
+          <span className="text-emerald-300 font-semibold">GP 1, 2, 3 &amp; 4</span> — for Indian category students
+        </p>
+        <p className="text-xs text-slate-400">
+          Blocks allotted for <span className="text-white font-semibold">senior students (2026–27)</span>: A, B, C, D, E, F, H, J &amp; S
         </p>
       </div>
 
+      {/* NCGPA */}
+      <div className="card border-fuchsia-900/50 bg-fuchsia-950/10">
+        <h4 className="text-sm font-bold text-fuchsia-300 mb-2">NCGPA Based Ranking</h4>
+        <p className="text-xs text-slate-400 mb-2">Room reservations are solely based on Normalised CGPA Ranking.</p>
+        <div className="bg-slate-800 rounded-lg px-4 py-2.5 text-center">
+          <span className="text-sm font-mono font-bold text-white">NCGPA = CGPA × (GROUP TOPPER CGPA / BRANCH TOPPER CGPA)</span>
+        </div>
+      </div>
+
+      {/* Hostel allotment groups */}
+      <div className="card border-slate-700">
+        <h4 className="text-sm font-bold text-slate-200 mb-3">Hostel Room Allotment Policy (2026–27)</h4>
+        <div className="grid sm:grid-cols-2 gap-3">
+          {[
+            {
+              group: "Group I (G1)", color: "text-blue-400 border-blue-800 bg-blue-950/20",
+              items: [
+                "III Year — B.Des, B.Tech, M.Tech (Int.) & M.Sc. (Int.)",
+                "II Year — BBA, BCA, B.Com & B.Sc.",
+                "III Year — B.Arch",
+              ],
+            },
+            {
+              group: "Group II (G2)", color: "text-teal-400 border-teal-800 bg-teal-950/20",
+              items: [
+                "II Year — B.Tech, B.Arch, B.Sc (Agri), B.Des, M.Tech (Int.) & M.Sc. (Int.)",
+              ],
+            },
+            {
+              group: "Group III (G3)", color: "text-fuchsia-400 border-fuchsia-800 bg-fuchsia-950/20",
+              items: [
+                "I Year — BBA, BCA, B.Com, B.Sc, B.Arch, B.Des, B.Tech & B.Sc (Agri)",
+                "I Year — M.Tech (Int.) & M.Sc. (Int.)",
+              ],
+            },
+            {
+              group: "Group IV (G4)", color: "text-orange-400 border-orange-800 bg-orange-950/20",
+              items: [
+                "I Year — M.Arch, MBA, M.Des, MSc, MSW",
+                "IV Year — M.Tech (Int.) & M.Sc. (Int.)",
+              ],
+            },
+          ].map((g) => (
+            <div key={g.group} className={`rounded-lg border p-3 ${g.color}`}>
+              <p className="font-bold text-xs mb-1.5">{g.group}</p>
+              <ul className="space-y-1">
+                {g.items.map((item, i) => (
+                  <li key={i} className="text-xs text-slate-300 flex gap-1.5"><span className="text-slate-500 shrink-0">{i + 1}.</span>{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Counselling Process */}
+      <div className="card border-slate-700">
+        <h4 className="text-sm font-bold text-slate-200 mb-2">Counselling Process Guidelines</h4>
+        <ul className="space-y-1.5 text-xs text-slate-400">
+          <li className="flex gap-2"><span className="text-emerald-500 shrink-0">•</span>NCGPA rank and slot timings will be available in the student&apos;s login portal one day prior to the counselling date</li>
+          <li className="flex gap-2"><span className="text-emerald-500 shrink-0">•</span>Room vacancy details will be displayed on screen at Anna Auditorium during the counselling session</li>
+          <li className="flex gap-2"><span className="text-emerald-500 shrink-0">•</span>Room check-in will only be permitted after fee payment is successfully completed</li>
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function RoomsTable() {
+  return (
+    <div className="space-y-4">
       {/* Summary cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-        <div className="card text-center">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="card text-center py-3">
           <p className="text-2xl font-bold text-blue-400">19</p>
           <p className="text-xs text-slate-400 mt-1">Blocks</p>
         </div>
-        <div className="card text-center">
+        <div className="card text-center py-3">
           <p className="text-2xl font-bold text-emerald-400">22,011</p>
           <p className="text-xs text-slate-400 mt-1">Total Seats</p>
         </div>
-        <div className="card text-center">
-          <p className="text-2xl font-bold text-fuchsia-400">AC &amp; Non-AC</p>
+        <div className="card text-center py-3">
+          <p className="text-2xl font-bold text-fuchsia-400">AC &amp; NAC</p>
           <p className="text-xs text-slate-400 mt-1">Room Types</p>
         </div>
-        <div className="card text-center">
+        <div className="card text-center py-3">
           <p className="text-2xl font-bold text-yellow-400">1–8</p>
           <p className="text-xs text-slate-400 mt-1">Bed Options</p>
         </div>
       </div>
 
-      {/* Table — horizontally scrollable on small screens */}
       <div className="overflow-x-auto rounded-xl border border-slate-700">
         <table className="w-full border-collapse text-sm min-w-[900px]">
           <thead>
@@ -248,7 +334,7 @@ export default function CounsellingInfoPage() {
               <th colSpan={2} className="border border-slate-700 px-2 py-2 text-center text-yellow-300 font-semibold text-xs bg-yellow-950/40">6 Bed</th>
               <th colSpan={2} className="border border-slate-700 px-2 py-2 text-center text-pink-300 font-semibold text-xs bg-pink-950/40">8 Bed</th>
               <th rowSpan={2} className="border border-slate-700 px-3 py-2 text-center text-emerald-300 font-semibold text-xs w-16">Total</th>
-              <th rowSpan={2} className="border border-slate-700 px-3 py-2 text-center text-slate-300 font-semibold text-xs w-20">Year of Completion</th>
+              <th rowSpan={2} className="border border-slate-700 px-3 py-2 text-center text-slate-300 font-semibold text-xs w-20">Year</th>
             </tr>
             <tr className="bg-slate-800/70">
               <th className="border border-slate-700 px-2 py-1.5 text-center text-blue-400 font-medium text-xs bg-blue-950/20">AC</th>
@@ -287,7 +373,6 @@ export default function CounsellingInfoPage() {
                 <td className="border border-slate-700 px-2 py-1.5 text-center text-slate-400 text-xs">{b.year}</td>
               </tr>
             ))}
-            {/* Totals row */}
             <tr className="bg-slate-700/50 font-bold">
               <td colSpan={3} className="border border-slate-600 px-3 py-2 text-right text-slate-300 text-xs font-bold">Total</td>
               <td className="border border-slate-600 px-2 py-2 text-center text-blue-300 text-xs">533</td>
@@ -308,6 +393,77 @@ export default function CounsellingInfoPage() {
           </tbody>
         </table>
       </div>
+    </div>
+  );
+}
+
+export default function CounsellingInfoPage() {
+  return (
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 py-6">
+      <div className="mb-6">
+        <h1 className="text-2xl sm:text-3xl font-bold text-white">2025 Counselling Info</h1>
+        <p className="text-slate-400 mt-1 text-sm">
+          VIT Vellore hostel allotment info for the 2026–27 academic year. Crowdsourced from students.
+        </p>
+      </div>
+
+      {/* ── Men's Hostel ── */}
+      <section className="mb-10">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-1 h-7 rounded-full bg-blue-500" />
+          <h2 className="text-xl font-bold text-white">Men&apos;s Hostel</h2>
+        </div>
+
+        <div className="space-y-6">
+          {/* General Info */}
+          <div>
+            <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span className="w-4 h-px bg-slate-600" />General Info<span className="flex-1 h-px bg-slate-800" />
+            </h3>
+            <GeneralInfo />
+          </div>
+
+          {/* Rooms Available */}
+          <div>
+            <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span className="w-4 h-px bg-slate-600" />Rooms Available<span className="flex-1 h-px bg-slate-800" />
+            </h3>
+            <RoomsTable />
+          </div>
+        </div>
+      </section>
+
+      {/* ── Ladies' Hostel ── */}
+      <section className="mb-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-1 h-7 rounded-full bg-pink-500" />
+          <h2 className="text-xl font-bold text-white">Ladies&apos; Hostel</h2>
+        </div>
+
+        <div className="space-y-6">
+          {/* General Info */}
+          <div>
+            <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span className="w-4 h-px bg-slate-600" />General Info<span className="flex-1 h-px bg-slate-800" />
+            </h3>
+            <GeneralInfo />
+          </div>
+
+          {/* Rooms Available — not yet */}
+          <div>
+            <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span className="w-4 h-px bg-slate-600" />Rooms Available<span className="flex-1 h-px bg-slate-800" />
+            </h3>
+            <div className="card border-slate-700 bg-slate-900/50 text-center py-10">
+              <p className="text-2xl mb-2">🚧</p>
+              <p className="text-slate-300 font-semibold text-sm">Data not available right now</p>
+              <p className="text-slate-500 text-xs mt-1.5 max-w-xs mx-auto">
+                We don&apos;t have the Ladies&apos; Hostel STR data yet. Once we get it, we&apos;ll update it here!
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <p className="text-xs text-slate-600 mt-3">
         Data crowdsourced from students of VIT Vellore. Figures may change — always verify with official counselling materials.
