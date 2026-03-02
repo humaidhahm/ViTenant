@@ -317,7 +317,7 @@ export default function CounsellingInfoPage() {
       <div className="mb-6">
         <h1 className="text-2xl sm:text-3xl font-bold text-white">2026 Counselling Info</h1>
         <p className="text-slate-400 mt-1 text-sm">
-          VIT Vellore hostel allotment info for the 2026–27 academic year. Crowdsourced from students.
+          VIT Vellore hostel allotment info for the 2026–27 academic year.
         </p>
       </div>
 
@@ -475,7 +475,7 @@ export default function CounsellingInfoPage() {
       </div>
 
       <p className="text-xs text-slate-600 mt-6">
-        Data crowdsourced from students of VIT Vellore. Figures may change — always verify with official counselling materials.
+        Figures may change — always verify with official counselling materials.
       </p>
     </div>
   );
