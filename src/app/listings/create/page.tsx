@@ -64,7 +64,7 @@ export default function CreateListingPage() {
   }
 
   return (
-    <div className="max-w-lg mx-auto px-4 py-10">
+    <div className="max-w-lg mx-auto px-4 pt-14 pb-10">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-white">Post a Room</h1>
         <p className="text-slate-400 mt-1">Your alias will be shown. No personal info is disclosed.</p>

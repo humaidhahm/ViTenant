@@ -66,7 +66,7 @@ export default async function ChatPage() {
   });
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-10">
+    <div className="max-w-2xl mx-auto px-4 pt-14 pb-10">
       <h1 className="text-3xl font-bold text-white mb-2">Messages</h1>
       <p className="text-slate-400 text-sm mb-8">Anonymous chats - only aliases are shown</p>
 

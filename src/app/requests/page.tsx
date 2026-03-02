@@ -74,7 +74,7 @@ export default async function RequestsPage() {
   ]);
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-10">
+    <div className="max-w-4xl mx-auto px-4 pt-14 pb-10">
       <h1 className="text-3xl font-bold text-white mb-8">Join Requests</h1>
 
       {/* Admin Notifications Section */}
