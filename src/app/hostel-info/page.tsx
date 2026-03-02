@@ -7,7 +7,7 @@ import {
   Shirt,
   Zap,
   CheckCircle2,
-  XCircle
+  XCircle,
   Users,
   Info,
   IndianRupee,
@@ -155,6 +155,16 @@ const BLOCKS: HostelBlock[] = [
   },
   {
     code: "T", fullName: "Jagdish Chandra Bose Block", gender: "men",
+    acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: true,
+    mess: "GRACE-P CATERERS (Veg) + GRACE NON-VEG CATERERS (Non-Veg) + GRACE-SPECIAL CATERERS (Special)",
+    pricing: [
+      { beds: 2, priceINR: { veg: 165000, nonVeg: 174500, special: 186400 } },
+      { beds: 3, priceINR: { veg: 158200, nonVeg: 167700, special: 179600 } },
+      { beds: 4, priceINR: { veg: 145300, nonVeg: 154800, special: 166700 } },
+    ],
+  },
+  {
+    code: "S", fullName: "S Block (Men's)", gender: "men",
     acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: true,
     mess: null,
     pricing: [
@@ -362,7 +372,7 @@ export default function HostelInfoPage() {
   });
 
   return (
-    <main className="min-h-screen bg-black text-white pt-28 pb-16 px-4">
+    <main className="min-h-screen bg-transparent text-white pt-28 pb-16 px-4">
       <div className="max-w-5xl mx-auto">
         {/* Hero */}
         <div className="mb-8">
@@ -371,16 +381,9 @@ export default function HostelInfoPage() {
             <h1 className="text-2xl font-bold text-white">Hostel Info</h1>
           </div>
           <p className="text-slate-400 text-sm max-w-xl">
-            Block-by-block information for VIT Chennai hostels — AC type, bed options, mess caterers, chota dhobi, and pricing.
+            Block-by-block information for VIT Vellore hostels — AC type, bed options, mess caterers, chota dhobi, and pricing.
           </p>
-          <a
-            href="https://hosteldekho.app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 mt-2 text-xs text-slate-500 hover:text-slate-300 transition-colors"
-          >
-            <ExternalLink className="w-3 h-3" />Data sourced from HostelDekho.app — prices are from previous year
-          </a>
+
         </div>
 
         {/* Tabs + Search */}
@@ -426,11 +429,7 @@ export default function HostelInfoPage() {
 
         {/* Footer note */}
         <p className="text-center text-xs text-slate-600 mt-10">
-          Pricing shown is for the previous academic year and may not reflect current fees.{" "}
-          <a href="https://hosteldekho.app" target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-400">
-            View on HostelDekho
-          </a>{" "}
-          for floor plans and room reviews.
+          Pricing shown is for the previous academic year and may not reflect current fees.
         </p>
       </div>
     </main>
