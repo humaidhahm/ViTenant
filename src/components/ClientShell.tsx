@@ -16,10 +16,10 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
     <>
       {enableClickSpark ? (
         <ClickSpark sparkColor="#3b82f6" sparkSize={12} sparkRadius={22} sparkCount={8} duration={450}>
-          {children}
+          <div className={!isLandingPage ? "sm:pr-64" : ""}>{children}</div>
         </ClickSpark>
       ) : (
-        children
+        <div className={!isLandingPage ? "sm:pr-64" : ""}>{children}</div>
       )}
       <CgpaPromptModal />
       {!isLandingPage && <AdminNotificationsPanel />}
