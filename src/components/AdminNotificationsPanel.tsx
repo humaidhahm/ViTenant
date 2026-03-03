@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { Megaphone, ClipboardList, MessageCircle, Bell, X, Check } from "lucide-react";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
+import { usePathname } from "next/navigation";
 
 const LS_KEY = "vitenant_read_notif_ids";
 
@@ -73,9 +75,12 @@ export function AdminNotificationsPanel() {
 
   const unreadNotifCount = notifications.filter((n) => !readIds.has(n.id)).length;
   const totalCount = counts.requests + counts.messages + unreadNotifCount;
+  const { data: session } = useSession();
+  const pathname = usePathname();
+  const showPostButton = !!session?.user && pathname !== "/listings/create";
 
   return (
-    <div className="fixed right-8 top-1/2 -translate-y-1/2 z-50 pointer-events-auto flex items-start">
+    <div className="fixed right-8 top-[55%] -translate-y-1/2 z-50 pointer-events-auto flex items-start">
       {/* Mobile-only toggle tab */}
       <button
         className="sm:hidden flex flex-col items-center justify-center w-7 bg-[#0a0f20] border border-slate-700 rounded-lg shadow-lg h-16 mr-1"
@@ -97,6 +102,15 @@ export function AdminNotificationsPanel() {
       </button>
 
       {/* Panel — always visible on desktop, toggle-controlled on mobile */}
+      <div className="flex flex-col gap-2">
+        {showPostButton && (
+          <Link
+            href="/listings/create"
+            className="w-full block text-center py-3 px-4 rounded-xl font-bold text-base bg-blue-600 hover:bg-blue-500 text-white border border-blue-500 shadow-lg transition-all"
+          >
+            + Post a Room
+          </Link>
+        )}
       <div className={`w-64 bg-[#0a0f20] border border-slate-700/80 rounded-xl shadow-2xl max-h-[70vh] flex-col ${mobileOpen ? "flex" : "hidden"} sm:flex`}>
         {/* Header */}
         <div className="flex items-center gap-2 px-4 py-2.5 border-b border-slate-700/60 bg-slate-900/80 rounded-t-xl shrink-0">
@@ -182,7 +196,8 @@ export function AdminNotificationsPanel() {
             )}
           </div>
         </div>
-      </div>
+      </div>{/* end w-64 panel */}
+      </div>{/* end flex-col wrapper */}
     </div>
   );
 }
