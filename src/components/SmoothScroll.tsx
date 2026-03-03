@@ -1,44 +1,31 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
+import Lenis from "lenis";
 
 export function SmoothScroll() {
-  const pathname = usePathname();
-
   useEffect(() => {
+    if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    let lenis: { raf: (time: number) => void; destroy: () => void } | null = null;
-    let rafId = 0;
-    let cancelled = false;
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    });
 
-    async function init() {
-      const { default: Lenis } = await import("lenis");
-      if (cancelled) return;
-
-      lenis = new Lenis({
-        duration: 1.2,
-        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        smoothWheel: true,
-      });
-
-      const raf = (time: number) => {
-        lenis?.raf(time);
-        rafId = requestAnimationFrame(raf);
-      };
-
+    let rafId: number;
+    const raf = (time: number) => {
+      lenis.raf(time);
       rafId = requestAnimationFrame(raf);
-    }
-
-    init();
+    };
+    rafId = requestAnimationFrame(raf);
 
     return () => {
-      cancelled = true;
-      if (rafId) cancelAnimationFrame(rafId);
-      lenis?.destroy();
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
     };
-  }, [pathname]);
+  }, []);
 
   return null;
 }
