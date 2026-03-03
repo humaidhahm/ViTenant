@@ -175,11 +175,6 @@ export default async function ListingsPage({
           <h1 className="text-3xl font-bold text-white">Browse Rooms</h1>
           <ListingsCount count={listings.length} />
         </div>
-        {session?.user && (
-          <Link href="/listings/create" className="btn-primary">
-            + Post a Room
-          </Link>
-        )}
       </div>
 
 

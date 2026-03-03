@@ -102,7 +102,7 @@ export function AdminNotificationsPanel() {
       </button>
 
       {/* Panel — always visible on desktop, toggle-controlled on mobile */}
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3">
         {showPostButton && (
           <Link
             href="/listings/create"
