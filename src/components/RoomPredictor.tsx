@@ -115,6 +115,14 @@ export default function RoomPredictor({ initialRank }: { initialRank?: number | 
       .catch(() => setLoading(false));
   }, []);
 
+  // Auto-predict once data loads if an initial rank was provided
+  useEffect(() => {
+    if (!loading && data && initialRank) {
+      predict();
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, data]);
+
   // Close popover on outside click
   useEffect(() => {
     function handler(e: MouseEvent) {
