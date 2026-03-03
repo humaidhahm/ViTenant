@@ -84,12 +84,19 @@ GROUP_MAP  = {"G1": 1, "G2": 2, "G3": 3, "G4": 4}
 RANK_STEP  = 1
 RANK_RANGE = range(1, 9501, RANK_STEP)
 
-# Post-hoc group decay exponents (applied as p^exp after rank-1 rescaling)
-# G3 is the largest batch (~4000+ students) and picks after G1/G2 → steeper drop
-# G4 is a tiny PG batch with early priority → slowest drop
-# G1 is a small-medium batch with early priority → slow drop
-# G2 is baseline (medium batch)
-GROUP_EXPONENT = {"G1": 0.8, "G2": 1.0, "G3": 1.35, "G4": 0.7}
+# Official 2026 MH counselling rank ceilings (from VIT schedule)
+# G1 (2023 Batch): up to rank 4140
+# G3 (2025 Batch): up to rank 3470
+# G2 (2024 Batch): up to rank 5310
+# LH uses same ceilings as a safe upper bound
+GROUP_MAX_RANK = {"G1": 4140, "G2": 5310, "G3": 3470, "G4": 500}
+
+# Official 2026 MH counselling ORDER: G1 (7 Mar AM) → G3 (7 Mar PM) → G2 (8 Mar)
+# G1 picks first → slowest drop   (exponent < 1)
+# G3 picks second → medium drop   (exponent ~ 1)
+# G2 picks last → steepest drop   (exponent > 1)
+# G4 is a tiny PG batch, separate pool, early slot → slowest
+GROUP_EXPONENT = {"G1": 0.8, "G2": 1.35, "G3": 1.0, "G4": 0.7}
 
 
 def get_block_meta(block, gender):
@@ -231,6 +238,8 @@ def generate_predictions(model, features, all_blocks):
 
         for group_str, group_val in group_map_gen.items():
             results[gender_str][group_str] = {}
+            rank_max = GROUP_MAX_RANK.get(group_str, 9500)
+            rank_range = range(1, rank_max + 1, RANK_STEP)
 
             for block, room_types in combos.items():
                 seats, fill, premium = get_block_meta(block, gender_str)
@@ -241,7 +250,7 @@ def generate_predictions(model, features, all_blocks):
                     key = f"{beds}_{'AC' if ac == 1 else 'NAC'}"
 
                     rows = pd.DataFrame({
-                        "rank":       list(RANK_RANGE),
+                        "rank":       list(rank_range),
                         "gender_enc": gender_enc,
                         "group_enc":  float(group_val),
                         "beds":       float(beds),
@@ -264,7 +273,7 @@ def generate_predictions(model, features, all_blocks):
                     # Competitive blocks (fill=1 like T,L) decay fast: rank 250 → ~86%
                     # Easy blocks (fill=8 like F) decay slowly: rank 250 → ~96%
                     # Applied BEFORE rescaling so popular vs easy blocks differ in 1-400 zone
-                    ranks_arr = np.array(list(RANK_RANGE), dtype=float)
+                    ranks_arr = np.array(list(rank_range), dtype=float)
                     k = 0.0005 / fill
                     queue_decay = np.exp(-k * ranks_arr)
                     probs = probs * queue_decay
@@ -284,7 +293,7 @@ def generate_predictions(model, features, all_blocks):
 
                     results[gender_str][group_str][block][key] = [
                         [rank, round(float(prob), 3)]
-                        for rank, prob in zip(RANK_RANGE, probs)
+                        for rank, prob in zip(rank_range, probs)
                     ]
 
     return results

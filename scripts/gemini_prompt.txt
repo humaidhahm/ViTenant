@@ -10,9 +10,12 @@ You are a precise data extraction assistant for a machine learning project. I wi
 - Groups: G1 (3rd yr B.Tech etc), G2 (2nd yr), G3 (1st yr B.Tech/BCA/BBA etc), G4 (1st yr MBA/M.Arch/MSc)
 - Priority rule: G2 can pick G1 rooms; G3 can pick G1 & G2 rooms; G1 & G4 stay within own group
 
-### 2026 Counselling Dates
+### 2026 Counselling Dates & Order (MH)
+- MH counselling order: G1 first → G3 second → G2 last
+- G1 (2023 Batch): 07 March 2026, 8:31 AM – 1:00 PM (Anna Auditorium), ranks 1–4140
+- G3 (2025 Batch): 07 March 2026, 1:01 PM – 5:00 PM (Anna Auditorium), ranks 1–3470
+- G2 (2024 Batch): 08 March 2026, 8:31 AM – 1:30 PM (Anna Auditorium), ranks 1–5310
 - LH: March 5 (NRI/GP4), March 6 (GP1/GP2/GP3)
-- MH: March 6 (NRI/Foreign), March 7–8 (Indian GP1/GP2/GP3)
 
 ### CRITICAL: Same block letter ≠ same block
 MH and LH both have blocks named A, B, C, D, E, F, H, J, S etc. They are ENTIRELY SEPARATE BUILDINGS.
