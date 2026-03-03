@@ -75,7 +75,7 @@ export function AdminNotificationsPanel() {
   const totalCount = counts.requests + counts.messages + unreadNotifCount;
 
   return (
-    <div className="fixed right-4 top-1/2 -translate-y-1/2 z-50 pointer-events-auto flex items-start">
+    <div className="fixed right-8 top-1/2 -translate-y-1/2 z-50 pointer-events-auto flex items-start">
       {/* Mobile-only toggle tab */}
       <button
         className="sm:hidden flex flex-col items-center justify-center w-7 bg-[#0a0f20] border border-slate-700 rounded-lg shadow-lg h-16 mr-1"
@@ -99,7 +99,7 @@ export function AdminNotificationsPanel() {
       {/* Panel — always visible on desktop, toggle-controlled on mobile */}
       <div className={`w-64 bg-[#0a0f20] border border-slate-700/80 rounded-xl shadow-2xl max-h-[70vh] flex-col ${mobileOpen ? "flex" : "hidden"} sm:flex`}>
         {/* Header */}
-        <div className="flex items-center gap-2 px-3 py-2.5 border-b border-slate-700/60 bg-slate-900/80 rounded-t-xl shrink-0">
+        <div className="flex items-center gap-2 px-4 py-2.5 border-b border-slate-700/60 bg-slate-900/80 rounded-t-xl shrink-0">
           <span className="text-slate-200 font-semibold text-xs">Notifications</span>
           {totalCount > 0 && (
             <span className="bg-red-500 text-white text-[9px] font-bold rounded-full px-1.5 py-0.5 leading-none ml-auto">
@@ -108,7 +108,7 @@ export function AdminNotificationsPanel() {
           )}
         </div>
 
-        <div className="overflow-y-auto flex-1 p-2 space-y-1.5">
+        <div className="overflow-y-auto flex-1 px-4 py-3 space-y-1.5">
           {/* Pending Requests */}
           <Link href="/requests" className="flex items-center gap-2.5 p-2.5 rounded-lg bg-orange-950/30 border border-orange-900/40 hover:bg-orange-950/50 transition-colors">
             <ClipboardList className="w-4 h-4 text-orange-400 shrink-0" />
