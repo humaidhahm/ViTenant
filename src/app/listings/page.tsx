@@ -216,7 +216,7 @@ export default async function ListingsPage({
         {/* Listing kind filter */}
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Intent</span>
-          <Link href={pill(sp, "kind", "lfrm")} className={filterPillClass("kind", "lfrm", "bg-teal-600 border-teal-500")}>Has Room</Link>
+          <Link href={pill(sp, "kind", "lfrm")} className={filterPillClass("kind", "lfrm", "bg-teal-600 border-teal-500")}>Needs Roommate</Link>
           <Link href={pill(sp, "kind", "lfr")} className={filterPillClass("kind", "lfr", "bg-orange-600 border-orange-500")}>Needs Room</Link>
         </div>
 
@@ -264,6 +264,7 @@ export default async function ListingsPage({
             const bedsAvailable = listing.bedsTotal - listing.bedsFilled;
             const ownerIsNri = listing.owner.isNri;
             const isNew = now - new Date(listing.createdAt).getTime() < 60 * 60 * 1000;
+            const isLookingForRoom = (listing as any).listingType === "looking_for_room";
 
             const isLockedForMe =
               session?.user && currentUserIsNri && !ownerIsNri;
@@ -280,8 +281,12 @@ export default async function ListingsPage({
                 )}
                 <Link
                   href={isLockedForMe ? "#" : `/listings/${listing.id}`}
-                  className={`card hover:border-slate-700 hover:-translate-y-0.5 transition-all group block ${
+                  className={`card hover:-translate-y-0.5 transition-all group block relative overflow-hidden ${
                     isLockedForMe ? "opacity-40 cursor-not-allowed pointer-events-none" : ""
+                  } ${
+                    isLookingForRoom
+                      ? "border-orange-900/70 hover:border-orange-800"
+                      : "border-teal-900/70 hover:border-teal-800"
                   }`}
                 >
                   {/* Header */}
@@ -299,13 +304,6 @@ export default async function ListingsPage({
                           NRI
                         </span>
                       )}
-                      <span className={`badge text-[10px] border ${
-                        (listing as any).listingType === "looking_for_room"
-                          ? "bg-orange-950 text-orange-300 border-orange-900"
-                          : "bg-teal-950 text-teal-300 border-teal-900"
-                      }`}>
-                        {(listing as any).listingType === "looking_for_room" ? "Needs Room" : "Has Room"}
-                      </span>
                       {isNew && (
                         <span className="badge badge-new text-[10px] px-2 py-0.5">
                           New!
@@ -375,6 +373,15 @@ export default async function ListingsPage({
                         hour12: true,
                       })}
                     </span>
+                  </div>
+
+                  {/* Listing type — bottom-right corner pill */}
+                  <div className={`absolute bottom-0 right-0 rounded-tl-lg rounded-br-xl px-3 py-1 text-[10px] font-semibold ${
+                    isLookingForRoom
+                      ? "bg-orange-900/60 text-orange-300"
+                      : "bg-teal-900/60 text-teal-300"
+                  }`}>
+                    {isLookingForRoom ? "Needs Room" : "Needs Roommate"}
                   </div>
                 </Link>
               </div>
