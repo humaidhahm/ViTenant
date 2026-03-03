@@ -118,6 +118,12 @@ export function Navbar() {
     },
     { icon: <></>, label: "", onClick: () => {}, separator: true },
     {
+      icon: <Wand2 className="w-5 h-5 text-violet-400" />,
+      label: "Predict Room",
+      badge: "New!",
+      onClick: () => router.push("/predict"),
+    },
+    {
       icon: <GraduationCap className="w-5 h-5 text-yellow-300" />,
       label: "2026 Counselling",
       onClick: () => router.push("/counselling-info"),
@@ -126,12 +132,6 @@ export function Navbar() {
       icon: <Building2 className="w-5 h-5 text-teal-400" />,
       label: "Hostel Info",
       onClick: () => router.push("/hostel-info"),
-    },
-    {
-      icon: <Wand2 className="w-5 h-5 text-violet-400" />,
-      label: "Predict Room",
-      badge: "AI",
-      onClick: () => router.push("/predict"),
     },
   ];
 
