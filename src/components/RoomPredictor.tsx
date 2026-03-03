@@ -279,7 +279,7 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
         <span className="ml-auto text-[10px] text-slate-500">
           Trained on r/VIT data
           {data?._meta?.trainedAt && (
-            <> · updated {new Date(data._meta.trainedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}</>
+            <> · updated {new Date(data._meta.trainedAt).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}</>
           )}
         </span>
       </div>
