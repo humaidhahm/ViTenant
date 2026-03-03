@@ -20,6 +20,7 @@ interface SearchParams {
   beds?: string;   // "1" | "2"
   nri?: string;    // "nri" = NRI listings only
   year?: string;   // "1" | "2" | "3" | "4"
+  kind?: string;   // "lfr" | "lfrm"
   [key: string]: string | undefined;
 }
 
@@ -45,7 +46,7 @@ export default async function ListingsPage({
 }) {
   const sp = await searchParams;
   const session = await getServerSession(authOptions);
-  const { q, sort = "newest", ac, gender, beds, nri, year } = sp;
+  const { q, sort = "newest", ac, gender, beds, nri, year, kind } = sp;
 
   const parsedBeds = beds ? Number.parseInt(beds, 10) : NaN;
   const bedsMin = Number.isFinite(parsedBeds) ? parsedBeds : undefined;
@@ -81,6 +82,12 @@ export default async function ListingsPage({
     andFilters.push({ roomConfiguration: { contains: "Men's Hostel", mode: "insensitive" } });
   }
 
+  if (kind === "lfr") {
+    andFilters.push({ listingType: "looking_for_room" } as any);
+  } else if (kind === "lfrm") {
+    andFilters.push({ listingType: "looking_for_roommate" } as any);
+  }
+
   if (Object.keys(ownerFilter).length > 0) {
     andFilters.push({ owner: ownerFilter });
   }
@@ -104,6 +111,7 @@ export default async function ListingsPage({
         bedsFilled: true,
         availableFrom: true,
         createdAt: true,
+        listingType: true,
         owner: { select: { alias: true, isNri: true, cgpa: true, counsellingRank: true, yearOfStudy: true } },
       },
       orderBy:
@@ -205,6 +213,15 @@ export default async function ListingsPage({
 
         <div className="w-px h-5 bg-slate-700 hidden sm:block" />
 
+        {/* Listing kind filter */}
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Intent</span>
+          <Link href={pill(sp, "kind", "lfrm")} className={filterPillClass("kind", "lfrm", "bg-teal-600 border-teal-500")}>Has Room</Link>
+          <Link href={pill(sp, "kind", "lfr")} className={filterPillClass("kind", "lfr", "bg-orange-600 border-orange-500")}>Needs Room</Link>
+        </div>
+
+        <div className="w-px h-5 bg-slate-700 hidden sm:block" />
+
         {/* Year filter */}
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Year</span>
@@ -282,6 +299,13 @@ export default async function ListingsPage({
                           NRI
                         </span>
                       )}
+                      <span className={`badge text-[10px] border ${
+                        (listing as any).listingType === "looking_for_room"
+                          ? "bg-orange-950 text-orange-300 border-orange-900"
+                          : "bg-teal-950 text-teal-300 border-teal-900"
+                      }`}>
+                        {(listing as any).listingType === "looking_for_room" ? "Needs Room" : "Has Room"}
+                      </span>
                       {isNew && (
                         <span className="badge badge-new text-[10px] px-2 py-0.5">
                           New!

@@ -12,6 +12,7 @@ const createSchema = z.object({
   bedsTotal: z.number().int().min(1).max(20),
   bedsFilled: z.number().int().min(0).max(20),
   description: z.string().min(20, "Description must be at least 20 characters.").max(1000),
+  listingType: z.enum(["looking_for_roommate", "looking_for_room"]).default("looking_for_roommate"),
 });
 
 export async function GET(req: NextRequest) {
@@ -71,7 +72,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: parsed.error.message }, { status: 400 });
   }
 
-  const { blockName, hostelType, ac, description, bedsTotal, bedsFilled } = parsed.data;
+  const { blockName, hostelType, ac, description, bedsTotal, bedsFilled, listingType } = parsed.data;
 
   if (bedsFilled > bedsTotal) {
     return NextResponse.json({ error: "Beds filled cannot exceed total beds." }, { status: 400 });
@@ -91,13 +92,16 @@ export async function POST(req: NextRequest) {
   const listing = await prisma.listing.create({
     data: {
       ownerId: session.user.id,
-      title: `${ac} Room – ${blockName} (${hostelType})`,
+      title: listingType === "looking_for_room"
+        ? `Looking for Room – ${blockName} (${hostelType})`
+        : `${ac} Room – ${blockName} (${hostelType})`,
       description,
       roomConfiguration: `${ac} · ${hostelType}`,
       bedsTotal,
       bedsFilled,
       locationDescription: blockName,
       availableFrom: new Date(),
+      listingType,
     },
   });
 

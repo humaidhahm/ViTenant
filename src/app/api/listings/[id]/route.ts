@@ -64,6 +64,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       ...(body.title !== undefined && { title: String(body.title).slice(0, 200) }),
       ...(body.description !== undefined && { description: String(body.description) }),
       ...(body.locationDescription !== undefined && { locationDescription: String(body.locationDescription).slice(0, 200) }),
+      ...(body.listingType !== undefined && ["looking_for_roommate", "looking_for_room"].includes(body.listingType) && { listingType: body.listingType }),
     },
   });
   return NextResponse.json(updated);

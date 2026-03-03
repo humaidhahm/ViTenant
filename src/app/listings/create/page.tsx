@@ -50,6 +50,7 @@ export default function CreateListingPage() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [listingType, setListingType] = useState<"looking_for_roommate" | "looking_for_room">("looking_for_roommate");
   const [selectedBlocks, setSelectedBlocks] = useState<string[]>([]);
   const [ac, setAc] = useState<"AC" | "Non-AC" | ("")>("");
   const [hostelType, setHostelType] = useState<"Men's Hostel" | "Ladies Hostel" | "">(lockedHostel ?? "");
@@ -113,6 +114,7 @@ export default function CreateListingPage() {
         bedsTotal: total,
         bedsFilled: filled,
         description: description.trim(),
+        listingType,
       }),
     });
     setLoading(false);
@@ -133,6 +135,40 @@ export default function CreateListingPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="card space-y-6">
+        {/* Listing Type */}
+        <div>
+          <label className="label">What are you posting? *</label>
+          <div className="grid grid-cols-2 gap-3 mt-1">
+            <button
+              type="button"
+              onClick={() => setListingType("looking_for_roommate")}
+              className={`py-3 px-2 rounded-lg font-semibold border transition-all text-sm ${
+                listingType === "looking_for_roommate"
+                  ? "bg-teal-600 border-teal-500 text-white"
+                  : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+              }`}
+            >
+              🏠 Have Room · Need Roommate
+            </button>
+            <button
+              type="button"
+              onClick={() => setListingType("looking_for_room")}
+              className={`py-3 px-2 rounded-lg font-semibold border transition-all text-sm ${
+                listingType === "looking_for_room"
+                  ? "bg-orange-600 border-orange-500 text-white"
+                  : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+              }`}
+            >
+              🔍 Need a Room
+            </button>
+          </div>
+          <p className="text-xs text-slate-500 mt-1.5">
+            {listingType === "looking_for_roommate"
+              ? "You have a room and want someone to join you."
+              : "You need a room and want to join someone."}
+          </p>
+        </div>
+
         {/* Hostel Type */}
         <div>
           <label className="label">Hostel Type *</label>

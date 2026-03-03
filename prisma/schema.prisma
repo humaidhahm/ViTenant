@@ -98,6 +98,7 @@ model Listing {
   availableFrom       DateTime
   createdAt           DateTime @default(now())
   isActive            Boolean  @default(true)
+  listingType         String   @default("looking_for_roommate")
 
   owner        User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   joinRequests JoinRequest[]

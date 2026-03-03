@@ -58,6 +58,7 @@ interface Listing {
   isActive: boolean;
   ownerAlias: string;
   createdAt: string;
+  listingType: string;
 }
 
 function BlockPicker({
@@ -145,6 +146,7 @@ function BlockPicker({
 export function AdminListingsEditor({ listings }: { listings: Listing[] }) {
   const [editId, setEditId] = useState<string | null>(null);
   const [editBlocks, setEditBlocks] = useState<string[]>([]);
+  const [editListingType, setEditListingType] = useState<"looking_for_roommate" | "looking_for_room">("looking_for_roommate");
   const [saving, setSaving] = useState(false);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [localListings, setLocalListings] = useState(listings);
@@ -153,6 +155,7 @@ export function AdminListingsEditor({ listings }: { listings: Listing[] }) {
   function openEdit(l: Listing) {
     setEditId(l.id);
     setEditBlocks(parseBlockCodes(l.locationDescription));
+    setEditListingType((l.listingType as "looking_for_roommate" | "looking_for_room") ?? "looking_for_roommate");
   }
 
   function hostelType(l: Listing): "Men's Hostel" | "Ladies Hostel" | null {
@@ -175,12 +178,12 @@ export function AdminListingsEditor({ listings }: { listings: Listing[] }) {
     const res = await fetch(`/api/listings/${l.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ locationDescription, title }),
+      body: JSON.stringify({ locationDescription, title, listingType: editListingType }),
     });
     setSaving(false);
     if (res.ok) {
       setLocalListings(prev => prev.map(x =>
-        x.id === l.id ? { ...x, locationDescription, title } : x
+        x.id === l.id ? { ...x, locationDescription, title, listingType: editListingType } : x
       ));
       setSavedIds(prev => new Set(prev).add(l.id));
       setEditId(null);
@@ -225,6 +228,13 @@ export function AdminListingsEditor({ listings }: { listings: Listing[] }) {
                     }`}>
                       {ht ?? "Unknown"}
                     </span>
+                    <span className={`text-xs font-semibold px-2 py-0.5 rounded border ${
+                      l.listingType === "looking_for_room"
+                        ? "bg-orange-950 text-orange-300 border-orange-900"
+                        : "bg-teal-950 text-teal-300 border-teal-900"
+                    }`}>
+                      {l.listingType === "looking_for_room" ? "Needs Room" : "Needs Roommate"}
+                    </span>
                     {!l.isActive && (
                       <span className="text-xs px-2 py-0.5 rounded border bg-slate-800 text-slate-500 border-slate-700">
                         Inactive
@@ -265,6 +275,33 @@ export function AdminListingsEditor({ listings }: { listings: Listing[] }) {
                     blocks={editBlocks}
                     onChange={setEditBlocks}
                   />
+                  <div>
+                    <p className="text-xs text-slate-400 mb-1.5">Listing type:</p>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setEditListingType("looking_for_roommate")}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                          editListingType === "looking_for_roommate"
+                            ? "bg-teal-600 border-teal-500 text-white"
+                            : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+                        }`}
+                      >
+                        Needs Roommate
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditListingType("looking_for_room")}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                          editListingType === "looking_for_room"
+                            ? "bg-orange-600 border-orange-500 text-white"
+                            : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+                        }`}
+                      >
+                        Needs Room
+                      </button>
+                    </div>
+                  </div>
                   <div className="flex gap-2 pt-1">
                     <button
                       onClick={() => setEditId(null)}

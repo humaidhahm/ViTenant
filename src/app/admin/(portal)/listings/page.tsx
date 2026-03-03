@@ -31,6 +31,7 @@ export default async function AdminListingsPage() {
     isActive: l.isActive,
     ownerAlias: l.owner.alias,
     createdAt: l.createdAt.toISOString(),
+    listingType: (l as any).listingType ?? "looking_for_roommate",
   }));
 
   return (
