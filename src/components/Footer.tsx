@@ -23,7 +23,6 @@ export function Footer() {
         <Link href="/feedback" className="hover:text-red-400 transition-colors flex items-center gap-1.5">
           <Bug className="w-3.5 h-3.5" /> Report a Bug
         </Link>
-        <Link href="/listings" className="hover:text-slate-300 transition-colors">Browse Rooms</Link>
         <Link href="/profile" className="hover:text-slate-300 transition-colors">Settings</Link>
         <Link href="/terms" className="hover:text-slate-300 transition-colors">Terms &amp; Privacy</Link>
       </div>

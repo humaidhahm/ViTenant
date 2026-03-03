@@ -298,8 +298,8 @@ export default async function ListingsPage({
                     isLockedForMe ? "opacity-40 cursor-not-allowed pointer-events-none" : ""
                   } ${
                     isLookingForRoom
-                      ? "border-orange-900/70 hover:border-orange-800"
-                      : "border-teal-900/70 hover:border-teal-800"
+                      ? "border-orange-700/80 hover:border-orange-500 shadow-[0_0_12px_rgba(249,115,22,0.25)] hover:shadow-[0_0_20px_rgba(249,115,22,0.4)]"
+                      : "border-teal-700/80 hover:border-teal-500 shadow-[0_0_12px_rgba(20,184,166,0.25)] hover:shadow-[0_0_20px_rgba(20,184,166,0.4)]"
                   }`}
                 >
                   {/* Header */}

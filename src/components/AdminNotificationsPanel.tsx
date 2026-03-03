@@ -106,7 +106,7 @@ export function AdminNotificationsPanel() {
         {showPostButton && (
           <Link
             href="/listings/create"
-            className="w-full block text-center py-3 px-4 rounded-xl font-bold text-base bg-blue-600 hover:bg-blue-500 text-white border border-blue-500 shadow-lg transition-all"
+            className="w-full block text-center py-4 px-6 rounded-xl font-bold text-base bg-blue-600 hover:bg-blue-500 text-white border border-blue-500 shadow-lg transition-all"
           >
             + Post a Room
           </Link>
