@@ -16,6 +16,7 @@ import {
   LogOut,
   GraduationCap,
   Building2,
+  Wand2,
 } from "lucide-react";
 import Dock, { type DockItemData } from "@/components/Dock";
 
@@ -58,7 +59,7 @@ function NotificationDockIcon() {
       } catch {}
     }
     load();
-    const id = setInterval(load, 30_000);
+    const id = setInterval(load, 120_000);
     return () => clearInterval(id);
   }, []);
 
@@ -119,14 +120,18 @@ export function Navbar() {
     {
       icon: <GraduationCap className="w-5 h-5 text-yellow-300" />,
       label: "2026 Counselling",
-      badge: "New!",
       onClick: () => router.push("/counselling-info"),
     },
     {
       icon: <Building2 className="w-5 h-5 text-teal-400" />,
       label: "Hostel Info",
-      badge: "New!",
       onClick: () => router.push("/hostel-info"),
+    },
+    {
+      icon: <Wand2 className="w-5 h-5 text-violet-400" />,
+      label: "Predict Room",
+      badge: "AI",
+      onClick: () => router.push("/predict"),
     },
   ];
 

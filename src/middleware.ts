@@ -27,6 +27,7 @@ export const config = {
     "/chat/:path*",
     "/settings/:path*",
     "/onboarding",
+    "/predict",
     // Admin portal routes — excludes /admin/login so that page stays accessible
     "/admin/listings/:path*",
     "/admin/users/:path*",

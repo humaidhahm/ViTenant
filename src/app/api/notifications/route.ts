@@ -25,6 +25,6 @@ export async function GET() {
   ]);
 
   return NextResponse.json({ requests, messages }, {
-    headers: { "Cache-Control": "no-store" },
+    headers: { "Cache-Control": "private, max-age=60" },
   });
 }

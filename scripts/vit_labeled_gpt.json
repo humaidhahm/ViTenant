@@ -1,0 +1,463 @@
+[
+  {
+    "rank": 355,
+    "gender": null,
+    "group": "G3",
+    "beds": 1,
+    "ac": 1,
+    "blocks": [],
+    "got_it": null,
+    "url": "https://reddit.com/r/Vit/comments/1rjpdhd/possibility_for_single_bed_ac_room/"
+  },
+  {
+    "rank": 25,
+    "gender": null,
+    "group": null,
+    "beds": null,
+    "ac": null,
+    "blocks": [],
+    "got_it": null,
+    "url": "https://reddit.com/r/Vit/comments/1rjp1p5/if_you_want_a_specific_hostel_block_i_might_be/"
+  },
+  {
+    "rank": 625,
+    "gender": "M",
+    "group": "G3",
+    "beds": 3,
+    "ac": null,
+    "blocks": [
+      "M",
+      "T"
+    ],
+    "got_it": null,
+    "url": "https://reddit.com/r/Vit/comments/1rjoxgw/hostel_mh/"
+  },
+  {
+    "rank": 240,
+    "gender": "M",
+    "group": null,
+    "beds": 4,
+    "ac": 1,
+    "blocks": [
+      "L",
+      "K"
+    ],
+    "got_it": 1,
+    "url": "https://reddit.com/r/Vit/comments/1rjoduj/230250_rank_l_or_k_block_4_bed_ac_possible/"
+  },
+  {
+    "rank": 1105,
+    "gender": "M",
+    "group": null,
+    "beds": 3,
+    "ac": 1,
+    "blocks": [
+      "T"
+    ],
+    "got_it": 0,
+    "url": "https://reddit.com/r/Vit/comments/1rjntsq/110x_rank_is_3_bed_ac_possible_in_t_block/"
+  },
+  {
+    "rank": 495,
+    "gender": "M",
+    "group": null,
+    "beds": 4,
+    "ac": 1,
+    "blocks": [
+      "T"
+    ],
+    "got_it": null,
+    "url": "https://reddit.com/r/Vit/comments/1rjnreq/49x_rank_is_4_bed_in_t_block_possible/"
+  },
+  {
+    "rank": 1150,
+    "gender": "M",
+    "group": "G1",
+    "beds": 1,
+    "ac": 0,
+    "blocks": [
+      "D"
+    ],
+    "got_it": 1,
+    "url": "https://reddit.com/r/Vit/comments/1rjndrh/rank_11001200_mh_d_block/"
+  },
+  {
+    "rank": 745,
+    "gender": "M",
+    "group": "G2",
+    "beds": 3,
+    "ac": 1,
+    "blocks": [
+      "T"
+    ],
+    "got_it": null,
+    "url": "https://reddit.com/r/Vit/comments/1rjnckc/at_74x_g2_category_is_t3_possible/"
+  },
+  {
+    "rank": 505,
+    "gender": "M",
+    "group": null,
+    "beds": 6,
+    "ac": 1,
+    "blocks": [
+      "M",
+      "L",
+      "K"
+    ],
+    "got_it": null,
+    "url": "https://reddit.com/r/Vit/comments/1rjnbun/mh_050x_23batch/"
+  },
+  {
+    "rank": 165,
+    "gender": "M",
+    "group": "G3",
+    "beds": 4,
+    "ac": 1,
+    "blocks": [
+      "T"
+    ],
+    "got_it": 1,
+    "url": "https://reddit.com/r/Vit/comments/1rjna15/rank_16_g3/"
+  },
+  {
+    "rank": 1355,
+    "gender": null,
+    "group": null,
+    "beds": null,
+    "ac": 1,
+    "blocks": [],
+    "got_it": null,
+    "url": "https://reddit.com/r/Vit/comments/1rjn96g/room/"
+  },
+  {
+    "rank": 1055,
+    "gender": "M",
+    "group": "G2",
+    "beds": 3,
+    "ac": 1,
+    "blocks": [
+      "M"
+    ],
+    "got_it": 1,
+    "url": "https://reddit.com/r/Vit/comments/1rjn3zs/10xx_rank_24_batch/"
+  },
+  {
+    "rank": 375,
+    "gender": "M",
+    "group": "G2",
+    "beds": 4,
+    "ac": 1,
+    "blocks": [
+      "T"
+    ],
+    "got_it": 0,
+    "url": "https://reddit.com/r/Vit/comments/1rjn1of/mh_37x_rank_24_batch/"
+  },
+  {
+    "rank": 755,
+    "gender": "F",
+    "group": "G3",
+    "beds": 1,
+    "ac": 1,
+    "blocks": [],
+    "got_it": null,
+    "url": "https://reddit.com/r/Vit/comments/1rjmfw9/lh_hostel_counseling/"
+  },
+  {
+    "rank": 955,
+    "gender": "F",
+    "group": null,
+    "beds": 4,
+    "ac": null,
+    "blocks": [],
+    "got_it": 1,
+    "url": "https://reddit.com/r/Vit/comments/1rjl9wh/4_sharing_lh/"
+  },
+  {
+    "rank": 2855,
+    "gender": null,
+    "group": "G3",
+    "beds": 2,
+    "ac": 0,
+    "blocks": [],
+    "got_it": null,
+    "url": "https://reddit.com/r/Vit/comments/1rjl8qo/2nac_possible_at_28xx_or_whats_the_max_rank_for/"
+  },
+  {
+    "rank": 355,
+    "gender": "M",
+    "group": null,
+    "beds": 4,
+    "ac": 1,
+    "blocks": [
+      "T"
+    ],
+    "got_it": null,
+    "url": "https://reddit.com/r/Vit/comments/1rjksjf/3xx_and_4xx_t4_possible/"
+  },
+  {
+    "rank": 455,
+    "gender": "M",
+    "group": null,
+    "beds": 4,
+    "ac": 1,
+    "blocks": [
+      "T"
+    ],
+    "got_it": null,
+    "url": "https://reddit.com/r/Vit/comments/1rjksjf/3xx_and_4xx_t4_possible/"
+  },
+  {
+    "rank": 553,
+    "gender": "M",
+    "group": "G3",
+    "beds": 6,
+    "ac": 1,
+    "blocks": [
+      "M",
+      "K",
+      "L"
+    ],
+    "got_it": 1,
+    "url": "https://reddit.com/r/Vit/comments/1rjkn5y/can_i_get_m_block_6_sharing_with_553_rank_group_3/"
+  },
+  {
+    "rank": 978,
+    "gender": "M",
+    "group": "G3",
+    "beds": 2,
+    "ac": 1,
+    "blocks": [
+      "R",
+      "T"
+    ],
+    "got_it": 1,
+    "url": "https://reddit.com/r/Vit/comments/1rjki35/970_985_rank_g3_fresher/"
+  },
+  {
+    "rank": 978,
+    "gender": "M",
+    "group": "G3",
+    "beds": 3,
+    "ac": 1,
+    "blocks": [
+      "R"
+    ],
+    "got_it": null,
+    "url": "https://reddit.com/r/Vit/comments/1rjki35/970_985_rank_g3_fresher/"
+  },
+  {
+    "rank": 555,
+    "gender": "M",
+    "group": "G2",
+    "beds": 3,
+    "ac": 1,
+    "blocks": [
+      "M",
+      "L"
+    ],
+    "got_it": null,
+    "url": "https://reddit.com/r/Vit/comments/1rjk9lp/help_out/"
+  },
+  {
+    "rank": 1416,
+    "gender": "M",
+    "group": "G2",
+    "beds": 2,
+    "ac": 1,
+    "blocks": [
+      "L",
+      "M",
+      "F"
+    ],
+    "got_it": 1,
+    "url": "https://reddit.com/r/Vit/comments/1rjj6ds/2bed_ac_with_1416_rank_2nd_year_to_3rd_year/"
+  },
+  {
+    "rank": 855,
+    "gender": "M",
+    "group": "G3",
+    "beds": 2,
+    "ac": 1,
+    "blocks": [
+      "T"
+    ],
+    "got_it": null,
+    "url": "https://reddit.com/r/Vit/comments/1rjj4ny/8xx_rankmhg3_is_t_block_2_sharing_possible/"
+  },
+  {
+    "rank": 790,
+    "gender": "F",
+    "group": null,
+    "beds": 4,
+    "ac": 1,
+    "blocks": [
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "got_it": 0,
+    "url": "https://reddit.com/r/Vit/comments/1rjj018/lh_790_rank/"
+  },
+  {
+    "rank": 555,
+    "gender": "M",
+    "group": null,
+    "beds": 2,
+    "ac": 1,
+    "blocks": [
+      "L"
+    ],
+    "got_it": 1,
+    "url": "https://reddit.com/r/Vit/comments/1rjis8i/5xx_rank_can_i_get_mhl_block_2ac/"
+  },
+  {
+    "rank": 755,
+    "gender": "M",
+    "group": "G2",
+    "beds": null,
+    "ac": null,
+    "blocks": [
+      "R"
+    ],
+    "got_it": null,
+    "url": "https://reddit.com/r/Vit/comments/1rjiops/r_4_bed_or_3_bed/"
+  },
+  {
+    "rank": 1005,
+    "gender": "M",
+    "group": "G3",
+    "beds": 4,
+    "ac": 0,
+    "blocks": [
+      "G"
+    ],
+    "got_it": null,
+    "url": "https://reddit.com/r/Vit/comments/1rjig8t/hostel_counselling/"
+  },
+  {
+    "rank": 1005,
+    "gender": "M",
+    "group": "G3",
+    "beds": 4,
+    "ac": 1,
+    "blocks": [
+      "K"
+    ],
+    "got_it": null,
+    "url": "https://reddit.com/r/Vit/comments/1rjig8t/hostel_counselling/"
+  },
+  {
+    "rank": 255,
+    "gender": "M",
+    "group": "G3",
+    "beds": 4,
+    "ac": 1,
+    "blocks": [
+      "T"
+    ],
+    "got_it": null,
+    "url": "https://reddit.com/r/Vit/comments/1rjibto/t_block_4_room_at_2xx_g3/"
+  },
+  {
+    "rank": 181,
+    "gender": "M",
+    "group": null,
+    "beds": 4,
+    "ac": 1,
+    "blocks": [
+      "T"
+    ],
+    "got_it": 1,
+    "url": "https://reddit.com/r/Vit/comments/1rjhyw8/hostel_doubt/"
+  },
+  {
+    "rank": 495,
+    "gender": "F",
+    "group": null,
+    "beds": 6,
+    "ac": null,
+    "blocks": [
+      "J"
+    ],
+    "got_it": null,
+    "url": "https://reddit.com/r/Vit/comments/1rjhjmh/lh_room_counciling/"
+  },
+  {
+    "rank": 2555,
+    "gender": null,
+    "group": "G3",
+    "beds": 1,
+    "ac": 0,
+    "blocks": [
+      "H",
+      "J"
+    ],
+    "got_it": 1,
+    "url": "https://reddit.com/r/Vit/comments/1rjgrd4/hostel_counselling/"
+  },
+  {
+    "rank": 4755,
+    "gender": "M",
+    "group": null,
+    "beds": 1,
+    "ac": 0,
+    "blocks": [
+      "H",
+      "J",
+      "G"
+    ],
+    "got_it": 1,
+    "url": "https://reddit.com/r/Vit/comments/1rjgqed/single_acnac_possible_on_47xx_mh/"
+  },
+  {
+    "rank": 465,
+    "gender": null,
+    "group": "G3",
+    "beds": 2,
+    "ac": 1,
+    "blocks": [
+      "L"
+    ],
+    "got_it": 1,
+    "url": "https://reddit.com/r/Vit/comments/1rjgc3l/room_counselling/"
+  },
+  {
+    "rank": 2455,
+    "gender": null,
+    "group": null,
+    "beds": 1,
+    "ac": null,
+    "blocks": [
+      "D"
+    ],
+    "got_it": 0,
+    "url": "https://reddit.com/r/Vit/comments/1rjgbid/d1_at_24xx/"
+  },
+  {
+    "rank": 2555,
+    "gender": null,
+    "group": "G1",
+    "beds": null,
+    "ac": 1,
+    "blocks": [
+      "L",
+      "M"
+    ],
+    "got_it": null,
+    "url": "https://reddit.com/r/Vit/comments/1rjg5mt/help/"
+  },
+  {
+    "rank": 250,
+    "gender": "M",
+    "group": null,
+    "beds": 3,
+    "ac": 1,
+    "blocks": [
+      "T"
+    ],
+    "got_it": 1,
+    "url": "https://reddit.com/r/Vit/comments/1rjfuk0/will_i_get_3_bed_ac_250_rank/"
+  }
+]

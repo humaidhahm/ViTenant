@@ -86,7 +86,7 @@ export function GlobalChatPopup() {
         setConversations(data);
         setUnreadCount(countUnread(data));
       }
-    }, 30000);
+    }, 120000);
     return () => clearInterval(interval);
   }, [status]);
 

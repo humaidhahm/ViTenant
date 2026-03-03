@@ -22,7 +22,9 @@ export async function GET() {
       },
       orderBy: { createdAt: "desc" },
     });
-    return NextResponse.json({ notifications });
+    return NextResponse.json({ notifications }, {
+      headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" },
+    });
   } catch (err) {
     if (isMissingAdminNotificationTable(err)) {
       console.warn("[admin-notifications/GET] AdminNotification table missing. Returning empty list.");

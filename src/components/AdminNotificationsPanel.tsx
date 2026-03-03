@@ -60,7 +60,7 @@ export function AdminNotificationsPanel() {
       } catch {}
     }
     load();
-    const id = setInterval(load, 30_000);
+    const id = setInterval(load, 120_000);
     return () => clearInterval(id);
   }, []);
 

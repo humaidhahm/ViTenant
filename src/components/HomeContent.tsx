@@ -3,7 +3,7 @@
 import Link from "next/link";
 import React, { useState } from "react";
 import dynamic from "next/dynamic";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Wand2 } from "lucide-react";
 
 const ColorBends = dynamic(() => import("@/components/ColorBends"), {
   ssr: false,
@@ -77,6 +77,9 @@ export function HomeContent({ isLoggedIn }: { isLoggedIn: boolean }) {
             )}
             <Link href="/listings" className="btn-secondary text-lg px-10 py-4">
               Browse Rooms
+            </Link>
+            <Link href="/predict" className="btn-secondary text-lg px-10 py-4 border-violet-700 text-violet-300 hover:border-violet-500 hover:text-violet-200 inline-flex items-center gap-2">
+              <Wand2 className="w-5 h-5" /> Predict My Room
             </Link>
           </div>
         </div>
