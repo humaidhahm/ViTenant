@@ -3,17 +3,22 @@ import { Bug } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="border-t border-slate-800/40 bg-transparent mt-auto">
-      <div className="max-w-6xl mx-auto px-4 pt-5 pb-2 text-center text-xs text-slate-600">
-        ViTenant is an independent student project and is <strong className="text-slate-500">not affiliated with, endorsed by, or officially associated with VIT (Vellore Institute of Technology)</strong> in any way. All trademarks belong to their respective owners.
+    <footer className="w-full bg-transparent pb-28 sm:pb-6">
+      <div className="w-full border-t border-slate-700/50" />
+      <div className="max-w-4xl mx-auto px-6 pt-5 pb-2 text-center text-xs text-slate-600 leading-relaxed">
+        ViTenant is an independent student project and is{" "}
+        <strong className="text-slate-500">
+          not affiliated with, endorsed by, or officially associated with VIT (Vellore Institute of Technology)
+        </strong>{" "}
+        in any way. All trademarks belong to their respective owners.
       </div>
-      <div className="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
-        <p>
+      <div className="max-w-4xl mx-auto px-6 py-4 flex flex-col items-center gap-3 text-sm text-slate-500">
+        <p className="text-center">
           <span className="font-semibold">
             <span className="text-blue-500">Vi</span>
             <span className="text-slate-300">Tenant</span>
           </span>{" "}
-          — VIT&apos;s anonymous roommate finder
+          &mdash; VIT&apos;s anonymous roommate finder
         </p>
         <div className="flex items-center gap-5">
           <Link
@@ -36,3 +41,4 @@ export function Footer() {
     </footer>
   );
 }
+
