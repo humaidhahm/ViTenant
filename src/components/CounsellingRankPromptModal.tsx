@@ -11,6 +11,7 @@ export function CounsellingRankPromptModal() {
   const [rankError, setRankError] = useState("");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const [isRedo, setIsRedo] = useState(false);
 
   useEffect(() => {
     if (status !== "authenticated" || !session?.user?.onboardingComplete) return;
@@ -20,8 +21,12 @@ export function CounsellingRankPromptModal() {
         const res = await fetch("/api/user/profile");
         if (!res.ok) return;
         const data = await res.json();
-        // Only show if cgpa is set but counsellingRank isn't
+        // Only show if cgpa is set but counsellingRank isn't, or rank is out of valid range
         if (data.cgpa != null && (data.counsellingRank === null || data.counsellingRank === undefined)) {
+          setIsRedo(false);
+          setShow(true);
+        } else if (data.counsellingRank != null && data.counsellingRank > 7500) {
+          setIsRedo(true);
           setShow(true);
         }
       } catch {}
@@ -36,7 +41,13 @@ export function CounsellingRankPromptModal() {
       return;
     }
     const n = Number(val);
-    setRankError(!Number.isInteger(n) || n < 1 ? "Rank must be a positive whole number." : "");
+    if (!Number.isInteger(n) || n < 1) {
+      setRankError("Rank must be a positive whole number.");
+    } else if (n > 7500) {
+      setRankError("Rank must be 7500 or below.");
+    } else {
+      setRankError("");
+    }
   }
 
   async function handleSave() {
@@ -72,15 +83,18 @@ export function CounsellingRankPromptModal() {
           <div className="w-12 h-12 rounded-full bg-fuchsia-600/20 flex items-center justify-center mb-3">
             <Trophy className="w-6 h-6 text-fuchsia-400" />
           </div>
-          <h2 className="text-lg font-bold text-white">One more thing</h2>
+          <h2 className="text-lg font-bold text-white">{isRedo ? "Update your rank" : "One more thing"}</h2>
           <p className="text-sm text-slate-400 mt-1">
-            Your rank will show as a flair on listings — more useful than CGPA for finding compatible roommates. Required to post or join rooms.
+            {isRedo
+              ? "Your saved rank is above 7500, which is outside the valid range for 2026 counselling. Please enter your correct rank (1–7500)."
+              : "Your rank will show as a flair on listings — more useful than CGPA for finding compatible roommates. Required to post or join rooms."}
           </p>
         </div>
 
         <input
           type="number"
           min="1"
+          max="7500"
           step="1"
           value={rank}
           onChange={(e) => handleChange(e.target.value)}

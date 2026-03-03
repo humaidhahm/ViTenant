@@ -271,14 +271,15 @@ export function ProfileClient({ initialProfile, userEmail }: ProfileClientProps)
               <input
                 type="number"
                 min="1"
+                max="7500"
                 step="1"
                 value={form.counsellingRank}
                 onChange={(e) => setForm({ ...form, counsellingRank: e.target.value })}
-                placeholder="e.g. 342"
+                placeholder="e.g. 342 (max 7500)"
                 className="input"
               />
               <p className="text-xs text-slate-500 mt-1">
-                Required. Shown as a flair on your listings in the browse page.
+                Required. Must be 7500 or below. Shown as a flair on your listings in the browse page.
               </p>
             </div>
 

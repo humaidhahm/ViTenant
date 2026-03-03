@@ -95,6 +95,8 @@ export async function PATCH(req: NextRequest) {
     const v = Number(counsellingRank);
     if (!Number.isInteger(v) || v < 1)
       return NextResponse.json({ error: "Counselling rank must be a positive integer." }, { status: 400 });
+    if (v > 7500)
+      return NextResponse.json({ error: "Counselling rank must be 7500 or below." }, { status: 400 });
   }
 
   const updated = await prisma.user.update({
