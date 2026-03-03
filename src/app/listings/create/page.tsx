@@ -128,13 +128,17 @@ export default function CreateListingPage() {
   }
 
   return (
-    <div className="max-w-lg mx-auto px-4 pt-14 pb-10">
-      <div className="mb-8">
+    <div className="max-w-4xl mx-auto px-4 pt-8 pb-8">
+      <div className="mb-5">
         <h1 className="text-3xl font-bold text-white">Post a Room</h1>
         <p className="text-slate-400 mt-1">Your alias will be shown. No personal info is disclosed.</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="card space-y-6">
+      <form onSubmit={handleSubmit} className="card">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-5">
+        {/* LEFT COLUMN */}
+        <div className="space-y-5">
+
         {/* Listing Type */}
         <div>
           <label className="label">What are you posting?<span className="text-red-400">*</span></label>
@@ -162,7 +166,7 @@ export default function CreateListingPage() {
                   : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
               }`}
             >
-              <span className="flex items-center gap-1.5"><Search className="w-4 h-4" /> Need a Room</span>
+              <span className="flex items-center justify-center gap-1.5"><Search className="w-4 h-4" /> Need a Room</span>
             </button>
           </div>
           <p className="text-xs text-slate-500 mt-1.5">
@@ -208,100 +212,6 @@ export default function CreateListingPage() {
           </div>
           {lockedHostel && (
             <p className="text-xs text-slate-500 mt-1.5">Locked to your gender profile.</p>
-          )}
-        </div>
-
-        {/* Block Picker */}
-        <div>
-          <label className="label">Block(s)<span className="text-red-400">*</span></label>
-          {!hostelType ? (
-            <p className="text-xs text-slate-500 mt-1.5">Select a hostel type first to see blocks.</p>
-          ) : (
-            <>
-              <p className="text-xs text-slate-500 mt-0.5 mb-2">
-                Click to add. Drag the order to set priority — first block is shown in the title.
-              </p>
-              {/* Block grid */}
-              <div className="flex flex-wrap gap-2">
-                {/* Any option */}
-                <button
-                  type="button"
-                  onClick={() => toggleBlock("Any")}
-                  className={`px-3 py-1.5 rounded-lg text-sm font-semibold border transition-all ${
-                    selectedBlocks[0] === "Any"
-                      ? "bg-slate-600 border-slate-500 text-white"
-                      : "bg-slate-800 border-slate-700 text-slate-400 hover:border-slate-500"
-                  }`}
-                >
-                  Any
-                </button>
-                <div className="w-px bg-slate-700 mx-0.5" />
-                {availableBlocks.map(({ code, name }) => {
-                  const selected = selectedBlocks.includes(code);
-                  return (
-                    <button
-                      key={code}
-                      type="button"
-                      onClick={() => toggleBlock(code)}
-                      title={name}
-                      className={`px-3 py-1.5 rounded-lg text-sm font-semibold border transition-all ${
-                        selected
-                          ? "bg-blue-600 border-blue-500 text-white"
-                          : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
-                      }`}
-                    >
-                      {code}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Selected ordered list */}
-              {selectedBlocks.length > 0 && (
-                <div className="mt-3 space-y-1.5">
-                  <p className="text-xs text-slate-500 font-medium">Priority order (top = most preferred):</p>
-                  {selectedBlocks.map((code, i) => {
-                    const info = availableBlocks.find((b) => b.code === code);
-                    const isAny = code === "Any";
-                    return (
-                      <div
-                        key={code}
-                        className="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2"
-                      >
-                        <span className="text-xs text-slate-500 shrink-0">&gt;</span>
-                        <span className="text-sm text-white font-semibold shrink-0">{isAny ? "Any Block" : `${code} Block`}</span>
-                        <span className="text-xs text-slate-400 flex-1 min-w-0 truncate">{isAny ? "No block preference" : info?.name}</span>
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => moveBlock(i, -1)}
-                            disabled={i === 0}
-                            className="p-0.5 rounded text-slate-400 hover:text-white disabled:opacity-30 transition-colors"
-                          >
-                            <ChevronUp size={14} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => moveBlock(i, 1)}
-                            disabled={i === selectedBlocks.length - 1}
-                            className="p-0.5 rounded text-slate-400 hover:text-white disabled:opacity-30 transition-colors"
-                          >
-                            <ChevronDown size={14} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => toggleBlock(code)}
-                            className="p-0.5 rounded text-slate-400 hover:text-red-400 transition-colors ml-0.5"
-                          >
-                            <X size={14} />
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </>
           )}
         </div>
 
@@ -356,6 +266,91 @@ export default function CreateListingPage() {
           </div>
         </div>
 
+        </div>{/* end LEFT COLUMN */}
+
+        {/* RIGHT COLUMN */}
+        <div className="space-y-5">
+
+        {/* Block Picker — moved to right col */}
+        <div>
+          <label className="label">Block(s)<span className="text-red-400">*</span></label>
+          {!hostelType ? (
+            <p className="text-xs text-slate-500 mt-1.5">Select a hostel type first to see blocks.</p>
+          ) : (
+            <>
+              <p className="text-xs text-slate-500 mt-0.5 mb-2">
+                Click to add. Drag the order to set priority — first block is shown in the title.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => toggleBlock("Any")}
+                  className={`px-3 py-1.5 rounded-lg text-sm font-semibold border transition-all ${
+                    selectedBlocks[0] === "Any"
+                      ? "bg-slate-600 border-slate-500 text-white"
+                      : "bg-slate-800 border-slate-700 text-slate-400 hover:border-slate-500"
+                  }`}
+                >
+                  Any
+                </button>
+                <div className="w-px bg-slate-700 mx-0.5" />
+                {availableBlocks.map(({ code, name }) => {
+                  const selected = selectedBlocks.includes(code);
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => toggleBlock(code)}
+                      title={name}
+                      className={`px-3 py-1.5 rounded-lg text-sm font-semibold border transition-all ${
+                        selected
+                          ? "bg-blue-600 border-blue-500 text-white"
+                          : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+                      }`}
+                    >
+                      {code}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {selectedBlocks.length > 0 && (
+                <div className="mt-3 space-y-1.5">
+                  <p className="text-xs text-slate-500 font-medium">Priority order (top = most preferred):</p>
+                  {selectedBlocks.map((code, i) => {
+                    const info = availableBlocks.find((b) => b.code === code);
+                    const isAny = code === "Any";
+                    return (
+                      <div
+                        key={code}
+                        className="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2"
+                      >
+                        <span className="text-xs text-slate-500 shrink-0">&gt;</span>
+                        <span className="text-sm text-white font-semibold shrink-0">{isAny ? "Any Block" : `${code} Block`}</span>
+                        <span className="text-xs text-slate-400 flex-1 min-w-0 truncate">{isAny ? "No block preference" : info?.name}</span>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button type="button" onClick={() => moveBlock(i, -1)} disabled={i === 0}
+                            className="p-0.5 rounded text-slate-400 hover:text-white disabled:opacity-30 transition-colors">
+                            <ChevronUp size={14} />
+                          </button>
+                          <button type="button" onClick={() => moveBlock(i, 1)} disabled={i === selectedBlocks.length - 1}
+                            className="p-0.5 rounded text-slate-400 hover:text-white disabled:opacity-30 transition-colors">
+                            <ChevronDown size={14} />
+                          </button>
+                          <button type="button" onClick={() => toggleBlock(code)}
+                            className="p-0.5 rounded text-slate-400 hover:text-red-400 transition-colors ml-0.5">
+                            <X size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
         {/* Description */}
         <div>
           <label className="label">Description<span className="text-red-400">*</span></label>
@@ -364,7 +359,7 @@ export default function CreateListingPage() {
               value={description}
               onChange={(e) => setDescription(e.target.value.slice(0, 1000))}
               placeholder="Any extra details – rules, amenities, preferences, sleep schedule…"
-              className="input min-h-[90px] resize-none pb-6"
+              className="input min-h-[110px] resize-none pb-6"
               required
               minLength={20}
               maxLength={1000}
@@ -396,6 +391,10 @@ export default function CreateListingPage() {
             Cancel
           </button>
         </div>
+
+        </div>{/* end RIGHT COLUMN */}
+
+        </div>{/* end grid */}
       </form>
     </div>
   );
