@@ -21,6 +21,12 @@ from scipy.ndimage import gaussian_filter1d
 from xgboost import XGBClassifier
 from sklearn.model_selection import cross_val_score
 
+try:
+    import psycopg2
+    HAS_DB = True
+except ImportError:
+    HAS_DB = False
+
 warnings.filterwarnings("ignore")
 
 CSV    = os.path.join(os.path.dirname(__file__), "vit_dataset.csv")
@@ -97,6 +103,60 @@ def get_block_meta(block, gender):
     fill   = float((BLOCK_FILL_ORDER_MH if gender == "M" else BLOCK_FILL_ORDER_LH).get(block, 5))
     premium = float(block in PREMIUM_BLOCKS)
     return seats, fill, premium
+
+
+# -- Load crowd feedback from DB ---------------------------------------------
+
+def load_feedback_rows():
+    """
+    Pull RoomDataSubmission rows from Postgres.
+    Each "too_high" at rank R means got_it=0 is likely near R.
+    Each "too_low"  at rank R means got_it=1 is likely near R.
+    We convert each signal into FEEDBACK_WEIGHT synthetic rows spread
+    over a ±RANK_SPREAD window around the submitted rank.
+    """
+    DATABASE_URL = os.environ.get("DATABASE_URL") or os.environ.get("DIRECT_URL")
+    if not HAS_DB or not DATABASE_URL:
+        print("  DB feedback       : skipped (no DATABASE_URL or psycopg2)")
+        return []
+
+    FEEDBACK_WEIGHT = 3   # how many synthetic rows per signal
+    RANK_SPREAD     = 50  # ± rank window to spread signal over
+
+    rows = []
+    try:
+        conn = psycopg2.connect(DATABASE_URL)
+        cur  = conn.cursor()
+        cur.execute("""
+            SELECT rank, gender, "group", block, beds, ac, signal
+            FROM   "RoomDataSubmission"
+            WHERE  signal IN ('too_high', 'too_low')
+        """)
+        records = cur.fetchall()
+        cur.close()
+        conn.close()
+    except Exception as e:
+        print(f"  DB feedback       : error ({e})")
+        return []
+
+    GROUP_ENC = {"G1": 1, "G2": 2, "G3": 3, "G4": 4}
+    for rank, gender, group, block, beds, ac, signal in records:
+        got_it = 0 if signal == "too_high" else 1
+        gender_enc = 1.0 if gender == "M" else 0.0
+        group_enc  = float(GROUP_ENC.get(group, 3))
+        # Spread across ±RANK_SPREAD in steps of RANK_SPREAD so we get FEEDBACK_WEIGHT rows
+        step = max(1, RANK_SPREAD // FEEDBACK_WEIGHT)
+        for i in range(FEEDBACK_WEIGHT):
+            r = max(1, min(9500, rank - RANK_SPREAD + i * step))
+            rows.append({
+                "rank": r, "gender": gender, "gender_enc": gender_enc,
+                "group": group, "group_enc": group_enc,
+                "beds": float(beds), "ac": float(ac),
+                "block": block, "got_it": got_it,
+            })
+
+    print(f"  DB feedback       : {len(records)} signals -> {len(rows)} synthetic rows")
+    return rows
 
 
 # -- Load & clean data --------------------------------------------------------
@@ -177,6 +237,12 @@ def load_data():
     if synthetic:
         df = pd.concat([df, pd.DataFrame(synthetic)], ignore_index=True)
     print(f"  After synthetic   : {len(df)} (+{len(synthetic)} anchors)")
+
+    # Load crowd feedback from DB and append as weighted rows
+    feedback_rows = load_feedback_rows()
+    if feedback_rows:
+        df = pd.concat([df, pd.DataFrame(feedback_rows)], ignore_index=True)
+        print(f"  After feedback    : {len(df)} total rows")
 
     # One-hot encode block
     all_blocks = sorted(set(list(MH_COMBOS.keys()) + list(LH_COMBOS.keys())))

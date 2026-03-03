@@ -221,6 +221,21 @@ model Feedback {
   @@index([resolved, createdAt(sort: Desc)])
 }
 
+model RoomDataSubmission {
+  id        String   @id @default(cuid())
+  rank      Int
+  gender    String   // M | F
+  group     String   // G1 | G2 | G3 | G4
+  block     String
+  beds      Int
+  ac        Boolean
+  signal    String   // "too_high" | "too_low" | "correct"
+  createdAt DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+  @@index([gender, group, block])
+}
+
 model AdminAccessAttempt {
   id              String   @id @default(cuid())
   attemptedPath   String

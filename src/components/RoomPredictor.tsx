@@ -107,6 +107,8 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
   const [bedTab, setBedTab]       = useState<number | null>(3);
   const [openSource, setOpenSource] = useState<string | null>(null);
   const sourceRef = useRef<HTMLDivElement>(null);
+  // feedback: key = "block__roomKey", value = signal sent
+  const [feedbackSent, setFeedbackSent] = useState<Record<string, string>>({});
 
   useEffect(() => {
     Promise.all([
@@ -135,6 +137,28 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, []);
+
+  function sendFeedback(block: string, roomKey: string, signal: "too_high" | "too_low") {
+    const key = `${block}__${roomKey}`;
+    if (feedbackSent[key]) return;
+    const rankNum = parseInt(rank);
+    if (isNaN(rankNum)) return;
+    const [bedsStr, acStr] = roomKey.split("_");
+    setFeedbackSent((prev) => ({ ...prev, [key]: signal }));
+    fetch("/api/room-feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        rank: rankNum,
+        gender,
+        group,
+        block,
+        beds: parseInt(bedsStr),
+        ac: acStr === "AC",
+        signal,
+      }),
+    }).catch(() => {/* silent */});
+  }
 
   function predict() {
     const rankNum = parseInt(rank);
@@ -440,6 +464,28 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
                                           <ExternalLink className="w-3 h-3" />
                                         </button>
                                       )}
+                                      {/* Feedback buttons */}
+                                      {(() => {
+                                        const fbKey = `${block}__${roomKey}`;
+                                        const sent = feedbackSent[fbKey];
+                                        if (sent) return (
+                                          <span className="text-[9px] text-slate-500 ml-1">{sent === "too_high" ? "↓ noted" : "↑ noted"}</span>
+                                        );
+                                        return (
+                                          <div className="flex gap-0.5 ml-1">
+                                            <button
+                                              onClick={() => sendFeedback(block, roomKey, "too_high")}
+                                              title="% is too high"
+                                              className="text-[9px] px-1 py-0.5 rounded text-slate-500 hover:text-orange-400 hover:bg-orange-950/40 transition-colors leading-none"
+                                            >↓</button>
+                                            <button
+                                              onClick={() => sendFeedback(block, roomKey, "too_low")}
+                                              title="% is too low"
+                                              className="text-[9px] px-1 py-0.5 rounded text-slate-500 hover:text-emerald-400 hover:bg-emerald-950/40 transition-colors leading-none"
+                                            >↑</button>
+                                          </div>
+                                        );
+                                      })()}
                                     </div>
                                     {isOpen && (
                                       <div className="absolute top-full mt-1 left-0 z-50 w-72 bg-slate-900 border border-slate-700 rounded-lg shadow-xl p-2 space-y-1">
@@ -469,6 +515,7 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
                 <p className="text-[10px] text-slate-600 mt-3 leading-relaxed">
                   Predictions are based on r/VIT Reddit posts and may not reflect real-time seat availability.
                   Actual allotment depends on your exact slot time and remaining inventory.
+                  {" "}<span className="text-slate-700">↑ / ↓ = rate a prediction to improve the model.</span>
                 </p>
               </>
             );
