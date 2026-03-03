@@ -16,7 +16,7 @@ export default async function PredictPage() {
 
   const user = await prisma.user.findUnique({
     where: { email: session.user.email },
-    select: { counsellingRank: true },
+    select: { counsellingRank: true, isNri: true },
   });
 
   return (
@@ -28,7 +28,7 @@ export default async function PredictPage() {
             Enter your NCGPA rank to see which blocks and room types you&apos;re likely to get during 2026 hostel counselling.
           </p>
         </div>
-        <RoomPredictor initialRank={user?.counsellingRank ?? null} />
+        <RoomPredictor initialRank={user?.counsellingRank ?? null} isNri={user?.isNri ?? false} />
       </div>
     </div>
   );

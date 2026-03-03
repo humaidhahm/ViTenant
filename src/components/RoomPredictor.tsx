@@ -92,11 +92,12 @@ function barColor(prob: number): string {
   return "bg-red-600";
 }
 
-export default function RoomPredictor({ initialRank }: { initialRank?: number | null }) {
+export default function RoomPredictor({ initialRank, isNri }: { initialRank?: number | null; isNri?: boolean }) {
   const [data, setData]         = useState<PredictionData | null>(null);
   const [sources, setSources]   = useState<SourceData | null>(null);
   const [loading, setLoading]   = useState(true);
   const [rank, setRank]         = useState(initialRank ? String(initialRank) : "");
+  const [nriWarning, setNriWarning] = useState(!!isNri);
   const [gender, setGender]     = useState<"M" | "F">("M");
   const [group, setGroup]       = useState<"G1" | "G2" | "G3" | "G4">("G3");
   const [results, setResults]   = useState<Result[] | null>(null);
@@ -212,6 +213,32 @@ export default function RoomPredictor({ initialRank }: { initialRank?: number | 
   });
 
   return (
+    <>
+      {/* NRI warning modal — shown on every visit for NRI users */}
+      {nriWarning && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
+          <div className="bg-slate-900 border border-orange-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+            <div className="flex items-start gap-3 mb-4">
+              <span className="text-2xl leading-none">⚠️</span>
+              <div>
+                <h2 className="text-white font-bold text-base mb-1">Not designed for NRI students</h2>
+                <p className="text-slate-400 text-sm leading-relaxed">
+                  This predictor is trained on Reddit posts from general-category students. We don&apos;t have enough NRI counselling data from r/VIT to make accurate predictions for NRI ranks.
+                </p>
+                <p className="text-orange-300 text-sm mt-2 font-medium">
+                  Results shown will not reflect your actual NRI allotment chances.
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => setNriWarning(false)}
+              className="w-full mt-1 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-sm font-semibold transition-colors"
+            >
+              I understand, continue anyway
+            </button>
+          </div>
+        </div>
+      )}
     <div className="card border-indigo-900/60 bg-indigo-950/20 mb-6">
       <div className="flex items-center gap-2 mb-4">
         <div className="w-1 h-5 rounded-full bg-indigo-400" />
@@ -419,5 +446,6 @@ export default function RoomPredictor({ initialRank }: { initialRank?: number | 
         </>
       )}
     </div>
+    </>
   );
 }
