@@ -85,11 +85,11 @@ RANK_STEP  = 1
 RANK_RANGE = range(1, 9501, RANK_STEP)
 
 # Post-hoc group decay exponents (applied as p^exp after rank-1 rescaling)
-# G3 is the largest batch (~4000+ students) and picks after G1/G2 → steeper drop
-# G4 is a tiny PG batch with early priority → slowest drop
-# G1 is a small-medium batch with early priority → slow drop
-# G2 is baseline (medium batch)
-GROUP_EXPONENT = {"G1": 0.8, "G2": 1.0, "G3": 1.35, "G4": 0.7}
+# Let XGBoost handle group differences via group_enc feature.
+# Only apply mild corrections for G1/G4 priority slots; G2/G3 use 1.0 (neutral).
+# G3 was 1.35 before — that was too aggressive and gave <30% at rank 1300
+# even for easy blocks like F, which have good data showing positives there.
+GROUP_EXPONENT = {"G1": 0.85, "G2": 1.0, "G3": 1.0, "G4": 0.75}
 
 
 def get_block_meta(block, gender):
@@ -109,7 +109,8 @@ def load_data():
     print(f"  Raw labeled rows  : {len(df)}")
 
     # Drop rows missing rank or block (can't train without them)
-    df = df[df["rank"].notna() & df["block"].notna()].copy()
+    # Also drop rows with empty-string block (block='') — no signal, only noise
+    df = df[df["rank"].notna() & df["block"].notna() & (df["block"].astype(str).str.strip() != "")].copy()
 
     # Remove exact duplicates
     before = len(df)
@@ -131,7 +132,9 @@ def load_data():
         return 0.5
     df["ac"] = df.apply(impute_ac, axis=1)
 
-    # Fill missing group with G3 (mode = 47 rows)
+    # Rows with no group tag: fill with G3 (mode — most Reddit posters are freshmen).
+    # Gender encoding in the model separates MH/LH so female LH rows don't
+    # contaminate MH G3 male predictions.
     df["group_enc"] = df["group"].map(GROUP_MAP).fillna(3.0)
 
     # Fill missing beds with 3 (median)
@@ -140,9 +143,13 @@ def load_data():
     # Encode gender
     df["gender_enc"] = (df["gender"] == "M").astype(float)
 
-    # Synthetic boundary anchors for single-class blocks
+    # Synthetic boundary anchors
     # H, J: only got_it=1 in data -> need negatives at high ranks
     # A (MH): only got_it=0 in data -> need positives at low ranks
+    # Easy/unpopular blocks (C, E, F, B, BX): need positives at rank 1500-2500
+    # to prevent the model cliff-dropping at ~rank 1100 due to K/L/M negatives.
+    # These anchors encode the reality that low-demand blocks remain available
+    # well into the higher-rank zone of G3.
     synthetic = []
     for block in ["H", "J"]:
         for rank_val in [2000, 3000, 4500]:
@@ -157,6 +164,16 @@ def load_data():
             "group": "G3", "group_enc": 3.0,
             "beds": 4.0, "ac": 1.0, "block": "A", "got_it": 1,
         })
+    # Easy-block positives at rank 1500-2500: F (fill=8), C (fill=7), E (fill=7)
+    # These blocks fill last per domain knowledge; even rank 2000+ G3 students get them.
+    for block in ["F", "C", "E", "B", "BX"]:
+        for rank_val in [1500, 2000, 2500]:
+            beds = 2 if block in ("F", "C", "E") else 3
+            synthetic.append({
+                "rank": rank_val, "gender": "M", "gender_enc": 1.0,
+                "group": "G3", "group_enc": 3.0,
+                "beds": float(beds), "ac": 0.0, "block": block, "got_it": 1,
+            })
     if synthetic:
         df = pd.concat([df, pd.DataFrame(synthetic)], ignore_index=True)
     print(f"  After synthetic   : {len(df)} (+{len(synthetic)} anchors)")
@@ -197,7 +214,7 @@ def train(df, all_blocks):
         min_child_weight=2,
         gamma=0.15,
         reg_lambda=4.0,
-        scale_pos_weight=0.4,  # stricter than default but not broken
+        scale_pos_weight=0.75,  # neg/pos ≈ 0.72 in dataset → near-balanced
         use_label_encoder=False,
         eval_metric="logloss",
         random_state=42,
@@ -254,9 +271,10 @@ def generate_predictions(model, features, all_blocks):
 
                     probs = model.predict_proba(rows)[:, 1]
 
-                    # sigma=15 with RANK_STEP=1 = 15-rank smoothing window
-                    # Spreads XGBoost step-splits over ~15 ranks so no cliff drops
-                    probs = gaussian_filter1d(probs, sigma=15)
+                    # sigma=80 with RANK_STEP=1 = 80-rank smoothing window.
+                    # Wider window bridges 200-300 rank gaps in sparse data zones
+                    # (e.g., rank 1000 positive signals → rank 1155 negatives).
+                    probs = gaussian_filter1d(probs, sigma=80)
                     # Re-enforce strict monotone non-increasing
                     probs = np.minimum.accumulate(probs)
 
