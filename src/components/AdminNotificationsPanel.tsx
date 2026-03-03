@@ -80,7 +80,7 @@ export function AdminNotificationsPanel() {
   const showPostButton = !!session?.user && pathname !== "/listings/create";
 
   return (
-    <div className="fixed right-8 top-[55%] -translate-y-1/2 z-50 pointer-events-auto flex items-start">
+    <div className="fixed right-8 top-1/2 -translate-y-1/2 z-50 pointer-events-auto flex items-start">
       {/* Mobile-only toggle tab */}
       <button
         className="sm:hidden flex flex-col items-center justify-center w-7 bg-[#0a0f20] border border-slate-700 rounded-lg shadow-lg h-16 mr-1"
