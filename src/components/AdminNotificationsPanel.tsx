@@ -37,43 +37,50 @@ export function AdminNotificationsPanel() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
   const panelRef = useRef<HTMLDivElement>(null);
-  const offsetRef = useRef(0);
-  const resetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setReadIds(getReadIds());
   }, []);
 
   useEffect(() => {
-    let lastScrollY = window.scrollY;
+    let prevScrollY = window.scrollY;
+    let offset = 0;
+    let rafId: number;
+    let resetTimer: ReturnType<typeof setTimeout> | null = null;
+    let isReturning = false;
 
-    function applyTransform(offset: number, animated: boolean) {
+    function applyTransform(o: number, animated: boolean) {
       if (!panelRef.current) return;
       panelRef.current.style.transition = animated
-        ? "transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94)"
+        ? "transform 0.85s cubic-bezier(0.25, 0.46, 0.45, 0.94)"
         : "none";
-      panelRef.current.style.transform = `translateY(calc(-50% + ${offset}px))`;
+      panelRef.current.style.transform = `translateY(calc(-50% + ${o}px))`;
     }
 
-    function handleScroll() {
+    function loop() {
+      rafId = requestAnimationFrame(loop);
       const currentScrollY = window.scrollY;
-      const delta = currentScrollY - lastScrollY;
-      lastScrollY = currentScrollY;
+      const delta = currentScrollY - prevScrollY;
+      prevScrollY = currentScrollY;
 
-      offsetRef.current = Math.max(-140, Math.min(140, offsetRef.current + delta * 0.4));
-      applyTransform(offsetRef.current, false);
+      if (Math.abs(delta) > 0.1) {
+        isReturning = false;
+        offset = Math.max(-140, Math.min(140, offset + delta * 0.4));
+        applyTransform(offset, false);
 
-      if (resetRef.current) clearTimeout(resetRef.current);
-      resetRef.current = setTimeout(() => {
-        offsetRef.current = 0;
-        applyTransform(0, true);
-      }, 650);
+        if (resetTimer) clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          isReturning = true;
+          offset = 0;
+          applyTransform(0, true);
+        }, 650);
+      }
     }
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    rafId = requestAnimationFrame(loop);
     return () => {
-      window.removeEventListener("scroll", handleScroll);
-      if (resetRef.current) clearTimeout(resetRef.current);
+      cancelAnimationFrame(rafId);
+      if (resetTimer) clearTimeout(resetTimer);
     };
   }, []);
 
