@@ -111,7 +111,6 @@ export default async function ListingsPage({
         bedsFilled: true,
         availableFrom: true,
         createdAt: true,
-        listingType: true,
         owner: { select: { alias: true, isNri: true, cgpa: true, counsellingRank: true, yearOfStudy: true } },
       },
       orderBy:

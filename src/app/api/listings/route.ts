@@ -102,7 +102,7 @@ export async function POST(req: NextRequest) {
       locationDescription: blockName,
       availableFrom: new Date(),
       listingType,
-    },
+    } as any,
   });
 
   await createAuditLog({
