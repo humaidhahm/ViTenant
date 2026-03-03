@@ -3,7 +3,7 @@ import { Bug } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="border-t border-slate-800/50 bg-[#06080f] mt-auto">
+    <footer className="border-t border-slate-800/40 bg-transparent mt-auto">
       <div className="max-w-6xl mx-auto px-4 pt-5 pb-2 text-center text-xs text-slate-600">
         ViTenant is an independent student project and is <strong className="text-slate-500">not affiliated with, endorsed by, or officially associated with VIT (Vellore Institute of Technology)</strong> in any way. All trademarks belong to their respective owners.
       </div>
