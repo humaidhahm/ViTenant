@@ -24,6 +24,7 @@ export default async function AdminListingsPage() {
   const serialised = listings.map((l) => ({
     id: l.id,
     title: l.title,
+    description: l.description,
     locationDescription: l.locationDescription,
     roomConfiguration: l.roomConfiguration,
     bedsTotal: l.bedsTotal,

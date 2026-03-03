@@ -51,6 +51,7 @@ function parseBlockCodes(loc: string | null | undefined): string[] {
 interface Listing {
   id: string;
   title: string;
+  description: string;
   locationDescription: string | null;
   roomConfiguration: string;
   bedsTotal: number;
@@ -148,6 +149,7 @@ export function AdminListingsEditor({ listings }: { listings: Listing[] }) {
   const [editBlocks, setEditBlocks] = useState<string[]>([]);
   const [editListingType, setEditListingType] = useState<"looking_for_roommate" | "looking_for_room">("looking_for_roommate");
   const [saving, setSaving] = useState(false);
+  const [savingTypeId, setSavingTypeId] = useState<string | null>(null);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [localListings, setLocalListings] = useState(listings);
   const [search, setSearch] = useState("");
@@ -156,6 +158,20 @@ export function AdminListingsEditor({ listings }: { listings: Listing[] }) {
     setEditId(l.id);
     setEditBlocks(parseBlockCodes(l.locationDescription));
     setEditListingType((l.listingType as "looking_for_roommate" | "looking_for_room") ?? "looking_for_roommate");
+  }
+
+  async function saveType(l: Listing, type: "looking_for_roommate" | "looking_for_room") {
+    if (savingTypeId) return;
+    setSavingTypeId(l.id);
+    const res = await fetch(`/api/listings/${l.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ listingType: type }),
+    });
+    setSavingTypeId(null);
+    if (res.ok) {
+      setLocalListings(prev => prev.map(x => x.id === l.id ? { ...x, listingType: type } : x));
+    }
   }
 
   function hostelType(l: Listing): "Men's Hostel" | "Ladies Hostel" | null {
@@ -256,6 +272,39 @@ export function AdminListingsEditor({ listings }: { listings: Listing[] }) {
                       {(l.locationDescription ?? "no location").split(", ").join(" > ")}
                     </span>
                   </p>
+                  {l.description && (
+                    <p className="text-xs text-slate-400 mt-1.5 line-clamp-2 leading-relaxed">{l.description}</p>
+                  )}
+                  {/* Quick-assign type buttons */}
+                  <div className="flex gap-2 mt-2.5">
+                    <button
+                      type="button"
+                      disabled={savingTypeId === l.id}
+                      onClick={() => saveType(l, "looking_for_roommate")}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ${
+                        l.listingType === "looking_for_roommate"
+                          ? "bg-teal-600 border-teal-500 text-white"
+                          : "bg-slate-800 border-slate-700 text-slate-400 hover:border-teal-700 hover:text-teal-300"
+                      }`}
+                    >
+                      Needs Roommate
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingTypeId === l.id}
+                      onClick={() => saveType(l, "looking_for_room")}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ${
+                        l.listingType === "looking_for_room"
+                          ? "bg-orange-600 border-orange-500 text-white"
+                          : "bg-slate-800 border-slate-700 text-slate-400 hover:border-orange-700 hover:text-orange-300"
+                      }`}
+                    >
+                      Needs Room
+                    </button>
+                    {savingTypeId === l.id && (
+                      <span className="text-[11px] text-slate-500 self-center">Saving…</span>
+                    )}
+                  </div>
                 </div>
                 <button
                   onClick={() => isEditing ? setEditId(null) : openEdit(l)}
@@ -275,33 +324,6 @@ export function AdminListingsEditor({ listings }: { listings: Listing[] }) {
                     blocks={editBlocks}
                     onChange={setEditBlocks}
                   />
-                  <div>
-                    <p className="text-xs text-slate-400 mb-1.5">Listing type:</p>
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setEditListingType("looking_for_roommate")}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-                          editListingType === "looking_for_roommate"
-                            ? "bg-teal-600 border-teal-500 text-white"
-                            : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
-                        }`}
-                      >
-                        Needs Roommate
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setEditListingType("looking_for_room")}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-                          editListingType === "looking_for_room"
-                            ? "bg-orange-600 border-orange-500 text-white"
-                            : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
-                        }`}
-                      >
-                        Needs Room
-                      </button>
-                    </div>
-                  </div>
                   <div className="flex gap-2 pt-1">
                     <button
                       onClick={() => setEditId(null)}
