@@ -118,7 +118,7 @@ export function Navbar() {
     { icon: <></>, label: "", onClick: () => {}, separator: true },
     {
       icon: <GraduationCap className="w-5 h-5 text-yellow-300" />,
-      label: "2025 Counselling",
+      label: "2026 Counselling",
       badge: "New!",
       onClick: () => router.push("/counselling-info"),
     },

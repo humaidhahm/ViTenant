@@ -267,7 +267,7 @@ export function ProfileClient({ initialProfile, userEmail }: ProfileClientProps)
             </div>
 
             <div>
-              <label className="label">2025 Counselling Rank</label>
+              <label className="label">2026 Counselling Rank</label>
               <input
                 type="number"
                 min="1"

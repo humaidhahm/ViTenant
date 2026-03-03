@@ -84,7 +84,7 @@ export function CounsellingRankPromptModal() {
           step="1"
           value={rank}
           onChange={(e) => handleChange(e.target.value)}
-          placeholder="Enter your 2025 counselling rank"
+          placeholder="Enter your 2026 counselling rank"
           autoFocus
           className="input w-full text-center text-lg font-semibold"
         />
