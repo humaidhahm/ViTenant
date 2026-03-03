@@ -3,7 +3,7 @@ import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import { Home, Search, MessageCircle, Check } from "lucide-react";
+import { Home, Search, MessageCircle, Check, Bed, Zap } from "lucide-react";
 import { CloseListing } from "@/components/CloseListing";
 import type { Metadata } from "next";
 
@@ -22,7 +22,7 @@ export default async function DashboardPage() {
   const userId = session.user.id;
 
   // Use `select` on every query to pull only the columns we render
-  const [user, pendingRequests, conversations, myAcceptedSlots, myListingsWithTenants] = await Promise.all([
+  const [user, pendingRequests, conversations, myAcceptedSlots, myListingsWithTenants, recentListings] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId }, select: { alias: true, verified: true, isNri: true, gender: true, yearOfStudy: true, branch: true, bio: true, cgpa: true } }),
     prisma.joinRequest.findMany({
       where: { receiverId: userId, status: "pending" },
@@ -71,6 +71,22 @@ export default async function DashboardPage() {
         },
       },
       orderBy: { createdAt: "desc" },
+    }),
+    // Recent active listings from other users
+    prisma.listing.findMany({
+      where: { isActive: true, ownerId: { not: userId } },
+      select: {
+        id: true,
+        title: true,
+        locationDescription: true,
+        roomConfiguration: true,
+        bedsTotal: true,
+        bedsFilled: true,
+        listingType: true,
+        owner: { select: { alias: true, isNri: true } },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 6,
     }),
   ]);
 
@@ -183,6 +199,51 @@ export default async function DashboardPage() {
                     </div>
                     <p className="text-xs text-slate-400">{available} of {l.bedsTotal} available</p>
                   </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Recent Available Rooms */}
+      {recentListings.length > 0 && (
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+              <Zap className="w-5 h-5 text-blue-400" /> Available Rooms
+            </h2>
+            <Link href="/listings" className="text-sm text-blue-400 hover:text-blue-300">Browse all &rarr;</Link>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {recentListings.map((l) => {
+              const available = l.bedsTotal - l.bedsFilled;
+              const isLookingForRoom = l.listingType === "looking_for_room";
+              return (
+                <Link
+                  key={l.id}
+                  href={`/listings/${l.id}`}
+                  className="card hover:border-slate-600 transition-colors p-4 block"
+                >
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <p className="text-white font-medium text-sm leading-tight line-clamp-2">{l.title}</p>
+                    <span className={`shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full ${
+                      available > 0 ? "bg-green-900 text-green-300" : "bg-red-900 text-red-300"
+                    }`}>
+                      {available > 0 ? `${available} free` : "Full"}
+                    </span>
+                  </div>
+                  <p className="text-slate-500 text-xs mb-2">{l.locationDescription?.split(", ").join(" > ")}</p>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5 text-slate-400 text-xs">
+                      <Bed className="w-3.5 h-3.5" />
+                      <span>{l.roomConfiguration}</span>
+                    </div>
+                    <span className="text-slate-600 text-xs font-mono">{l.owner.alias}</span>
+                  </div>
+                  {isLookingForRoom && (
+                    <span className="mt-2 inline-block text-[10px] bg-fuchsia-950 border border-fuchsia-800 text-fuchsia-300 px-1.5 py-0.5 rounded-full">Looking for room</span>
+                  )}
                 </Link>
               );
             })}
