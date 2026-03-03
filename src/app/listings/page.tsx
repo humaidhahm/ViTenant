@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 interface SearchParams {
   q?: string;
-  sort?: string;   // "newest" | "oldest" | "beds"
+  sort?: string;   // "newest" | "beds"
   ac?: string;     // "ac" | "nonac"
   gender?: string; // "ladies" | "mens"
   beds?: string;   // "1" | "2"
@@ -114,8 +114,7 @@ export default async function ListingsPage({
         owner: { select: { alias: true, isNri: true, cgpa: true, counsellingRank: true, yearOfStudy: true } },
       },
       orderBy:
-        sort === "oldest" ? { createdAt: "asc" }
-        : { createdAt: "desc" },
+        { createdAt: "desc" },
     }),
   ]);
 
@@ -170,7 +169,6 @@ export default async function ListingsPage({
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Sort</span>
           <Link href={pill(sp, "sort", "newest")} className={sortPillClass("newest")}>Newest</Link>
-          <Link href={pill(sp, "sort", "oldest")} className={sortPillClass("oldest")}>Oldest</Link>
           <Link href={pill(sp, "sort", "beds")}   className={sortPillClass("beds")}>Most Beds Free</Link>
         </div>
 
