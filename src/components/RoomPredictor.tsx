@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Search, Loader2, ExternalLink } from "lucide-react";
+import { Search, Loader2, ExternalLink, Sparkles } from "lucide-react";
 
 type SortKey = "block" | "prob-desc" | "prob-asc" | "ac-first" | "nac-first";
 
@@ -244,15 +244,15 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
       {/* General disclaimer — shown on every visit for regular students */}
       {generalWarning && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
-          <div className="bg-slate-900 border border-indigo-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+          <div className="bg-slate-900 border border-orange-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
             <div className="flex items-start gap-3 mb-4">
-              <span className="text-2xl leading-none">🤖</span>
+              <Sparkles className="w-5 h-5 mt-0.5 text-orange-400 shrink-0" />
               <div>
                 <h2 className="text-white font-bold text-base mb-1">AI Predictor — Read before using</h2>
                 <p className="text-slate-400 text-sm leading-relaxed">
                   This tool is trained on crowd-sourced Reddit posts from r/VIT. We&apos;ve put care into making it as accurate as possible, but predictions are statistical estimates — not guarantees.
                 </p>
-                <p className="text-indigo-300 text-sm mt-2 font-medium">
+                <p className="text-orange-300 text-sm mt-2 font-medium">
                   Do not use this as your final basis for decisions during counselling. Always verify with official VIT sources.
                 </p>
                 <p className="text-slate-500 text-xs mt-2">
@@ -262,7 +262,7 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
             </div>
             <button
               onClick={() => setGeneralWarning(false)}
-              className="w-full mt-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-colors"
+              className="w-full mt-1 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-sm font-semibold transition-colors"
             >
               Got it, show my predictions
             </button>
