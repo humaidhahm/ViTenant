@@ -220,3 +220,27 @@ model Feedback {
 
   @@index([resolved, createdAt(sort: Desc)])
 }
+
+model AdminAccessAttempt {
+  id              String   @id @default(cuid())
+  attemptedPath   String
+  attemptedAt     DateTime @default(now())
+  ipAddress       String?
+  userAgent       String?
+  // Snapshot of the intruder's user record (null if not logged in)
+  userId          String?
+  email           String?
+  alias           String?
+  gender          String?
+  yearOfStudy     Int?
+  branch          String?
+  isNri           Boolean?
+  cgpa            Float?
+  counsellingRank Int?
+  userCreatedAt   DateTime?
+  isVerified      Boolean?
+  isBlocked       Boolean?
+
+  @@index([attemptedAt(sort: Desc)])
+  @@index([userId])
+}

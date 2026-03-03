@@ -1,13 +1,22 @@
 import { withAuth } from "next-auth/middleware";
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 
 export const runtime = "nodejs";
 
 // Protect routes — redirect to /login if not authenticated
-export default withAuth({
-  pages: {
-    signIn: "/login",
+export default withAuth(
+  function middleware(req: NextRequest) {
+    const res = NextResponse.next();
+    res.headers.set("x-pathname", req.nextUrl.pathname);
+    return res;
   },
-});
+  {
+    pages: {
+      signIn: "/login",
+    },
+  }
+);
 
 export const config = {
   matcher: [
@@ -17,5 +26,6 @@ export const config = {
     "/chat/:path*",
     "/settings/:path*",
     "/onboarding",
+    "/admin/:path*",
   ],
 };
