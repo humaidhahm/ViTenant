@@ -69,7 +69,7 @@ export function HomeContent({ isLoggedIn }: { isLoggedIn: boolean }) {
             No real names. No photos. No financial details — just bedsharing, done securely.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex flex-col items-center sm:flex-row gap-4 justify-center">
             {!isLoggedIn && (
               <Link href="/login" className="btn-primary text-lg px-10 py-4">
                 Get Started Free
@@ -78,7 +78,7 @@ export function HomeContent({ isLoggedIn }: { isLoggedIn: boolean }) {
             <Link href="/listings" className="btn-secondary text-lg px-10 py-4">
               Browse Rooms
             </Link>
-            <Link href="/predict" className="btn-secondary text-lg px-10 py-4 border-violet-700 text-violet-300 hover:border-violet-500 hover:text-violet-200 inline-flex items-center gap-2">
+            <Link href="/predict" className="btn-secondary text-lg px-10 py-4 border-violet-700 text-violet-300 hover:border-violet-500 hover:text-violet-200 flex items-center gap-2">
               <Wand2 className="w-5 h-5" /> Predict My Room
             </Link>
           </div>
