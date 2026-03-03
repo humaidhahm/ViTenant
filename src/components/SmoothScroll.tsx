@@ -7,8 +7,6 @@ export function SmoothScroll() {
   const pathname = usePathname();
 
   useEffect(() => {
-    // Keep smooth scrolling only on the landing page to avoid global runtime cost.
-    if (pathname !== "/") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let lenis: { raf: (time: number) => void; destroy: () => void } | null = null;
