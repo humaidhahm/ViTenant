@@ -16,7 +16,7 @@ export default async function AdminListingsPage() {
 
   const listings = await prisma.listing.findMany({
     orderBy: { createdAt: "desc" },
-    include: { owner: { select: { alias: true } } },
+    include: { owner: { select: { alias: true, cgpa: true, counsellingRank: true } } },
     where: {}, // all listings including inactive
   });
 
@@ -31,6 +31,8 @@ export default async function AdminListingsPage() {
     bedsFilled: l.bedsFilled,
     isActive: l.isActive,
     ownerAlias: l.owner.alias,
+    ownerCgpa: l.owner.cgpa,
+    ownerCounsellingRank: l.owner.counsellingRank,
     createdAt: l.createdAt.toISOString(),
     listingType: (l as any).listingType ?? "looking_for_roommate",
   }));

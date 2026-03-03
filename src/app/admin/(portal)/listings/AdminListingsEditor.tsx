@@ -58,6 +58,8 @@ interface Listing {
   bedsFilled: number;
   isActive: boolean;
   ownerAlias: string;
+  ownerCgpa: number | null;
+  ownerCounsellingRank: number | null;
   createdAt: string;
   listingType: string;
 }
@@ -265,6 +267,12 @@ export function AdminListingsEditor({ listings }: { listings: Listing[] }) {
                   <p className="text-sm font-semibold text-white truncate">{l.title}</p>
                   <p className="text-xs text-slate-500 mt-0.5">
                     <span className="text-slate-400">{l.ownerAlias}</span>
+                    {l.ownerCounsellingRank != null && (
+                      <span className="ml-1.5 text-fuchsia-400 font-medium">Rank {l.ownerCounsellingRank}</span>
+                    )}
+                    {l.ownerCounsellingRank == null && l.ownerCgpa != null && (
+                      <span className="ml-1.5 text-violet-400 font-medium">{l.ownerCgpa.toFixed(2)} GPA</span>
+                    )}
                     {" · "}
                     {l.bedsFilled}/{l.bedsTotal} beds
                     {" · "}
