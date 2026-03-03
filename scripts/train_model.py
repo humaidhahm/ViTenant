@@ -353,18 +353,19 @@ def generate_predictions(model, features, all_blocks):
                     queue_decay = np.exp(-k * ranks_arr)
                     probs = probs * queue_decay
 
-                    # Domain anchor: rescale so rank 1 = 0.97
+                    # Domain anchor: rescale so rank 1 = 0.80
+                    # (0.80 cap makes curves ~15pp stricter across all groups)
                     peak = probs[0]
                     if peak > 0:
-                        probs = probs * (0.97 / peak)
-                    probs = np.clip(probs, 0.0, 0.97)
+                        probs = probs * (0.80 / peak)
+                    probs = np.clip(probs, 0.0, 0.80)
 
                     # Group-specific decay: apply p^exp to differentiate batch sizes
                     # Preserves rank-1 ≈ 97% but steepens/flattens the drop-off
                     exp = GROUP_EXPONENT.get(group_str, 1.0)
                     if exp != 1.0:
                         probs = np.power(np.clip(probs, 0.0, 1.0), exp)
-                    probs = np.clip(probs, 0.0, 0.97)
+                    probs = np.clip(probs, 0.0, 0.80)
 
                     results[gender_str][group_str][block][key] = [
                         [rank, round(float(prob), 3)]
