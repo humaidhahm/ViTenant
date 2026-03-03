@@ -51,7 +51,7 @@ function parseBlockCodes(loc: string | null | undefined): string[] {
 interface Listing {
   id: string;
   title: string;
-  description: string;
+  description: string | null;
   locationDescription: string | null;
   roomConfiguration: string;
   bedsTotal: number;
