@@ -69,7 +69,7 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-slate-950 px-4 py-12">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#020308] px-4 py-12">
       {/* Header */}
       <div className="text-center mb-8">
         <Home className="w-11 h-11 text-blue-400 mx-auto mb-3" />

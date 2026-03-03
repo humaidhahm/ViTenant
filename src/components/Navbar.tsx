@@ -125,6 +125,7 @@ export function Navbar() {
     {
       icon: <Building2 className="w-5 h-5 text-teal-400" />,
       label: "Hostel Info",
+      badge: "New!",
       onClick: () => router.push("/hostel-info"),
     },
   ];

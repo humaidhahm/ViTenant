@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Megaphone, ClipboardList, MessageCircle, Bell, X, Check } from "lucide-react";
 import Link from "next/link";
 
@@ -36,9 +36,33 @@ export function AdminNotificationsPanel() {
   const [counts, setCounts] = useState<AlertCounts>({ requests: 0, messages: 0 });
   const [mobileOpen, setMobileOpen] = useState(false);
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
+  const [scrollOffset, setScrollOffset] = useState(0);
+  const [returning, setReturning] = useState(false);
+  const resetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setReadIds(getReadIds());
+  }, []);
+
+  useEffect(() => {
+    let lastScrollY = window.scrollY;
+    function handleScroll() {
+      const currentScrollY = window.scrollY;
+      const delta = currentScrollY - lastScrollY;
+      lastScrollY = currentScrollY;
+      setReturning(false);
+      setScrollOffset((prev) => Math.max(-130, Math.min(130, prev + delta * 0.35)));
+      if (resetRef.current) clearTimeout(resetRef.current);
+      resetRef.current = setTimeout(() => {
+        setReturning(true);
+        setScrollOffset(0);
+      }, 700);
+    }
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (resetRef.current) clearTimeout(resetRef.current);
+    };
   }, []);
 
   useEffect(() => {
@@ -75,10 +99,18 @@ export function AdminNotificationsPanel() {
   const totalCount = counts.requests + counts.messages + unreadNotifCount;
 
   return (
-    <div className="fixed right-0 top-1/2 -translate-y-1/2 z-50 pointer-events-auto flex items-start">
+    <div
+      className="fixed right-4 top-1/2 z-50 pointer-events-auto flex items-start"
+      style={{
+        transform: `translateY(calc(-50% + ${scrollOffset}px))`,
+        transition: returning
+          ? "transform 0.75s cubic-bezier(0.25, 0.46, 0.45, 0.94)"
+          : "transform 0.06s linear",
+      }}
+    >
       {/* Mobile-only toggle tab */}
       <button
-        className="sm:hidden flex flex-col items-center justify-center w-7 bg-slate-800/95 border border-r-0 border-slate-700 rounded-l-lg shadow-lg h-16 backdrop-blur-sm"
+        className="sm:hidden flex flex-col items-center justify-center w-7 bg-[#0a0f20] border border-slate-700 rounded-lg shadow-lg h-16 mr-1"
         onClick={() => setMobileOpen((o) => !o)}
         aria-label="Toggle notifications"
       >
@@ -97,9 +129,9 @@ export function AdminNotificationsPanel() {
       </button>
 
       {/* Panel — always visible on desktop, toggle-controlled on mobile */}
-      <div className={`w-64 bg-slate-900/95 border border-slate-700 border-r-0 rounded-l-xl shadow-2xl backdrop-blur-sm max-h-[70vh] flex-col ${mobileOpen ? "flex" : "hidden"} sm:flex`}>
+      <div className={`w-64 bg-[#0a0f20] border border-slate-700/80 rounded-xl shadow-2xl max-h-[70vh] flex-col ${mobileOpen ? "flex" : "hidden"} sm:flex`}>
         {/* Header */}
-        <div className="flex items-center gap-2 px-3 py-2.5 border-b border-slate-700/60 bg-slate-800/60 rounded-tl-xl shrink-0">
+        <div className="flex items-center gap-2 px-3 py-2.5 border-b border-slate-700/60 bg-slate-900/80 rounded-t-xl shrink-0">
           <span className="text-slate-200 font-semibold text-xs">Notifications</span>
           {totalCount > 0 && (
             <span className="bg-red-500 text-white text-[9px] font-bold rounded-full px-1.5 py-0.5 leading-none ml-auto">
