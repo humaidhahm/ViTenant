@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { Megaphone, ClipboardList, MessageCircle, Bell, X, Check } from "lucide-react";
 import Link from "next/link";
 
@@ -36,52 +36,9 @@ export function AdminNotificationsPanel() {
   const [counts, setCounts] = useState<AlertCounts>({ requests: 0, messages: 0 });
   const [mobileOpen, setMobileOpen] = useState(false);
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
-  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setReadIds(getReadIds());
-  }, []);
-
-  useEffect(() => {
-    let prevScrollY = window.scrollY;
-    let offset = 0;
-    let rafId: number;
-    let resetTimer: ReturnType<typeof setTimeout> | null = null;
-    let isReturning = false;
-
-    function applyTransform(o: number, animated: boolean) {
-      if (!panelRef.current) return;
-      panelRef.current.style.transition = animated
-        ? "transform 0.85s cubic-bezier(0.25, 0.46, 0.45, 0.94)"
-        : "none";
-      panelRef.current.style.transform = `translateY(calc(-50% + ${o}px))`;
-    }
-
-    function loop() {
-      rafId = requestAnimationFrame(loop);
-      const currentScrollY = window.scrollY;
-      const delta = currentScrollY - prevScrollY;
-      prevScrollY = currentScrollY;
-
-      if (Math.abs(delta) > 0.1) {
-        isReturning = false;
-        offset = Math.max(-140, Math.min(140, offset + delta * 0.4));
-        applyTransform(offset, false);
-
-        if (resetTimer) clearTimeout(resetTimer);
-        resetTimer = setTimeout(() => {
-          isReturning = true;
-          offset = 0;
-          applyTransform(0, true);
-        }, 650);
-      }
-    }
-
-    rafId = requestAnimationFrame(loop);
-    return () => {
-      cancelAnimationFrame(rafId);
-      if (resetTimer) clearTimeout(resetTimer);
-    };
   }, []);
 
   useEffect(() => {
@@ -118,11 +75,7 @@ export function AdminNotificationsPanel() {
   const totalCount = counts.requests + counts.messages + unreadNotifCount;
 
   return (
-    <div
-      ref={panelRef}
-      className="fixed right-4 top-1/2 z-50 pointer-events-auto flex items-start"
-      style={{ transform: "translateY(-50%)" }}
-    >
+    <div className="fixed right-4 top-1/2 -translate-y-1/2 z-50 pointer-events-auto flex items-start">
       {/* Mobile-only toggle tab */}
       <button
         className="sm:hidden flex flex-col items-center justify-center w-7 bg-[#0a0f20] border border-slate-700 rounded-lg shadow-lg h-16 mr-1"
