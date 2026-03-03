@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Clock } from "lucide-react";
+import { Clock, AlertTriangle } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "2026 Counselling Info — ViTenant",
@@ -251,7 +251,7 @@ function GeneralInfo() {
       <div className="card border-amber-900/50 bg-amber-950/10 sm:col-span-2">
         <h4 className="text-xs font-bold text-amber-300 mb-2">Rules to Remember</h4>
         <ul className="space-y-1.5 text-[10px] text-slate-400">
-          <li className="flex gap-1.5"><span className="text-red-400 font-bold shrink-0">⚠</span><span className="text-red-300 font-semibold">Room selection is final — no changes after counselling</span></li>
+          <li className="flex gap-1.5 items-start"><AlertTriangle className="w-3 h-3 text-red-400 shrink-0 mt-0.5" /><span className="text-red-300 font-semibold">Room selection is final — no changes after counselling</span></li>
           <li className="flex gap-1.5"><span className="text-amber-500 shrink-0">•</span>Bring your ID card + ID cards of all chosen roommates</li>
           <li className="flex gap-1.5"><span className="text-amber-500 shrink-0">•</span>Only the top-ranked student from a group enters the CS Hall</li>
           <li className="flex gap-1.5"><span className="text-amber-500 shrink-0">•</span>Check your NCGPA rank &amp; slot time on the portal the day before</li>

@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { ChevronUp, ChevronDown, X, Lock } from "lucide-react";
+import { ChevronUp, ChevronDown, X, Lock, Home, Search } from "lucide-react";
 
 // Block definitions per hostel
 const MEN_BLOCKS = [
@@ -137,7 +137,7 @@ export default function CreateListingPage() {
       <form onSubmit={handleSubmit} className="card space-y-6">
         {/* Listing Type */}
         <div>
-          <label className="label">What are you posting? *</label>
+          <label className="label">What are you posting?<span className="text-red-400">*</span></label>
           <div className="grid grid-cols-2 gap-3 mt-1">
             <button
               type="button"
@@ -148,7 +148,10 @@ export default function CreateListingPage() {
                   : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
               }`}
             >
-              🏠 Have Room · Need Roommate
+              <span className="flex flex-col items-center gap-0.5 leading-tight">
+                <span className="flex items-center gap-1.5"><Home className="w-4 h-4" /> Have Room ·</span>
+                <span>Need Roommate</span>
+              </span>
             </button>
             <button
               type="button"
@@ -159,7 +162,7 @@ export default function CreateListingPage() {
                   : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
               }`}
             >
-              🔍 Need a Room
+              <span className="flex items-center gap-1.5"><Search className="w-4 h-4" /> Need a Room</span>
             </button>
           </div>
           <p className="text-xs text-slate-500 mt-1.5">
@@ -171,7 +174,7 @@ export default function CreateListingPage() {
 
         {/* Hostel Type */}
         <div>
-          <label className="label">Hostel Type *</label>
+          <label className="label">Hostel Type<span className="text-red-400">*</span></label>
           <div className="grid grid-cols-2 gap-3 mt-1">
             {(["Men's Hostel", "Ladies Hostel"] as const).map((opt) => {
               const isSelected = hostelType === opt;
@@ -210,7 +213,7 @@ export default function CreateListingPage() {
 
         {/* Block Picker */}
         <div>
-          <label className="label">Block(s) *</label>
+          <label className="label">Block(s)<span className="text-red-400">*</span></label>
           {!hostelType ? (
             <p className="text-xs text-slate-500 mt-1.5">Select a hostel type first to see blocks.</p>
           ) : (
@@ -304,7 +307,7 @@ export default function CreateListingPage() {
 
         {/* AC / Non-AC */}
         <div>
-          <label className="label">Room Type *</label>
+          <label className="label">Room Type<span className="text-red-400">*</span></label>
           <div className="grid grid-cols-2 gap-3 mt-1">
             {(["AC", "Non-AC"] as const).map((opt) => (
               <button
@@ -326,7 +329,7 @@ export default function CreateListingPage() {
         {/* Beds */}
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="label">Total Beds *</label>
+            <label className="label">Total Beds<span className="text-red-400">*</span></label>
             <input
               value={bedsTotal}
               onChange={(e) => setBedsTotal(e.target.value.replace(/\D/g, ""))}
@@ -339,7 +342,7 @@ export default function CreateListingPage() {
             />
           </div>
           <div>
-            <label className="label">Beds Already Filled *</label>
+            <label className="label">Beds Already Filled<span className="text-red-400">*</span></label>
             <input
               value={bedsFilled}
               onChange={(e) => setBedsFilled(e.target.value.replace(/\D/g, ""))}
@@ -355,7 +358,7 @@ export default function CreateListingPage() {
 
         {/* Description */}
         <div>
-          <label className="label">Description <span className="text-red-400">*</span></label>
+          <label className="label">Description<span className="text-red-400">*</span></label>
           <div className="relative">
             <textarea
               value={description}
