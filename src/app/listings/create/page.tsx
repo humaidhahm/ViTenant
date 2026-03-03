@@ -153,8 +153,8 @@ export default function CreateListingPage() {
               }`}
             >
               <span className="flex flex-col items-center gap-0.5 leading-tight">
-                <span className="flex items-center gap-1.5"><Home className="w-4 h-4" /> Have Room ·</span>
-                <span>Need Roommate</span>
+                <span className="flex items-center gap-1.5"><Home className="w-4 h-4" /> Have Room</span>
+                <span className="text-[11px] font-normal opacity-80">(Need Roommate)</span>
               </span>
             </button>
             <button
@@ -166,7 +166,10 @@ export default function CreateListingPage() {
                   : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
               }`}
             >
-              <span className="flex items-center justify-center gap-1.5"><Search className="w-4 h-4" /> Need a Room</span>
+              <span className="flex flex-col items-center gap-0.5 leading-tight">
+                <span className="flex items-center gap-1.5"><Search className="w-4 h-4" /> Need a Room</span>
+                <span className="text-[11px] font-normal opacity-80">(No Room Yet)</span>
+              </span>
             </button>
           </div>
           <p className="text-xs text-slate-500 mt-1.5">
