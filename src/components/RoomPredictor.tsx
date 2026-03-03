@@ -98,6 +98,7 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
   const [loading, setLoading]   = useState(true);
   const [rank, setRank]         = useState(initialRank ? String(initialRank) : "");
   const [nriWarning, setNriWarning] = useState(!!isNri);
+  const [generalWarning, setGeneralWarning] = useState(!isNri);
   const [gender, setGender]     = useState<"M" | "F">("M");
   const [group, setGroup]       = useState<"G1" | "G2" | "G3" | "G4">("G3");
   const [results, setResults]   = useState<Result[] | null>(null);
@@ -235,6 +236,35 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
               className="w-full mt-1 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-sm font-semibold transition-colors"
             >
               I understand, continue anyway
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* General disclaimer — shown on every visit for regular students */}
+      {generalWarning && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
+          <div className="bg-slate-900 border border-indigo-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+            <div className="flex items-start gap-3 mb-4">
+              <span className="text-2xl leading-none">🤖</span>
+              <div>
+                <h2 className="text-white font-bold text-base mb-1">AI Predictor — Read before using</h2>
+                <p className="text-slate-400 text-sm leading-relaxed">
+                  This tool is trained on crowd-sourced Reddit posts from r/VIT. We&apos;ve put care into making it as accurate as possible, but predictions are statistical estimates — not guarantees.
+                </p>
+                <p className="text-indigo-300 text-sm mt-2 font-medium">
+                  Do not use this as your final basis for decisions during counselling. Always verify with official VIT sources.
+                </p>
+                <p className="text-slate-500 text-xs mt-2">
+                  ViTenant is not affiliated with VIT and takes no responsibility for allotment outcomes.
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => setGeneralWarning(false)}
+              className="w-full mt-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-colors"
+            >
+              Got it, show my predictions
             </button>
           </div>
         </div>
