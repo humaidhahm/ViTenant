@@ -77,7 +77,7 @@ export function AdminNotificationsPanel() {
   const totalCount = counts.requests + counts.messages + unreadNotifCount;
   const { data: session } = useSession();
   const pathname = usePathname();
-  const showPostButton = !!session?.user && pathname !== "/listings/create";
+  const showPostButton = !!session?.user && pathname === "/listings";
 
   return (
     <div className="fixed right-8 top-1/2 -translate-y-1/2 z-50 pointer-events-auto flex items-start">
