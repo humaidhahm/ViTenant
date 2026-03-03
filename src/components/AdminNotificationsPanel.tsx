@@ -36,8 +36,8 @@ export function AdminNotificationsPanel() {
   const [counts, setCounts] = useState<AlertCounts>({ requests: 0, messages: 0 });
   const [mobileOpen, setMobileOpen] = useState(false);
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
-  const [scrollOffset, setScrollOffset] = useState(0);
-  const [returning, setReturning] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const offsetRef = useRef(0);
   const resetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -46,18 +46,30 @@ export function AdminNotificationsPanel() {
 
   useEffect(() => {
     let lastScrollY = window.scrollY;
+
+    function applyTransform(offset: number, animated: boolean) {
+      if (!panelRef.current) return;
+      panelRef.current.style.transition = animated
+        ? "transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94)"
+        : "none";
+      panelRef.current.style.transform = `translateY(calc(-50% + ${offset}px))`;
+    }
+
     function handleScroll() {
       const currentScrollY = window.scrollY;
       const delta = currentScrollY - lastScrollY;
       lastScrollY = currentScrollY;
-      setReturning(false);
-      setScrollOffset((prev) => Math.max(-130, Math.min(130, prev + delta * 0.35)));
+
+      offsetRef.current = Math.max(-140, Math.min(140, offsetRef.current + delta * 0.4));
+      applyTransform(offsetRef.current, false);
+
       if (resetRef.current) clearTimeout(resetRef.current);
       resetRef.current = setTimeout(() => {
-        setReturning(true);
-        setScrollOffset(0);
-      }, 700);
+        offsetRef.current = 0;
+        applyTransform(0, true);
+      }, 650);
     }
+
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", handleScroll);
@@ -100,13 +112,9 @@ export function AdminNotificationsPanel() {
 
   return (
     <div
+      ref={panelRef}
       className="fixed right-4 top-1/2 z-50 pointer-events-auto flex items-start"
-      style={{
-        transform: `translateY(calc(-50% + ${scrollOffset}px))`,
-        transition: returning
-          ? "transform 0.75s cubic-bezier(0.25, 0.46, 0.45, 0.94)"
-          : "transform 0.06s linear",
-      }}
+      style={{ transform: "translateY(-50%)" }}
     >
       {/* Mobile-only toggle tab */}
       <button
