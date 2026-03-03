@@ -12,6 +12,26 @@ export const metadata: Metadata = {
   description: "Find available rooms and roommates at VIT.",
 };
 
+interface ListingRow {
+  id: string;
+  title: string;
+  description: string | null;
+  roomConfiguration: string;
+  locationDescription: string | null;
+  bedsTotal: number;
+  bedsFilled: number;
+  availableFrom: Date;
+  createdAt: Date;
+  listingType: string | null;
+  owner: {
+    alias: string | null;
+    isNri: boolean;
+    cgpa: number | null;
+    counsellingRank: number | null;
+    yearOfStudy: number | null;
+  };
+}
+
 interface SearchParams {
   q?: string;
   sort?: string;   // "newest" | "beds"
@@ -111,11 +131,12 @@ export default async function ListingsPage({
         bedsFilled: true,
         availableFrom: true,
         createdAt: true,
+        listingType: true,
         owner: { select: { alias: true, isNri: true, cgpa: true, counsellingRank: true, yearOfStudy: true } },
-      },
+      } as any,
       orderBy:
         { createdAt: "desc" },
-    }),
+    }) as unknown as Promise<ListingRow[]>,
   ]);
 
   const currentUserIsNri = meRow?.isNri ?? false;
@@ -261,7 +282,7 @@ export default async function ListingsPage({
             const bedsAvailable = listing.bedsTotal - listing.bedsFilled;
             const ownerIsNri = listing.owner.isNri;
             const isNew = now - new Date(listing.createdAt).getTime() < 60 * 60 * 1000;
-            const isLookingForRoom = (listing as any).listingType === "looking_for_room";
+            const isLookingForRoom = listing.listingType === "looking_for_room";
 
             const isLockedForMe =
               session?.user && currentUserIsNri && !ownerIsNri;
