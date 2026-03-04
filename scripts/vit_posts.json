@@ -1,5 +1,894 @@
 [
   {
+    "id": "1rk3bay",
+    "url": "https://reddit.com/r/Vit/comments/1rk3bay/made_a_rankbased_room_predictor/",
+    "permalink": "/r/Vit/comments/1rk3bay/made_a_rankbased_room_predictor/",
+    "created": "2026-03-03T22:13:53+00:00",
+    "title": "‼️ made a rank-based room predictor ‼️",
+    "content": "https://vitenant.vercel.app\n\ngot tired of the subreddit getting flooded with \"is XX block possible with YY rank\" 😴 so I added this rank-based room predictor onto ViTenant. basically you put in your rank, select your hostel (MH/LH) and group (G1–G4), and it tells you the probability of getting each block and room type.\n\ntrained it on a XGBoost model with 300+ r/Vit posts from past seasons so it's based on actual data people shared here. there is also a source button so you can find the actual reddit post that was used to make the calculation.\n\nand if you think the % should be higher/lower submit it on the site. the model only gets better with more data 💕",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rk1api",
+    "url": "https://reddit.com/r/Vit/comments/1rk1api/is_any_ac_room_possible/",
+    "permalink": "/r/Vit/comments/1rk1api/is_any_ac_room_possible/",
+    "created": "2026-03-03T20:57:23+00:00",
+    "title": "Is any AC room possible?",
+    "content": "My rank is 22XX. Except F block, doesnt matter whether it is 1/2/3/4/6 bed",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rk1313",
+    "url": "https://reddit.com/r/Vit/comments/1rk1313/hostel/",
+    "permalink": "/r/Vit/comments/1rk1313/hostel/",
+    "created": "2026-03-03T20:49:35+00:00",
+    "title": "Hostel🥲",
+    "content": "Guys my NGPA in 4100......so, i want 3 NAC or 2NAC, 4NAC 🙂‍↕️🙂‍↕️\nSo, it's possible 😄😄???",
+    "comments": [
+      "Why ru using sm emojis gng"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rk0g1g",
+    "url": "https://reddit.com/r/Vit/comments/1rk0g1g/missing/",
+    "permalink": "/r/Vit/comments/1rk0g1g/missing/",
+    "created": "2026-03-03T20:26:08+00:00",
+    "title": "Missing‼️‼️",
+    "content": "My friends guitar processor has been missing along with a red aux cable at greenos at 27th Feb evening , if anyone finds it or has any information regarding it kindly dm me",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjzxl1",
+    "url": "https://reddit.com/r/Vit/comments/1rjzxl1/happy_holi_guys/",
+    "permalink": "/r/Vit/comments/1rjzxl1/happy_holi_guys/",
+    "created": "2026-03-03T20:07:08+00:00",
+    "title": "Happy Holi Guys!!!!!",
+    "content": "Wishing everyone happy holiiiii!!!!",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjzv9t",
+    "url": "https://reddit.com/r/Vit/comments/1rjzv9t/cognizant_doj_12_march_at_chennai/",
+    "permalink": "/r/Vit/comments/1rjzv9t/cognizant_doj_12_march_at_chennai/",
+    "created": "2026-03-03T20:04:45+00:00",
+    "title": "Cognizant DOJ 12 march at Chennai",
+    "content": "Did anyone get DOJ 12th march and location as Chennai. Looking forward to connect with anyone who has got same location\nOr also if any girl who's looking for pgs nearby the training location..kindly DM.",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjztxo",
+    "url": "https://reddit.com/r/Vit/comments/1rjztxo/hostel_fees_structure_202627/",
+    "permalink": "/r/Vit/comments/1rjztxo/hostel_fees_structure_202627/",
+    "created": "2026-03-03T20:03:25+00:00",
+    "title": "Hostel fees structure 2026-27",
+    "content": "does anybody knows when will the latest fees structure for hostel might come and also suggest a good block for 4 NAC",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjz6my",
+    "url": "https://reddit.com/r/Vit/comments/1rjz6my/how_are_nac_rooms_for_24_people_in_mh_any_blocks/",
+    "permalink": "/r/Vit/comments/1rjz6my/how_are_nac_rooms_for_24_people_in_mh_any_blocks/",
+    "created": "2026-03-03T19:40:18+00:00",
+    "title": "How are NAC rooms for 2/4 people in MH? Any blocks are fine",
+    "content": "Just getting a perspective",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjyvtb",
+    "url": "https://reddit.com/r/Vit/comments/1rjyvtb/seriously_internet_has_stopped_in_t_block_rooms/",
+    "permalink": "/r/Vit/comments/1rjyvtb/seriously_internet_has_stopped_in_t_block_rooms/",
+    "created": "2026-03-03T19:29:00+00:00",
+    "title": "Seriously internet has stopped in T block rooms",
+    "content": "Istg i cant even goon in peace I have to go outside to get internet from my room how tf do i study",
+    "comments": [
+      "Nice try diddy \nIk what you wanted to do here",
+      "LAADLEEEEEE MEOWWWWWW"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjyt88",
+    "url": "https://reddit.com/r/Vit/comments/1rjyt88/cat2_memes/",
+    "permalink": "/r/Vit/comments/1rjyt88/cat2_memes/",
+    "created": "2026-03-03T19:26:22+00:00",
+    "title": "Cat-2 memes",
+    "content": "",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjysb0",
+    "url": "https://reddit.com/r/Vit/comments/1rjysb0/hostel/",
+    "permalink": "/r/Vit/comments/1rjysb0/hostel/",
+    "created": "2026-03-03T19:25:23+00:00",
+    "title": "Hostel!",
+    "content": "694 rank LH\n\nWHAT CAN I GET?\n\nH or J possible????",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjyrcx",
+    "url": "https://reddit.com/r/Vit/comments/1rjyrcx/hostel/",
+    "permalink": "/r/Vit/comments/1rjyrcx/hostel/",
+    "created": "2026-03-03T19:24:24+00:00",
+    "title": "Hostel",
+    "content": "1206 rank LH\n\nWhat can I get?",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjyg9y",
+    "url": "https://reddit.com/r/Vit/comments/1rjyg9y/object_in_the_mirror_are_closer/",
+    "permalink": "/r/Vit/comments/1rjyg9y/object_in_the_mirror_are_closer/",
+    "created": "2026-03-03T19:13:12+00:00",
+    "title": "Object in the mirror are closer.....",
+    "content": "",
+    "comments": [
+      "REAL AND A FELLOW CID FAN (HOPEFULLY) SPOTTED LESSGOOOOOOOOO",
+      "Bc ye meme ka trend ek dum se escalate  hogaya ."
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjxxp9",
+    "url": "https://reddit.com/r/Vit/comments/1rjxxp9/can_i_get_r2_18xx_1st_year/",
+    "permalink": "/r/Vit/comments/1rjxxp9/can_i_get_r2_18xx_1st_year/",
+    "created": "2026-03-03T18:54:36+00:00",
+    "title": "Can I get R-2 18xx 1st year",
+    "content": "H",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjxfu5",
+    "url": "https://reddit.com/r/Vit/comments/1rjxfu5/leave_during_holi/",
+    "permalink": "/r/Vit/comments/1rjxfu5/leave_during_holi/",
+    "created": "2026-03-03T18:36:35+00:00",
+    "title": "leave during holi",
+    "content": "am allowed leave MH subsequently outside the campus if i have leave approved",
+    "comments": [
+      "Yes"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjxfkj",
+    "url": "https://reddit.com/r/Vit/comments/1rjxfkj/can_i_get_mhm_block_3bed_at_723_rank/",
+    "permalink": "/r/Vit/comments/1rjxfkj/can_i_get_mhm_block_3bed_at_723_rank/",
+    "created": "2026-03-03T18:36:21+00:00",
+    "title": "Can I get MH-M block 3BED at 723 rank??",
+    "content": "Guys please let me know all the possibilities, my 700 rank is the last hope for my friends🥲🥲🥲",
+    "comments": [
+      "Yaa you might just score it.\n\nElse go for T block 3 bed (it'll be a lil more expensive tho, but good rooms)\n\nI'd avoid D annex 3 bed if it isn't bunk. (check the room numbers, take the one with bunk bed)\n\nIf not m, you'll prolly score T or D annex."
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjx8l8",
+    "url": "https://reddit.com/r/Vit/comments/1rjx8l8/r_2_bed_with_20xx/",
+    "permalink": "/r/Vit/comments/1rjx8l8/r_2_bed_with_20xx/",
+    "created": "2026-03-03T18:29:31+00:00",
+    "title": "R 2 bed with 20xx",
+    "content": "how likely is it?",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjx7rl",
+    "url": "https://reddit.com/r/Vit/comments/1rjx7rl/which_2_sharing_blocks_possible_in_26xx_rank/",
+    "permalink": "/r/Vit/comments/1rjx7rl/which_2_sharing_blocks_possible_in_26xx_rank/",
+    "created": "2026-03-03T18:28:42+00:00",
+    "title": "Which 2 sharing blocks possible in 26XX rank???",
+    "content": "Same as title",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjx4mt",
+    "url": "https://reddit.com/r/Vit/comments/1rjx4mt/19gay_anyone_who_knows_at_who_has_taken_single/",
+    "permalink": "/r/Vit/comments/1rjx4mt/19gay_anyone_who_knows_at_who_has_taken_single/",
+    "created": "2026-03-03T18:25:41+00:00",
+    "title": "19(GAY) Anyone who knows at who has taken single room in MH that what is the last rank single bed AC goes too, closing rank for single bed AC (group 2)",
+    "content": "Anyone who knows at who has taken single room in MH that what is the last rank single bed AC goes too !",
+    "comments": [
+      "What was the need to mention gay 😭",
+      "Because i am",
+      "Okay , but thats not related to the question i meant!",
+      "User account must have a minimum 10 comment karma and 5 day old account, to help discourage bots.\n\n*I am a bot, and this action was performed automatically. Please [contact the moderators of this subreddit](/message/compose/?to=/r/Vit) if you have any questions or concerns.*",
+      "You will get H or J block Ac single easily below 2500 but idk if vit will put out that much quota on seats in single bed for freshers, but if you want nac you will fs get at any rank",
+      "Single AC was closed around 3200-3300 ig\nYou will get single Non-Ac for sure",
+      "I joined this sub cuz I'm going to give this exam what do you mean you all got cutoff for AC rooms now???"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjwrfl",
+    "url": "https://reddit.com/r/Vit/comments/1rjwrfl/hostel_counseling_day/",
+    "permalink": "/r/Vit/comments/1rjwrfl/hostel_counseling_day/",
+    "created": "2026-03-03T18:12:55+00:00",
+    "title": "Hostel counseling day.",
+    "content": "",
+    "comments": [
+      "🤣🤣🤣",
+      "Quality *~~meme~~* **fact**",
+      "Waiting for this guy again u/This_Ad_1303\n\nhttps://preview.redd.it/0ld3mr46kvmg1.jpeg?width=320&amp;format=pjpg&amp;auto=webp&amp;s=c16d262eebe7144d377b105c49bcb9193f1a92a7",
+      "Where are you\n\nhttps://preview.redd.it/gsrhdu3gmvmg1.jpeg?width=1080&amp;format=pjpg&amp;auto=webp&amp;s=37387ba5de2b3cc470eea71808f6fb9f423b8400",
+      "He is late its so pathetic"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjw8l7",
+    "url": "https://reddit.com/r/Vit/comments/1rjw8l7/hostel/",
+    "permalink": "/r/Vit/comments/1rjw8l7/hostel/",
+    "created": "2026-03-03T17:54:26+00:00",
+    "title": "Hostel",
+    "content": "We're freshers considering to take f-block 6 a/c. We wanted to know how the hostel is, how is the mess, wardens, other room facilities like washrooms, laundry distances and room cleaning are.",
+    "comments": [
+      "F6 is the best place if you wanna get high and want a diversion from ur life....mess is bad so better change it to some other block or Dx and since all illegal stuff happen there so wardens will be strict",
+      "Everything is mid there but Yeahh you can survive with 6 people but the laundry is the main asshole thing there,  it's the main chotha dhobi. Every day lots of people lose their clothes"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjw5b2",
+    "url": "https://reddit.com/r/Vit/comments/1rjw5b2/padh_lena_tha/",
+    "permalink": "/r/Vit/comments/1rjw5b2/padh_lena_tha/",
+    "created": "2026-03-03T17:51:12+00:00",
+    "title": "padh lena tha ;(",
+    "content": "nothing motivates you to study more than hostel counselling rank :-(",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjw2kr",
+    "url": "https://reddit.com/r/Vit/comments/1rjw2kr/is_it_possible_to_get_3_bed_ac_in_r_block_with/",
+    "permalink": "/r/Vit/comments/1rjw2kr/is_it_possible_to_get_3_bed_ac_in_r_block_with/",
+    "created": "2026-03-03T17:48:31+00:00",
+    "title": "Is it possible to get 3 bed ac in R block with rank 74X ECE.",
+    "content": "Please speeeeeed I neeeeeeeedd this\nMy homeboys are kinda retarded ☹️☹️\nSenior anna's plsssss",
+    "comments": [
+      "R block will be available till last cause demand will be low due to its cost"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjvzjc",
+    "url": "https://reddit.com/r/Vit/comments/1rjvzjc/infosys_se_holders_any_updates/",
+    "permalink": "/r/Vit/comments/1rjvzjc/infosys_se_holders_any_updates/",
+    "created": "2026-03-03T17:45:30+00:00",
+    "title": "Infosys SE holders any updates",
+    "content": "any notifications?",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjvgki",
+    "url": "https://reddit.com/r/Vit/comments/1rjvgki/vit_admission/",
+    "permalink": "/r/Vit/comments/1rjvgki/vit_admission/",
+    "created": "2026-03-03T17:26:40+00:00",
+    "title": "VIT Admission",
+    "content": "Should I join VIT? I will be doing masters maybe from another college, but for bachelor's degree should I?\n\nI want to get into mechanical, and VIT seemed a decent option for bachelor's degree  \nIf yes, what is the criteria in the VITEEE exam?  \nAnd which branch is good enough for mechanical\n\nI'm sorry if I sound dumb I know nothing about VIT",
+    "comments": [
+      "User account must have a minimum 10 comment karma and 5 day old account, to help discourage bots.\n\n*I am a bot, and this action was performed automatically. Please [contact the moderators of this subreddit](/message/compose/?to=/r/Vit) if you have any questions or concerns.*",
+      "Dont just dont you have far better options for mechanical try bits"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjvcrh",
+    "url": "https://reddit.com/r/Vit/comments/1rjvcrh/rank_201x_g2_2_or_1_ac/",
+    "permalink": "/r/Vit/comments/1rjvcrh/rank_201x_g2_2_or_1_ac/",
+    "created": "2026-03-03T17:22:52+00:00",
+    "title": "Rank 201x, G2, 2 or 1 AC?",
+    "content": "could anyone let me know if it's possible for me to get any of these,\n\nR2\nD1\nHJ1\nG1\n\nthanks in advance",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjv6ys",
+    "url": "https://reddit.com/r/Vit/comments/1rjv6ys/rank_1300_group_2_ece_can_i_get_m_block_3_ac/",
+    "permalink": "/r/Vit/comments/1rjv6ys/rank_1300_group_2_ece_can_i_get_m_block_3_ac/",
+    "created": "2026-03-03T17:17:04+00:00",
+    "title": "Rank 1300, Group 2, ECE, Can I get M block 3 AC?",
+    "content": "Also are they gonna turn 2 into 3 sharing and 3 into 4 sharing like they did last year?",
+    "comments": [
+      "Is 2Nac room possible at 316x in C,E block"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjuw7b",
+    "url": "https://reddit.com/r/Vit/comments/1rjuw7b/t_block/",
+    "permalink": "/r/Vit/comments/1rjuw7b/t_block/",
+    "created": "2026-03-03T17:06:08+00:00",
+    "title": "T block",
+    "content": "Nri category is it possible to get 4bedroom with 80-95 hostel allotment rank, group3",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjusi0",
+    "url": "https://reddit.com/r/Vit/comments/1rjusi0/outing_at_holi/",
+    "permalink": "/r/Vit/comments/1rjusi0/outing_at_holi/",
+    "created": "2026-03-03T17:02:31+00:00",
+    "title": "outing at holi?",
+    "content": "so like do we have 4 hrs of outing in holi since its a holiday?",
+    "comments": [
+      "Outing is locked tomorrow broski",
+      "You can't even leave the hostel tom, so dw about it 🥀"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjupm2",
+    "url": "https://reddit.com/r/Vit/comments/1rjupm2/can_my_friend_can_come_from_jghlh_blk_to_cdeflh/",
+    "permalink": "/r/Vit/comments/1rjupm2/can_my_friend_can_come_from_jghlh_blk_to_cdeflh/",
+    "created": "2026-03-03T16:59:49+00:00",
+    "title": "Can my friend can come from JGH(LH) blk to CDEF(LH) for holi",
+    "content": "Same as title",
+    "comments": [
+      "The possibility is same as knowing the end of pi",
+      "No"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjunq1",
+    "url": "https://reddit.com/r/Vit/comments/1rjunq1/hostel/",
+    "permalink": "/r/Vit/comments/1rjunq1/hostel/",
+    "created": "2026-03-03T16:57:50+00:00",
+    "title": "HOSTEL",
+    "content": "Is it true that less no. Of (4,3,2) beds of T block is being allocated to 2nd year (freshers moving to 2nd year)??",
+    "comments": [
+      "Yes 15% 2 bed 30% 3 and 4 sharing out of the total",
+      "source?",
+      "I read that in some ss i cant find it rn",
+      "https://preview.redd.it/e6d4b9ht8vmg1.jpeg?width=1600&amp;format=pjpg&amp;auto=webp&amp;s=0e7a7706443e29739e8b84dade9cc901bc136971\n\nStand aside the top commenter always pulls through No we are in g2 and we are actually alloted more than previous year but its also because of disproportionate batch size",
+      "U  sure?",
+      "Yes 100 percent",
+      "Fuck g3",
+      "If this is a case \nI’m a fresher going to 2nd year \nI got 450 rank IT branch \nWill I get 2/3 sharing in T block if this is the case?",
+      "bruh"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rju2su",
+    "url": "https://reddit.com/r/Vit/comments/1rju2su/we_cant_go_out_off_mens_hostel_tmrw_holi/",
+    "permalink": "/r/Vit/comments/1rju2su/we_cant_go_out_off_mens_hostel_tmrw_holi/",
+    "created": "2026-03-03T16:36:26+00:00",
+    "title": "We can't go out off men's hostel tmrw [Holi]?",
+    "content": "In the email, it was written men's hostel tunnel will be closed meaning we are confined to mh campus for the whole day 💀?",
+    "comments": [
+      "Everything is closed during Holi, can't leave men's hostel space.\n\nNo food deliveries, no outing for anyone.\n\nAnd yes they do close the main subway gate.",
+      "My leave ends tomorrow how tf will I enter",
+      "Oh you're coming back. Then it's fine. They'll probably open the gates.. Or you can just spend the night in the tunnel",
+      "One guy saying it's open and another saying not. I'm bk to square one 🤡",
+      "You can't leave it's clearly stated in the mail. The gates will be closed. No ordering food and stuff.",
+      "is that so??",
+      "Bro, am asking🫠",
+      "no idea bro 😅",
+      "Bro we have the Smv tunnel it will be open and Prp tunnel also \n\nAll Sundays That TT gate will be closed only",
+      "Ahh ok",
+      "Aren't u sick man get some rest😂😂"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rju03q",
+    "url": "https://reddit.com/r/Vit/comments/1rju03q/can_nri_student_take_single_bed_room/",
+    "permalink": "/r/Vit/comments/1rju03q/can_nri_student_take_single_bed_room/",
+    "created": "2026-03-03T16:33:41+00:00",
+    "title": "CAN NRI STUDENT TAKE SINGLE BED ROOM",
+    "content": "same as title is there any seniors who have taken it before?",
+    "comments": [
+      "Yes."
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjttly",
+    "url": "https://reddit.com/r/Vit/comments/1rjttly/need_someone_who_can_take_me_in_t_block/",
+    "permalink": "/r/Vit/comments/1rjttly/need_someone_who_can_take_me_in_t_block/",
+    "created": "2026-03-03T16:26:58+00:00",
+    "title": "Need someone who can take me in T Block",
+    "content": "Any sharing is fine w me\nI'm from UP and won't disturb you.\nI'm also very friendly with people.\nGang ek room dilaado 🥺",
+    "comments": [
+      "Me too  \nAbout me   \n\\+CS branch   \n\\+CGPA 8.2   \n\\+Quiet   \n\\+Keep my stuff clean   \n\\+Bath daily   \n\\+Won’t disturb you (mind my own business)   \n\\+Respect privacy \n\nIf you want to know anything else, pls dm"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjtr17",
+    "url": "https://reddit.com/r/Vit/comments/1rjtr17/hostel_counseling_for_mh/",
+    "permalink": "/r/Vit/comments/1rjtr17/hostel_counseling_for_mh/",
+    "created": "2026-03-03T16:24:15+00:00",
+    "title": "Hostel Counseling for MH",
+    "content": "Dear senior bhaiyas/chettas,\nPlease give the detailed explanation of entire procedure of hostel counseling like how it is done, dos and don'ts, room shifting after fat.\nIt would help many clueless freshers like me.\n🙏🙏🙏",
+    "comments": [
+      "You enter Anna Audi. They make you scan your I'd card, then you'll get a SMS with your token number. The screen there will display the token number/name and a counter no. \n\nAnother screen will be displaying the blocks/room details.\n\nWhen it's your turn a counter no. will be displayed on the screen next to your name. You enter CS hall, and go to the respective counter no. And scan your Id card, then you tell them what block/room you want. Then scan your roommates ID card and done.\n\nStuff to know:\n1. You will have to carry your roommates ID card with you.\n2. Prepare a backup plan, eg: if you guys planned 3 bed you didn't get. Be prepared to take 2bed. Cuz you won't get lot of time to decide.\n3. Relax\n\nAll the best guys!!",
+      "If I choose a 4 bed room but until the process of id scanning of friends is done, 4 bed gets filled.\nThen have to choose 3 bed, we are allowed to select the 2 ppl we want or they do it randomly out of 3 id they have in their hand",
+      "Yes you can choose the other 2 people who you want to be roommates with given that you have there ID cards. \n\nProcess is like. You scan, then choose room. Then scan roommate Id card. \n\nSo like before you scan your roommates ID card you'll know what room you're opting for and based on that give the ID cards of people you want to be your roommates."
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjtkhj",
+    "url": "https://reddit.com/r/Vit/comments/1rjtkhj/girls_or_4th_year_senior_boys_is_b_block_good/",
+    "permalink": "/r/Vit/comments/1rjtkhj/girls_or_4th_year_senior_boys_is_b_block_good/",
+    "created": "2026-03-03T16:17:27+00:00",
+    "title": "Girls Or 4th year senior boys is B block good?",
+    "content": "hygiene, mess, room size.",
+    "comments": [
+      "Mess is PR for veg n special for nonveg u will mostly get F block aac which is goated .\nRooms are like very old n small but manageable",
+      "Are there any restrictions for b block girls?"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjt9f4",
+    "url": "https://reddit.com/r/Vit/comments/1rjt9f4/are_these_attendance_taking_guy_in_hostel_warden/",
+    "permalink": "/r/Vit/comments/1rjt9f4/are_these_attendance_taking_guy_in_hostel_warden/",
+    "created": "2026-03-03T16:06:23+00:00",
+    "title": "Are these attendance taking guy in hostel warden or guards?",
+    "content": "title",
+    "comments": [
+      "Are bhai kehna kya chahte ho ? 💀",
+      "Ye kon yaarr face scan karne aajata hai. Kam se kam 3-4 logon ko dekh chuka \nKoi bhi ajata hai",
+      "Hostel supervisors",
+      "Guards never , they are wardens or supervisors",
+      "Block supervisor hote hein yeh log",
+      "User account must have a minimum 10 comment karma and 5 day old account, to help discourage bots.\n\n*I am a bot, and this action was performed automatically. Please [contact the moderators of this subreddit](/message/compose/?to=/r/Vit) if you have any questions or concerns.*",
+      "User account must have a minimum 10 comment karma and 5 day old account, to help discourage bots.\n\n*I am a bot, and this action was performed automatically. Please [contact the moderators of this subreddit](/message/compose/?to=/r/Vit) if you have any questions or concerns.*"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjt96c",
+    "url": "https://reddit.com/r/Vit/comments/1rjt96c/rank_7xx_1st_year_m_block_3_bed_possible/",
+    "permalink": "/r/Vit/comments/1rjt96c/rank_7xx_1st_year_m_block_3_bed_possible/",
+    "created": "2026-03-03T16:06:08+00:00",
+    "title": "Rank 7xx.. 1st year.. M block 3 bed possible ??",
+    "content": "Same as title",
+    "comments": [
+      "no",
+      "Kinda difficult to get, have some alternatives in mind."
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjt1af",
+    "url": "https://reddit.com/r/Vit/comments/1rjt1af/kal_khoob_maze_karenge/",
+    "permalink": "/r/Vit/comments/1rjt1af/kal_khoob_maze_karenge/",
+    "created": "2026-03-03T15:58:01+00:00",
+    "title": "Kal khoob maze karenge...",
+    "content": "",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjswtb",
+    "url": "https://reddit.com/r/Vit/comments/1rjswtb/20_f_mh_counselling_asking_for_a_friend/",
+    "permalink": "/r/Vit/comments/1rjswtb/20_f_mh_counselling_asking_for_a_friend/",
+    "created": "2026-03-03T15:53:23+00:00",
+    "title": "20 F, MH counselling asking for a friend",
+    "content": "I am posting this for a friend since his karma is low. So one of my friend wanted to know his chances of getting single bed nac in MH G,H,J and D block, his rank is 16xx G2 slot.",
+    "comments": [
+      "H and J easily he'll get",
+      "H and J block easy, maybe he can get 1AC in G as well",
+      "Reversed cursed technique"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjsvzk",
+    "url": "https://reddit.com/r/Vit/comments/1rjsvzk/chances_of_m_2ac_at_770_4th_year/",
+    "permalink": "/r/Vit/comments/1rjsvzk/chances_of_m_2ac_at_770_4th_year/",
+    "created": "2026-03-03T15:52:31+00:00",
+    "title": "chances of M 2ac at 770, 4th year..",
+    "content": "same as title",
+    "comments": [
+      "Easy"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjsvyl",
+    "url": "https://reddit.com/r/Vit/comments/1rjsvyl/is_the_gym_open_tomorrow/",
+    "permalink": "/r/Vit/comments/1rjsvyl/is_the_gym_open_tomorrow/",
+    "created": "2026-03-03T15:52:29+00:00",
+    "title": "Is the gym open tomorrow ?",
+    "content": "Title",
+    "comments": [
+      "nope, its a holiday\n\ngyms are open on non instructional days",
+      "No"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjspxo",
+    "url": "https://reddit.com/r/Vit/comments/1rjspxo/looking_for_room_mate/",
+    "permalink": "/r/Vit/comments/1rjspxo/looking_for_room_mate/",
+    "created": "2026-03-03T15:46:08+00:00",
+    "title": "Looking for room mate",
+    "content": "Anyone wanna take me in as their room mate , or if not I will take you as my room mate, just my choice is 2 NAC in E block.",
+    "comments": [
+      "Check dm"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjsd8x",
+    "url": "https://reddit.com/r/Vit/comments/1rjsd8x/27x_any_chance_of_getting_4_ac_in_t_block/",
+    "permalink": "/r/Vit/comments/1rjsd8x/27x_any_chance_of_getting_4_ac_in_t_block/",
+    "created": "2026-03-03T15:32:25+00:00",
+    "title": "27X any chance of getting 4 ac in T block?",
+    "content": "title",
+    "comments": [
+      "Its a surity. What do u mean any chance?",
+      "Nope not sure",
+      "No surity after S is gone",
+      "Yes there is a chance",
+      "Bit tough, you'll be on the edge",
+      "would have been easy last year"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjscn7",
+    "url": "https://reddit.com/r/Vit/comments/1rjscn7/4019_rank_mh_i_mean_obviously/",
+    "permalink": "/r/Vit/comments/1rjscn7/4019_rank_mh_i_mean_obviously/",
+    "created": "2026-03-03T15:31:43+00:00",
+    "title": "4019 rank, MH (I mean obviously)?!",
+    "content": "ummm.. I'm a 2nd year and my rank is 4019... is there any chance I can get single bed NAC or AC or even better double bed AC on my own?? can anyone say for sure",
+    "comments": [
+      "man stop kidding , ig ranks are alloted till 4010 only , how u got a fckin 4019 ???",
+      "https://preview.redd.it/gl1vzm27rumg1.jpeg?width=1080&amp;format=pjpg&amp;auto=webp&amp;s=2f34b82f7b6287e8bfe2ad3520a2d7799413a8d4\n\nRank so low people ain't even believing 😭😭😭🙏🏻",
+      "24 batch or Group 2 has ranks alloted upto 7K brotato, but alas only 5300 can sit",
+      "2ac no, Single NAC yea",
+      "Is it easy to get single NAC even i have 41xx rank",
+      "Should be possible yea",
+      "any cahcne at 2000 rank ?? for 2 ac ??",
+      "Can i get T 4 in 540 rank?"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjs7rn",
+    "url": "https://reddit.com/r/Vit/comments/1rjs7rn/15xx_rank_g3_any_chance_of_2ac/",
+    "permalink": "/r/Vit/comments/1rjs7rn/15xx_rank_g3_any_chance_of_2ac/",
+    "created": "2026-03-03T15:26:35+00:00",
+    "title": "15xx rank, g3, any chance of 2ac?",
+    "content": "Any chance of 2ac (MH) ?",
+    "comments": [
+      "You can get 2AC in R block for sure",
+      "At m block?",
+      "Less chances btw",
+      "The chances are pretty low",
+      "At 136x  2nac possible E,C block",
+      "Gp2 ,slot 2",
+      "was this of last year?"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjrzkd",
+    "url": "https://reddit.com/r/Vit/comments/1rjrzkd/r_block_4_sharing_closing_rank_for_group_3/",
+    "permalink": "/r/Vit/comments/1rjrzkd/r_block_4_sharing_closing_rank_for_group_3/",
+    "created": "2026-03-03T15:17:39+00:00",
+    "title": "R block 4 sharing closing rank for group 3 ???",
+    "content": "Same as title",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjryro",
+    "url": "https://reddit.com/r/Vit/comments/1rjryro/room_counselling_and_rank/",
+    "permalink": "/r/Vit/comments/1rjryro/room_counselling_and_rank/",
+    "created": "2026-03-03T15:16:46+00:00",
+    "title": "room counselling and rank",
+    "content": "my rank is around 63X, will i be able to get 2 or even 3 ac by any chance in T block?",
+    "comments": [
+      "I don't think so but best of luck",
+      "Ik ur initials are cjd"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjrwpe",
+    "url": "https://reddit.com/r/Vit/comments/1rjrwpe/peoples_crying_about_s_block/",
+    "permalink": "/r/Vit/comments/1rjrwpe/peoples_crying_about_s_block/",
+    "created": "2026-03-03T15:14:30+00:00",
+    "title": "Peoples crying about S Block",
+    "content": "I am seeing people on reddit and WhatsApp groups crying about S Block given to girls\n\nI don't know if there is only S block for mens and not that it is given to girls So these people has been pushed towards taking room outside\n\nBro there is so many blocks other than A we have A to P and we have Annexes\n\nWhy are these people so into that block..\nAs if they are growing some stuffs there and breaking up with it...",
+    "comments": [
+      "Let me tell u why. a to p blocks  are mostly shit or nothing compared to s and t. Even the best we consider in mh are no where near the worst in lh. they have  rgt g h j block we have only r s t where r is just crazy expensive filled with all those smokers",
+      "What is there in this block that makes you want it and cry about it going from MH",
+      "I m an IT student so its next to prp sjt ,rooms are bigger, rooms are better, washroom is more clean , block snt depressing like those around Enzo",
+      "I hope you get the counseling chance right after the last T block(only deluxe block left for men) room is booked\n\nIf you dont want it, may you be the first person to get only non ac rooms as a choice\n\nIf you dont even want ac rooms, i hope you are alloted a 2x2feet land in front of TT as your room",
+      "Well there is nothing wrong with a non ac single bed room In D block it is alright here \n\nAnd it is more peaceful without some idiots coming into my room and shouting shit or A Gamer gaming all night and swearing in his mic with his frnds \n\nIt is Peaceful!!!",
+      "Heyyy, not joking, but i have heard taking 1 sharing can cause you a lot of mental trouble, try not taking them\n\nYeah its a lot peaceful without a gamer gaming all night, i experience it every night and would like it to continue",
+      "It's soo fucking peaceful I love it here",
+      "Hope he gets alloted the room next to washroom . Where are washroom smells horrible",
+      "I am already near washroom and it doesn't smell at all \n\nMaybe for all Billionaires even a 0.01% smell can cause vomit who knows\n\nJust the facts..",
+      "what kinda bait even is this"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjrtvj",
+    "url": "https://reddit.com/r/Vit/comments/1rjrtvj/want_to_know_something_very_bad/",
+    "permalink": "/r/Vit/comments/1rjrtvj/want_to_know_something_very_bad/",
+    "created": "2026-03-03T15:11:26+00:00",
+    "title": "Want to know something very bad",
+    "content": "Is library open tomorrow?",
+    "comments": [
+      "Due to holi its closed tmr"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjrqs5",
+    "url": "https://reddit.com/r/Vit/comments/1rjrqs5/doubts_regarding_hostel_allotment/",
+    "permalink": "/r/Vit/comments/1rjrqs5/doubts_regarding_hostel_allotment/",
+    "created": "2026-03-03T15:08:12+00:00",
+    "title": "Doubts regarding hostel allotment.",
+    "content": "I have a few questions regarding hostel councelling as I'm a fresher\n\n1)what rooms can I get for 6xx rank, can I get 3ac?\n\n2) if a person doesn't have anyone to share room with and doesn't want to choose single room then which room is alloted to him.\n\n3)if my friend chooses room for me, then is it necessary for me to go again during my councelling time?\n\n4) which blocks are good for 3ac and 2ac except T and R.\n\n5)can two people select 3 sharing.\n\nThank you in advance.",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjrpfb",
+    "url": "https://reddit.com/r/Vit/comments/1rjrpfb/hostel_mh_allotment_help/",
+    "permalink": "/r/Vit/comments/1rjrpfb/hostel_mh_allotment_help/",
+    "created": "2026-03-03T15:06:44+00:00",
+    "title": "Hostel MH allotment help",
+    "content": "What hostel can I get as an Indian with rank 2580 G3 MH ? Preferred 4 bed room in T or R block",
+    "comments": [
+      "Swimming pool"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjrk17",
+    "url": "https://reddit.com/r/Vit/comments/1rjrk17/mens_hostel_recommendation_needed/",
+    "permalink": "/r/Vit/comments/1rjrk17/mens_hostel_recommendation_needed/",
+    "created": "2026-03-03T15:01:00+00:00",
+    "title": "Men's Hostel Recommendation Needed",
+    "content": "Hostel Counselling rank 29X. Planning to go for 4 Non AC with Non-Veg mess. Please suggest good hostel blocks with decent non veg mess.. From Group 3",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjrdk7",
+    "url": "https://reddit.com/r/Vit/comments/1rjrdk7/g_block_hostel_querymh/",
+    "permalink": "/r/Vit/comments/1rjrdk7/g_block_hostel_querymh/",
+    "created": "2026-03-03T14:53:48+00:00",
+    "title": "G block Hostel Query(MH)",
+    "content": "Guys how is G block hostel(MH)??\n\nWhether 4 bedded Rooms are spacious and the neatness of the bathroom??",
+    "comments": [
+      "G block is the best block you could have , clean washroom , gets clean thrice a day goated special mess , best shop of vit is here !!  Complete block is centralised ac . Underdog block no one knows about",
+      "Thanks mate for your reply!!!",
+      "Bro whether the 4 bedded AC rooms are spacious??",
+      "Go for normal 4 Ac they are spacious , dont select room number with A,B….. at the end there are few room with A,B… they are really conjusted otherwise normal rooms are good to go",
+      "Anysenior pls share the pics"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjrc3d",
+    "url": "https://reddit.com/r/Vit/comments/1rjrc3d/need_a_person_who_can_pick_me_for_room/",
+    "permalink": "/r/Vit/comments/1rjrc3d/need_a_person_who_can_pick_me_for_room/",
+    "created": "2026-03-03T14:52:14+00:00",
+    "title": "Need A person who can pick me for room",
+    "content": "Anyone can pick me please with them, I’m North Indian , knows hindi, willing to live in 4 bedded T block. Please DM.",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjra1u",
+    "url": "https://reddit.com/r/Vit/comments/1rjra1u/lh_counselling/",
+    "permalink": "/r/Vit/comments/1rjra1u/lh_counselling/",
+    "created": "2026-03-03T14:49:53+00:00",
+    "title": "LH counselling",
+    "content": "What rank is required for 4AC in E and F block for 1st year students?",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjr7m6",
+    "url": "https://reddit.com/r/Vit/comments/1rjr7m6/93x_rank_grp_2_6ac_possible/",
+    "permalink": "/r/Vit/comments/1rjr7m6/93x_rank_grp_2_6ac_possible/",
+    "created": "2026-03-03T14:47:07+00:00",
+    "title": "93x rank grp 2 ..6AC possible?",
+    "content": "As title MH",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjr3rn",
+    "url": "https://reddit.com/r/Vit/comments/1rjr3rn/37x_rank_mblock_6ac_2025_batch/",
+    "permalink": "/r/Vit/comments/1rjr3rn/37x_rank_mblock_6ac_2025_batch/",
+    "created": "2026-03-03T14:42:45+00:00",
+    "title": "37X    Rank M-block 6AC (2025 batch)",
+    "content": "Same as title",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjqwb2",
+    "url": "https://reddit.com/r/Vit/comments/1rjqwb2/need_room_mh/",
+    "permalink": "/r/Vit/comments/1rjqwb2/need_room_mh/",
+    "created": "2026-03-03T14:34:27+00:00",
+    "title": "Need room mh",
+    "content": "I need someone to pick me in an AC room. I am a nice guy. Will not make any noise and prep for placements. \n3rd year cs.",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjqv2w",
+    "url": "https://reddit.com/r/Vit/comments/1rjqv2w/24x_rank_6ac_in_mblock_2025_batch/",
+    "permalink": "/r/Vit/comments/1rjqv2w/24x_rank_6ac_in_mblock_2025_batch/",
+    "created": "2026-03-03T14:33:08+00:00",
+    "title": "24X  rank 6AC in M-block (2025 batch)",
+    "content": "Same as title",
+    "comments": [
+      "Easily"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjqt61",
+    "url": "https://reddit.com/r/Vit/comments/1rjqt61/counselling_query_shit_scared/",
+    "permalink": "/r/Vit/comments/1rjqt61/counselling_query_shit_scared/",
+    "created": "2026-03-03T14:30:58+00:00",
+    "title": "Counselling Query... shit scared",
+    "content": "MH - Rank 32XX - Is 3NAC , 2NAC OR 1NAC rooms in any block possible anywhere??",
+    "comments": [
+      "1 and 2 nac very possible.",
+      "Thanks buddy! :)",
+      "Even 3nac is possible btw in H,J",
+      "Yeah bro 1 and 2 Non AC definitely possible . Non AC goes very low specially 1&amp;2 . 3 too some blocks possible maybe",
+      "Thanks man!!",
+      "e-2nac is an exception",
+      "will i be able to get a 1nac in j-block at 2k ?",
+      "Yeah 1 non AC as low as you want you can get",
+      "ik , but im specifically looking for j-block , lets hope for the best"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjqq24",
+    "url": "https://reddit.com/r/Vit/comments/1rjqq24/hostel_counselling/",
+    "permalink": "/r/Vit/comments/1rjqq24/hostel_counselling/",
+    "created": "2026-03-03T14:27:30+00:00",
+    "title": "Hostel Counselling",
+    "content": "is it possible to get 1 person room with 8.3 cgpa in Lh. My rank is 1139/1729",
+    "comments": [
+      "Yes easily"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjqn8e",
+    "url": "https://reddit.com/r/Vit/comments/1rjqn8e/hostel_counseling_query/",
+    "permalink": "/r/Vit/comments/1rjqn8e/hostel_counseling_query/",
+    "created": "2026-03-03T14:24:15+00:00",
+    "title": "Hostel counseling query",
+    "content": "How long is the hostel counseling process?? Will it take hours like 3-4 hours. My rank is 1139/1729",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjqhs9",
+    "url": "https://reddit.com/r/Vit/comments/1rjqhs9/i_know_its_helpful_but_still_its_annoying/",
+    "permalink": "/r/Vit/comments/1rjqhs9/i_know_its_helpful_but_still_its_annoying/",
+    "created": "2026-03-03T14:18:04+00:00",
+    "title": "I know it's helpful but still it's annoying",
+    "content": "",
+    "comments": [
+      "I am prepared for you\n\nhttps://preview.redd.it/d66gwom1bumg1.jpeg?width=735&amp;format=pjpg&amp;auto=webp&amp;s=1dc22cfc70499a6df472c2164c6509e187bd54d1",
+      "why tf am i mentioned somehow",
+      "I want you to touch some grass\n\nhttps://preview.redd.it/iidchu57sumg1.jpeg?width=1080&amp;format=pjpg&amp;auto=webp&amp;s=e0c1d4fda5f4a678acb0390cbc8af9221862b4f5",
+      "But were you prepared for me\n\n![gif](giphy|JmieXFSI2B13yTQNrv|downsized)",
+      "![gif](giphy|8YNx24SJlGfVSEgI54)",
+      "faxx especially freshers",
+      "I bet your room must be in ground floor",
+      "Yo his hair 🤣🤣",
+      "Don't stop because of this, keep entering."
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjqhdb",
+    "url": "https://reddit.com/r/Vit/comments/1rjqhdb/striver_pinnacle/",
+    "permalink": "/r/Vit/comments/1rjqhdb/striver_pinnacle/",
+    "created": "2026-03-03T14:17:36+00:00",
+    "title": "Striver Pinnacle",
+    "content": "I want to know how is striver's pinnacle for DSA and other stuff. Is there something that is different from the free version, apart from the problem sets. People who have brought it, would you recommend it to a second yr student?",
+    "comments": [
+      "For dsa just follow his A-Z sheet if you want to learn sql and and other core subjects then you can buy it.\n\n(He has recently uploaded sql playlist and its actually good) \nHe is also going to roll out his CN playlist by the end of this month."
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjqdrt",
+    "url": "https://reddit.com/r/Vit/comments/1rjqdrt/rank_18x_grp_2/",
+    "permalink": "/r/Vit/comments/1rjqdrt/rank_18x_grp_2/",
+    "created": "2026-03-03T14:13:32+00:00",
+    "title": "Rank 18X Grp 2",
+    "content": "Is T_4bed possible at this rank..?",
+    "comments": [
+      "https://preview.redd.it/axefx79fzumg1.jpeg?width=1080&amp;format=pjpg&amp;auto=webp&amp;s=58f056bc54f5cdda879f7cec0693714188d44f8f",
+      "That's quite a good rank",
+      "Are u trying to flex ur rank"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjqclj",
+    "url": "https://reddit.com/r/Vit/comments/1rjqclj/can_i_get_4_ac_at_8xx_rank_mh_if_yes_then_which/",
+    "permalink": "/r/Vit/comments/1rjqclj/can_i_get_4_ac_at_8xx_rank_mh_if_yes_then_which/",
+    "created": "2026-03-03T14:12:08+00:00",
+    "title": "Can I get 4 ac at 8xx rank MH? If yes then which blocks.",
+    "content": "Ik everybody is asking same questions but plz answer😭😭\nEdit: GP3",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjq145",
+    "url": "https://reddit.com/r/Vit/comments/1rjq145/t_block_wardens/",
+    "permalink": "/r/Vit/comments/1rjq145/t_block_wardens/",
+    "created": "2026-03-03T13:58:49+00:00",
+    "title": "T block wardens",
+    "content": "I'll probably go for T block in the hostel councelling so just wanted to ask about the wardens....are they chill or strict like Q block wardens...and can we use kettles in rooms....and also please Tell about the internet speed in 4 bedrooms.",
+    "comments": [
+      "T block is good rooms but connectivity of wifi and network is so so or very bad not guaranteed since it's newly constructed and on another side . \nWardens are strict only . \nL block and M block 3 is best for your use case . But Q block has the worst wardens no-one is worse than them. The strictness of the wardens is directly proportional to the distance of the blocks from Q block . You go far away the blocks close to TT it's absolutely non strict people keep unfathomable amount of items even inductions stoves . You stay close to this area it's strict",
+      "Can I keep kettles and inductions in R block?",
+      "yes bruh no one cares really , the wardens will max tell u to hide it in ur cupboard. the only annoying part is shantanu who is an annoying red tag , he’s hardly ever around",
+      "which side of T has better mobile net relatively",
+      "No idea yet I was in S this year",
+      "The side facing S block. Also it depends on the floor u stay on...u go above 10th it sucks regardless the side",
+      "T and S block is Best, people here are gaslighting nowadays",
+      "T Block has an infinitely better mess, both regular and night mess, compared to S Block.\nS Block probably has the worst mess food I’ve experienced — both the special meals and non-veg options are really disappointing.\n\n\nI’ve witnessed the chaos during 2026 placements, and honestly, even that felt better than eating at S Block’s Blue Spring special mess.",
+      "They are good just roam around a but too much at night and be wierd about students roaming around at night. Sometimes at night if your door is unlocked they'll peek in but don't bother you.",
+      "My most important question is that Can I keep kettle in T block? :)"
+    ],
+    "status": "done"
+  },
+  {
+    "id": "1rjq066",
+    "url": "https://reddit.com/r/Vit/comments/1rjq066/want_to_join_a_34_ac_room_mh_block/",
+    "permalink": "/r/Vit/comments/1rjq066/want_to_join_a_34_ac_room_mh_block/",
+    "created": "2026-03-03T13:57:39+00:00",
+    "title": "Want to join a 3/4 AC room MH block",
+    "content": "If anybody interested pls dm me\n\nI genuinely want this type of room \n\nPlease..🙏🏻",
+    "comments": [],
+    "status": "done"
+  },
+  {
+    "id": "1rjpvrf",
+    "url": "https://reddit.com/r/Vit/comments/1rjpvrf/is_2ac_possible_with_123x_rank_for_first_year/",
+    "permalink": "/r/Vit/comments/1rjpvrf/is_2ac_possible_with_123x_rank_for_first_year/",
+    "created": "2026-03-03T13:52:38+00:00",
+    "title": "Is 2AC possible with 123x rank for first year students ?",
+    "content": "Same as title.\n Is it possible ?\nAlso which blocks can it get ?",
+    "comments": [
+      "Maybe T",
+      "Noo wayy dude"
+    ],
+    "status": "done"
+  },
+  {
     "id": "1rjpdhd",
     "url": "https://reddit.com/r/Vit/comments/1rjpdhd/possibility_for_single_bed_ac_room/",
     "permalink": "/r/Vit/comments/1rjpdhd/possibility_for_single_bed_ac_room/",

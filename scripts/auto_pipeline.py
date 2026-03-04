@@ -243,15 +243,24 @@ Return ONLY a valid JSON array, no markdown, no explanation."""
 
 def _call_gemini(prompt: str, api_key: str) -> str:
     """Call Gemini and return response text."""
+    import ssl
     from google import genai
     from google.genai import types
-    client = genai.Client(api_key=api_key)
-    resp = client.models.generate_content(
-        model=GEMINI_MODEL,
-        contents=prompt,
-        config=types.GenerateContentConfig(system_instruction=GEMINI_SYSTEM),
-    )
-    return resp.text.strip()
+
+    # Patch SSL at process level to bypass corporate/VPN certificate interception
+    # (same approach as requests.get(verify=False) but for the genai SDK)
+    _orig_ctx = ssl._create_default_https_context
+    ssl._create_default_https_context = ssl._create_unverified_context
+    try:
+        client = genai.Client(api_key=api_key)
+        resp   = client.models.generate_content(
+            model=GEMINI_MODEL,
+            contents=prompt,
+            config=types.GenerateContentConfig(system_instruction=GEMINI_SYSTEM),
+        )
+        return resp.text.strip()
+    finally:
+        ssl._create_default_https_context = _orig_ctx
 
 
 def _parse_gemini_json(raw: str) -> list | dict | None:
