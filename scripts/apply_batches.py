@@ -200,6 +200,21 @@ if not os.path.exists(resp_path):
     print("Paste gemini_prompt.txt into https://gemini.google.com and save the response as batches/gemini_resp.json")
     sys.exit(1)
 
+# --- Confirmation prompt ---
+ids_preview = []
+if os.path.exists(ids_path):
+    ids_preview = json.load(open(ids_path, encoding="utf-8"))
+print(f"\nReady to apply:")
+print(f"  gemini_resp.json  ({os.path.getsize(resp_path):,} bytes)")
+print(f"  {len(ids_preview)} post IDs will be marked done")
+print(f"  CSV currently has {len(existing_rows)} rows")
+print(f"  Retrain: {'no (--no-retrain)' if args.no_retrain else 'yes'}")
+print(f"  Push:    {'yes (--push)' if args.push else 'no'}")
+ans = input("\nProceed? [y/N] ").strip().lower()
+if ans != "y":
+    print("Aborted.")
+    sys.exit(0)
+
 for resp_file, resp_path, ids_path in [("gemini_resp.json", resp_path, ids_path)]:
     print(f"\nProcessing {resp_file} …")
 
