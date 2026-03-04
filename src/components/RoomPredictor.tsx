@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Search, Loader2, ExternalLink, Sparkles } from "lucide-react";
+import { Search, Loader2, ExternalLink, X, AlertTriangle, Info } from "lucide-react";
 
 type SortKey = "block" | "prob-desc" | "prob-asc" | "ac-first" | "nac-first";
 
@@ -238,62 +238,39 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
   });
 
   return (
-    <>
-      {/* NRI warning modal — shown on every visit for NRI users */}
+    <div className="card border-indigo-900/60 bg-indigo-950/20 mb-6">
+
+      {/* NRI inline banner */}
       {nriWarning && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
-          <div className="bg-slate-900 border border-orange-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
-            <div className="flex items-start gap-3 mb-4">
-              <span className="text-2xl leading-none">⚠️</span>
-              <div>
-                <h2 className="text-white font-bold text-base mb-1">Not designed for NRI students</h2>
-                <p className="text-slate-400 text-sm leading-relaxed">
-                  This predictor is trained on Reddit posts from general-category students. We don&apos;t have enough NRI counselling data from r/VIT to make accurate predictions for NRI ranks.
-                </p>
-                <p className="text-orange-300 text-sm mt-2 font-medium">
-                  Results shown will not reflect your actual NRI allotment chances.
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={() => setNriWarning(false)}
-              className="w-full mt-1 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-sm font-semibold transition-colors"
-            >
-              I understand, continue anyway
-            </button>
+        <div className="flex items-start gap-2.5 bg-orange-950/40 border border-orange-800/60 rounded-xl px-3.5 py-3 mb-5">
+          <AlertTriangle className="w-4 h-4 text-orange-400 shrink-0 mt-0.5" />
+          <div className="flex-1 min-w-0">
+            <p className="text-orange-300 text-xs font-semibold leading-snug">Not designed for NRI students</p>
+            <p className="text-slate-400 text-xs leading-relaxed mt-0.5">
+              Trained on general-category data — results won&apos;t reflect your NRI allotment chances.
+            </p>
           </div>
+          <button onClick={() => setNriWarning(false)} className="text-slate-500 hover:text-slate-300 transition-colors shrink-0 mt-0.5">
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
 
-      {/* General disclaimer — shown on every visit for regular students */}
+      {/* General disclaimer inline banner */}
       {generalWarning && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
-          <div className="bg-slate-900 border border-orange-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
-            <div className="flex items-start gap-3 mb-4">
-              <Sparkles className="w-5 h-5 mt-0.5 text-orange-400 shrink-0" />
-              <div>
-                <h2 className="text-white font-bold text-base mb-1">AI Predictor — Read before using</h2>
-                <p className="text-slate-400 text-sm leading-relaxed">
-                  This tool is trained on crowd-sourced Reddit posts from r/VIT. We&apos;ve put care into making it as accurate as possible, but predictions are statistical estimates — not guarantees.
-                </p>
-                <p className="text-orange-300 text-sm mt-2 font-medium">
-                  Do not use this as your final basis for decisions during counselling. Always verify with official VIT sources.
-                </p>
-                <p className="text-slate-500 text-xs mt-2">
-                  ViTenant is not affiliated with VIT and takes no responsibility for allotment outcomes.
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={() => setGeneralWarning(false)}
-              className="w-full mt-1 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-sm font-semibold transition-colors"
-            >
-              Got it, show my predictions
-            </button>
+        <div className="flex items-start gap-2.5 bg-slate-800/60 border border-slate-700/60 rounded-xl px-3.5 py-3 mb-5">
+          <Info className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
+          <div className="flex-1 min-w-0">
+            <p className="text-white text-xs font-semibold leading-snug">AI estimates — not guarantees</p>
+            <p className="text-slate-400 text-xs leading-relaxed mt-0.5">
+              Trained on r/VIT crowd data. Always verify with official VIT sources. ViTenant is not affiliated with VIT.
+            </p>
           </div>
+          <button onClick={() => setGeneralWarning(false)} className="text-slate-500 hover:text-slate-300 transition-colors shrink-0 mt-0.5">
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
-    <div className="card border-indigo-900/60 bg-indigo-950/20 mb-6">
       <div className="flex items-start gap-2 mb-5">
         <div className="w-1 h-5 rounded-full bg-indigo-400 mt-0.5 shrink-0" />
         <div className="flex flex-col gap-1 min-w-0">
@@ -528,6 +505,5 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
         </>
       )}
     </div>
-    </>
   );
 }
