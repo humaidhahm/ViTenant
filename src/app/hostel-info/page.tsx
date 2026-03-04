@@ -11,11 +11,12 @@ import {
   Users,
   Info,
   IndianRupee,
+  DollarSign,
 } from "lucide-react";
 
 // ─── Data ──────────────────────────────────────────────────────────────────────
 
-type BedOption  = { beds: number; priceINR: { veg: number | null; nonVeg: number | null; special: number | null } };
+type BedOption  = { beds: number; priceINR: { veg: number | null; nonVeg: number | null; special: number | null }; priceUSD?: { veg: number | null; nonVeg: number | null; special: number | null } };
 type HostelBlock = {
   code: string;
   fullName: string;
@@ -174,54 +175,98 @@ const BLOCKS: HostelBlock[] = [
     ],
   },
   // --------------- LADIES' ---------------
+  // Standard AC ladies blocks — pricing from LH Fee Sheet 2026-27
   {
     code: "A", fullName: "A Block (Ladies)", gender: "ladies",
-    acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: true,
+    acType: "AC", bedTypes: [2, 4, 6], bunker: "Non-Bunker", chotaDhobi: true,
     mess: null,
+    pricing: [
+      { beds: 2, priceINR: { veg: 177500, nonVeg: 187700, special: 200400 }, priceUSD: { veg: 2330, nonVeg: 2450, special: 2590 } },
+      { beds: 4, priceINR: { veg: 156300, nonVeg: 166500, special: 179200 }, priceUSD: { veg: 2030, nonVeg: 2150, special: 2290 } },
+      { beds: 6, priceINR: { veg: 147100, nonVeg: 157300, special: 170000 }, priceUSD: { veg: 1890, nonVeg: 2010, special: 2150 } },
+    ],
   },
   {
     code: "B", fullName: "B Block (Ladies)", gender: "ladies",
-    acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: true,
+    acType: "AC", bedTypes: [2, 4, 6], bunker: "Non-Bunker", chotaDhobi: true,
     mess: null,
+    pricing: [
+      { beds: 2, priceINR: { veg: 177500, nonVeg: 187700, special: 200400 }, priceUSD: { veg: 2330, nonVeg: 2450, special: 2590 } },
+      { beds: 4, priceINR: { veg: 156300, nonVeg: 166500, special: 179200 }, priceUSD: { veg: 2030, nonVeg: 2150, special: 2290 } },
+      { beds: 6, priceINR: { veg: 147100, nonVeg: 157300, special: 170000 }, priceUSD: { veg: 1890, nonVeg: 2010, special: 2150 } },
+    ],
   },
   {
     code: "C", fullName: "C Block (Ladies)", gender: "ladies",
-    acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: true,
+    acType: "AC", bedTypes: [2, 4, 6], bunker: "Non-Bunker", chotaDhobi: true,
     mess: null,
+    pricing: [
+      { beds: 2, priceINR: { veg: 177500, nonVeg: 187700, special: 200400 }, priceUSD: { veg: 2330, nonVeg: 2450, special: 2590 } },
+      { beds: 4, priceINR: { veg: 156300, nonVeg: 166500, special: 179200 }, priceUSD: { veg: 2030, nonVeg: 2150, special: 2290 } },
+      { beds: 6, priceINR: { veg: 147100, nonVeg: 157300, special: 170000 }, priceUSD: { veg: 1890, nonVeg: 2010, special: 2150 } },
+    ],
   },
   {
     code: "D", fullName: "D Block (Ladies)", gender: "ladies",
-    acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: true,
+    acType: "AC", bedTypes: [2, 4, 6], bunker: "Non-Bunker", chotaDhobi: true,
     mess: null,
+    pricing: [
+      { beds: 2, priceINR: { veg: 177500, nonVeg: 187700, special: 200400 }, priceUSD: { veg: 2330, nonVeg: 2450, special: 2590 } },
+      { beds: 4, priceINR: { veg: 156300, nonVeg: 166500, special: 179200 }, priceUSD: { veg: 2030, nonVeg: 2150, special: 2290 } },
+      { beds: 6, priceINR: { veg: 147100, nonVeg: 157300, special: 170000 }, priceUSD: { veg: 1890, nonVeg: 2010, special: 2150 } },
+    ],
   },
   {
     code: "E", fullName: "E Block (Ladies)", gender: "ladies",
-    acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: true,
+    acType: "AC", bedTypes: [2, 4, 6], bunker: "Non-Bunker", chotaDhobi: true,
     mess: null,
+    pricing: [
+      { beds: 2, priceINR: { veg: 177500, nonVeg: 187700, special: 200400 }, priceUSD: { veg: 2330, nonVeg: 2450, special: 2590 } },
+      { beds: 4, priceINR: { veg: 156300, nonVeg: 166500, special: 179200 }, priceUSD: { veg: 2030, nonVeg: 2150, special: 2290 } },
+      { beds: 6, priceINR: { veg: 147100, nonVeg: 157300, special: 170000 }, priceUSD: { veg: 1890, nonVeg: 2010, special: 2150 } },
+    ],
   },
   {
     code: "F", fullName: "F Block (Ladies)", gender: "ladies",
-    acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: true,
+    acType: "AC", bedTypes: [2, 4, 6], bunker: "Non-Bunker", chotaDhobi: true,
     mess: null,
+    pricing: [
+      { beds: 2, priceINR: { veg: 177500, nonVeg: 187700, special: 200400 }, priceUSD: { veg: 2330, nonVeg: 2450, special: 2590 } },
+      { beds: 4, priceINR: { veg: 156300, nonVeg: 166500, special: 179200 }, priceUSD: { veg: 2030, nonVeg: 2150, special: 2290 } },
+      { beds: 6, priceINR: { veg: 147100, nonVeg: 157300, special: 170000 }, priceUSD: { veg: 1890, nonVeg: 2010, special: 2150 } },
+    ],
   },
   {
     code: "H", fullName: "H Block (Ladies)", gender: "ladies",
-    acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: true,
+    acType: "AC", bedTypes: [2, 4, 6], bunker: "Non-Bunker", chotaDhobi: true,
     mess: null,
+    pricing: [
+      { beds: 2, priceINR: { veg: 177500, nonVeg: 187700, special: 200400 }, priceUSD: { veg: 2330, nonVeg: 2450, special: 2590 } },
+      { beds: 4, priceINR: { veg: 156300, nonVeg: 166500, special: 179200 }, priceUSD: { veg: 2030, nonVeg: 2150, special: 2290 } },
+      { beds: 6, priceINR: { veg: 147100, nonVeg: 157300, special: 170000 }, priceUSD: { veg: 1890, nonVeg: 2010, special: 2150 } },
+    ],
   },
   {
     code: "J", fullName: "J Block (Ladies)", gender: "ladies",
-    acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: true,
-    mess: null,
-  },
-  {
-    code: "S", fullName: "Abdul Kalam Block", gender: "ladies",
-    acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: true,
+    acType: "AC", bedTypes: [2, 4, 6], bunker: "Non-Bunker", chotaDhobi: true,
     mess: null,
     pricing: [
-      { beds: 2, priceINR: { veg: 165000, nonVeg: 174500, special: 186400 } },
-      { beds: 3, priceINR: { veg: 158200, nonVeg: 167700, special: 179600 } },
-      { beds: 4, priceINR: { veg: 145300, nonVeg: 154800, special: 166700 } },
+      { beds: 2, priceINR: { veg: 177500, nonVeg: 187700, special: 200400 }, priceUSD: { veg: 2330, nonVeg: 2450, special: 2590 } },
+      { beds: 4, priceINR: { veg: 156300, nonVeg: 166500, special: 179200 }, priceUSD: { veg: 2030, nonVeg: 2150, special: 2290 } },
+      { beds: 6, priceINR: { veg: 147100, nonVeg: 157300, special: 170000 }, priceUSD: { veg: 1890, nonVeg: 2010, special: 2150 } },
+    ],
+  },
+  // S Block — Deluxe AC rooms per LH Fee Sheet 2026-27
+  {
+    code: "S", fullName: "Abdul Kalam Block (S Block Deluxe)", gender: "ladies",
+    acType: "AC", bedTypes: [2, 3, 4, 6], bunker: "Non-Bunker", chotaDhobi: true,
+    mess: null,
+    note: "Deluxe block — higher pricing than standard AC ladies blocks.",
+    pricing: [
+      { beds: 2, priceINR: { veg: 211900, nonVeg: 222100, special: 234800 }, priceUSD: { veg: 2830, nonVeg: 2950, special: 3090 } },
+      { beds: 3, priceINR: { veg: 196600, nonVeg: 206800, special: 219500 }, priceUSD: { veg: 2610, nonVeg: 2730, special: 2870 } },
+      { beds: 4, priceINR: { veg: 180000, nonVeg: 190200, special: 202900 }, priceUSD: { veg: 2370, nonVeg: 2490, special: 2630 } },
+      { beds: 6, priceINR: { veg: 168300, nonVeg: 178500, special: 191200 }, priceUSD: { veg: 2200, nonVeg: 2320, special: 2460 } },
     ],
   },
 ];
@@ -231,6 +276,11 @@ const BLOCKS: HostelBlock[] = [
 function fmt(n: number | null) {
   if (n == null) return "N/A";
   return "₹" + n.toLocaleString("en-IN");
+}
+
+function fmtUSD(n: number | null) {
+  if (n == null) return "N/A";
+  return "$" + n.toLocaleString("en-US");
 }
 
 function ACBadge({ type }: { type: HostelBlock["acType"] }) {
@@ -248,6 +298,8 @@ function ACBadge({ type }: { type: HostelBlock["acType"] }) {
 
 function BlockCard({ block }: { block: HostelBlock }) {
   const [showPricing, setShowPricing] = useState(false);
+  const [currency, setCurrency] = useState<"INR" | "USD">("INR");
+  const hasUSD = block.pricing?.some(p => p.priceUSD);
 
   return (
     <div className="bg-slate-900/80 border border-slate-700/60 rounded-xl p-4 flex flex-col gap-3 hover:border-slate-600 transition-colors">
@@ -310,11 +362,31 @@ function BlockCard({ block }: { block: HostelBlock }) {
             onClick={() => setShowPricing(p => !p)}
             className="w-full flex items-center justify-between text-[10px] text-slate-400 hover:text-slate-200 bg-slate-800/40 border border-slate-700/40 rounded-lg px-2.5 py-1.5 transition-colors"
           >
-            <span className="flex items-center gap-1.5"><IndianRupee className="w-3 h-3" />Pricing (prev. year)</span>
+            <span className="flex items-center gap-1.5"><IndianRupee className="w-3 h-3" />Pricing (2026-27)</span>
             <span className="text-slate-600">{showPricing ? "▲ hide" : "▼ show"}</span>
           </button>
           {showPricing && (
             <div className="mt-1.5 rounded-lg overflow-hidden border border-slate-700/40 text-[10px]">
+              {hasUSD && (
+                <div className="flex items-center gap-1 bg-slate-800/50 px-2.5 py-1 border-b border-slate-700/40">
+                  <button
+                    onClick={() => setCurrency("INR")}
+                    className={`flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-semibold transition-colors ${
+                      currency === "INR" ? "bg-blue-700 text-white" : "text-slate-500 hover:text-slate-300"
+                    }`}
+                  >
+                    <IndianRupee className="w-2.5 h-2.5" />INR
+                  </button>
+                  <button
+                    onClick={() => setCurrency("USD")}
+                    className={`flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-semibold transition-colors ${
+                      currency === "USD" ? "bg-green-700 text-white" : "text-slate-500 hover:text-slate-300"
+                    }`}
+                  >
+                    <DollarSign className="w-2.5 h-2.5" />USD (NRI)
+                  </button>
+                </div>
+              )}
               <table className="w-full">
                 <thead>
                   <tr className="bg-slate-800/70 text-slate-400">
@@ -328,9 +400,19 @@ function BlockCard({ block }: { block: HostelBlock }) {
                   {block.pricing.map((p, i) => (
                     <tr key={i} className="border-t border-slate-700/40 hover:bg-slate-800/30">
                       <td className="px-2.5 py-1.5 text-slate-300 font-semibold">{p.beds}-bed</td>
-                      <td className="px-2 py-1.5 text-right text-slate-300">{fmt(p.priceINR.veg)}</td>
-                      <td className="px-2 py-1.5 text-right text-slate-300">{fmt(p.priceINR.nonVeg)}</td>
-                      <td className="px-2.5 py-1.5 text-right text-slate-300">{fmt(p.priceINR.special)}</td>
+                      {currency === "INR" ? (
+                        <>
+                          <td className="px-2 py-1.5 text-right text-slate-300">{fmt(p.priceINR.veg)}</td>
+                          <td className="px-2 py-1.5 text-right text-slate-300">{fmt(p.priceINR.nonVeg)}</td>
+                          <td className="px-2.5 py-1.5 text-right text-slate-300">{fmt(p.priceINR.special)}</td>
+                        </>
+                      ) : (
+                        <>
+                          <td className="px-2 py-1.5 text-right text-slate-300">{p.priceUSD ? fmtUSD(p.priceUSD.veg) : "N/A"}</td>
+                          <td className="px-2 py-1.5 text-right text-slate-300">{p.priceUSD ? fmtUSD(p.priceUSD.nonVeg) : "N/A"}</td>
+                          <td className="px-2.5 py-1.5 text-right text-slate-300">{p.priceUSD ? fmtUSD(p.priceUSD.special) : "N/A"}</td>
+                        </>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -418,7 +500,7 @@ export default function HostelInfoPage() {
 
         {/* Footer note */}
         <p className="text-center text-xs text-slate-600 mt-10">
-          Pricing shown is for the previous academic year and may not reflect current fees.
+          Ladies Hostel pricing reflects the official 2026-27 fee sheet. Men&apos;s Hostel pricing is from the previous academic year.
         </p>
       </div>
     </main>
