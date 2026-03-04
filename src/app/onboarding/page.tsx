@@ -29,6 +29,8 @@ export default function OnboardingPage() {
   const [isNri, setIsNri]             = useState<boolean | null>(null);
   const [cgpa, setCgpa]               = useState("");
   const [cgpaError, setCgpaError]     = useState("");
+  const [rank, setRank]               = useState("");
+  const [rankError, setRankError]     = useState("");
   const [loading, setLoading]         = useState(false);
   const [error, setError]             = useState("");
 
@@ -37,7 +39,8 @@ export default function OnboardingPage() {
     currentStep === 1 ? yearOfStudy !== null :
     currentStep === 2 ? gender !== ""        :
     currentStep === 3 ? isNri !== null       :
-    currentStep === 4 ? cgpa !== "" && cgpaError === "" : false;
+    currentStep === 4 ? rank !== "" && rankError === "" :
+    currentStep === 5 ? cgpa !== "" && cgpaError === "" : false;
 
   async function handleFinish() {
     if (!yearOfStudy || !gender || isNri === null) return;
@@ -52,6 +55,7 @@ export default function OnboardingPage() {
           gender,
           isNri,
           cgpa: Number(cgpa),
+          counsellingRank: Number(rank),
         }),
       });
       if (!res.ok) {
@@ -88,7 +92,7 @@ export default function OnboardingPage() {
         >
           {/* ── Step 1: Year of Study ──────────────────── */}
           <Step>
-            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 1 of 4</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 1 of 5</p>
             <h2 className="text-xl font-bold text-white mb-1">Year of Study</h2>
             <p className="text-sm text-slate-400 mb-5">Which year are you currently in?</p>
             <div className="grid grid-cols-3 gap-2">
@@ -130,7 +134,7 @@ export default function OnboardingPage() {
 
           {/* ── Step 2: Gender ────────────────────────── */}
           <Step>
-            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 2 of 4</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 2 of 5</p>
             <h2 className="text-xl font-bold text-white mb-1">Your Gender</h2>
             <p className="text-sm text-slate-400 mb-5">This helps us match compatible roommates.</p>
             <div className="grid grid-cols-2 gap-3">
@@ -153,7 +157,7 @@ export default function OnboardingPage() {
 
           {/* ── Step 3: NRI Status ───────────────────── */}
           <Step>
-            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 3 of 4</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 3 of 5</p>
             <h2 className="text-xl font-bold text-white mb-1">NRI Status</h2>
             <p className="text-sm text-slate-400 mb-1">Are you an NRI student?</p>
             <p className="text-xs text-slate-500 mb-5">
@@ -183,20 +187,41 @@ export default function OnboardingPage() {
                 No, not NRI
               </button>
             </div>
-            {loading && (
-              <div className="mt-5 flex items-center justify-center gap-2 text-sm text-slate-400">
-                <span className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-                Setting up your profile…
-              </div>
-            )}
-            {error && (
-              <p className="mt-4 text-red-400 text-sm bg-red-950 border border-red-900 rounded-lg px-4 py-3">{error}</p>
-            )}
           </Step>
 
-          {/* ── Step 4: CGPA (required) ──────────────── */}
+          {/* ── Step 4: Counselling Rank ─────────────── */}
           <Step>
-            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 4 of 4</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 4 of 5</p>
+            <h2 className="text-xl font-bold text-white mb-1">Counselling Rank</h2>
+            <p className="text-sm text-slate-400 mb-1">Required — your VIT all-India counselling rank.</p>
+            <p className="text-xs text-slate-500 mb-5">
+              Must be 7500 or below. This helps with roommate compatibility matching.
+            </p>
+            <input
+              type="number"
+              min="1"
+              max="7500"
+              step="1"
+              value={rank}
+              onChange={(e) => {
+                const val = e.target.value;
+                setRank(val);
+                if (val === "") {
+                  setRankError("");
+                } else {
+                  const n = Number(val);
+                  setRankError(!Number.isInteger(n) || n < 1 ? "Rank must be a positive integer." : n > 7500 ? "Rank must be 7500 or below." : "");
+                }
+              }}
+              placeholder="e.g. 3240  (1 – 7500)"
+              className="input"
+            />
+            {rankError && <p className="text-red-400 text-xs mt-2">{rankError}</p>}
+          </Step>
+
+          {/* ── Step 5: CGPA (required) ──────────────── */}
+          <Step>
+            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 5 of 5</p>
             <h2 className="text-xl font-bold text-white mb-1">Your CGPA</h2>
             <p className="text-sm text-slate-400 mb-1">Required — this helps others know your academic standing.</p>
             <p className="text-xs text-slate-500 mb-5">
