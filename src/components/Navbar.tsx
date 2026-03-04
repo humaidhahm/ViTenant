@@ -108,7 +108,7 @@ export function Navbar() {
     },
     {
       icon: <PlusCircle className="w-5 h-5 text-fuchsia-400" />,
-      label: "Post Room",
+      label: "Post",
       onClick: () => router.push("/listings/create"),
     },
     {
