@@ -2,8 +2,6 @@
 import { useEffect, useState } from "react";
 import { Megaphone, ClipboardList, MessageCircle, Check } from "lucide-react";
 import Link from "next/link";
-import { useSession } from "next-auth/react";
-import { usePathname } from "next/navigation";
 
 const LS_KEY = "vitenant_read_notif_ids";
 
@@ -74,20 +72,9 @@ export function AdminNotificationsPanel() {
 
   const unreadNotifCount = notifications.filter((n) => !readIds.has(n.id)).length;
   const totalCount = counts.requests + counts.messages + unreadNotifCount;
-  const { data: session } = useSession();
-  const pathname = usePathname();
-  const showPostButton = !!session?.user && pathname === "/listings";
 
   return (
     <div className="hidden sm:flex fixed right-8 top-1/2 -translate-y-1/2 z-50 pointer-events-auto flex-col gap-3 w-64">
-      {showPostButton && (
-        <Link
-          href="/listings/create"
-          className="w-full block text-center py-4 px-6 rounded-xl font-bold text-base bg-blue-600 hover:bg-blue-500 text-white border border-blue-500 shadow-lg transition-all"
-        >
-          + Post a Room
-        </Link>
-      )}
       <div className="bg-[#0a0f20] border border-slate-700/80 rounded-xl shadow-2xl max-h-[70vh] flex flex-col">
         <div className="flex items-center gap-2 px-4 py-2.5 border-b border-slate-700/60 bg-slate-900/80 rounded-t-xl shrink-0">
           <span className="text-slate-200 font-semibold text-xs">Notifications</span>
