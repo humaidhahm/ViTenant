@@ -165,6 +165,16 @@ export function Navbar() {
 
   const dockItems = status === "authenticated" ? authedItems : guestItems;
 
+  const mobileCoreItems: DockItemData[] = status === "authenticated"
+    ? [
+        { icon: <NotificationDockIcon />, label: "Alerts", onClick: () => router.push("/requests") },
+        { icon: <MessageCircle className="w-5 h-5 text-cyan-400" />, label: "Chat", onClick: () => router.push("/chat") },
+        { icon: <LayoutGrid className="w-5 h-5 text-teal-400" />, label: "Listings", onClick: () => router.push("/listings") },
+        { icon: <PlusCircle className="w-5 h-5 text-fuchsia-400" />, label: "Post", onClick: () => router.push("/listings/create") },
+        { icon: <ProfileIcon src={profileImg} />, label: "Profile", onClick: () => router.push("/profile") },
+      ]
+    : guestItems;
+
   return (
     <>
       {/* Top-left logo */}
@@ -248,7 +258,7 @@ export function Navbar() {
 
       {/* Bottom tab bar — mobile only */}
       <div className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-slate-800 border-t-2 border-blue-500/40 flex items-stretch safe-area-inset-bottom shadow-[0_-4px_24px_rgba(59,130,246,0.12)]">
-        {dockItems.filter(item => !item.separator).map((item, i) => (
+        {mobileCoreItems.filter(item => !item.separator).map((item, i) => (
           <button
             key={i}
             onClick={item.onClick}
