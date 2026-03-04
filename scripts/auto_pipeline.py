@@ -63,7 +63,7 @@ HEADERS   = {
 PERF_RANKS  = [500, 1000, 1300, 2000, 3000]
 PERF_GROUPS = ["G1", "G2", "G3"]
 
-GEMINI_MODEL = "gemini-1.5-flash"
+GEMINI_MODEL = "gemini-2.0-flash"
 BATCH_SIZE   = 15   # posts per Gemini call (keeps prompts under ~100k tokens)
 
 
