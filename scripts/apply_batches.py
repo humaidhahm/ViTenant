@@ -21,12 +21,13 @@ Full workflow reminder:
 
 import argparse, csv, datetime, json, os, subprocess, sys
 
-SCRIPTS   = os.path.dirname(os.path.abspath(__file__))
-ROOT      = os.path.dirname(SCRIPTS)
-DONE_F    = os.path.join(SCRIPTS, "vit_pipeline_done.json")
-DATASET   = os.path.join(SCRIPTS, "vit_dataset.csv")
-BATCH_DIR = os.path.join(SCRIPTS, "batches")
-TRAIN     = os.path.join(SCRIPTS, "train_model.py")
+SCRIPTS          = os.path.dirname(os.path.abspath(__file__))
+ROOT             = os.path.dirname(SCRIPTS)
+DONE_F           = os.path.join(SCRIPTS, "vit_pipeline_done.json")
+FEEDBACK_DONE_F  = os.path.join(SCRIPTS, "vit_feedback_done.json")
+DATASET          = os.path.join(SCRIPTS, "vit_dataset.csv")
+BATCH_DIR        = os.path.join(SCRIPTS, "batches")
+TRAIN            = os.path.join(SCRIPTS, "train_model.py")
 
 CSV_FIELDS = ["rank", "gender", "group", "beds", "ac", "block", "got_it", "tier", "url"]
 
@@ -57,6 +58,98 @@ def is_valid(row):
     if g and g not in ("M", "F"):
         return False
     return True
+
+# ── DB helpers ────────────────────────────────────────────────────────────
+
+def _read_env_var(key: str) -> str | None:
+    """Read a var from env, or from .env.local / .env in project root."""
+    if key in os.environ:
+        return os.environ[key]
+    for fname in (".env.local", ".env"):
+        fpath = os.path.join(ROOT, fname)
+        if os.path.exists(fpath):
+            with open(fpath, encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if line.startswith("#") or "=" not in line:
+                        continue
+                    k, _, v = line.partition("=")
+                    if k.strip() == key:
+                        return v.strip().strip('"').strip("'")
+    return None
+
+
+SIGNAL_TO_GOT_IT = {
+    "too_high": 1,   # model overestimated min rank → easier → user CAN get it
+    "too_low":  0,   # model underestimated   min rank → harder → user CANNOT
+    "correct":  None,# ambiguous without prediction direction
+}
+
+
+def fetch_db_submissions(done_ids_set: set) -> tuple[list[dict], list[str]]:
+    """
+    Connect to PostgreSQL, fetch all RoomDataSubmission rows whose id
+    is not already in done_ids_set, and return:
+      - list of CSV row dicts ready to append
+      - list of new submission IDs that were processed
+    """
+    db_url = _read_env_var("DIRECT_URL") or _read_env_var("DATABASE_URL")
+    if not db_url:
+        print("  [DB] DATABASE_URL/DIRECT_URL not found — skipping DB feedback.")
+        return [], []
+
+    try:
+        import psycopg2
+        import psycopg2.extras
+    except ImportError:
+        print("  [DB] psycopg2 not installed — skipping DB feedback.")
+        return [], []
+
+    try:
+        conn = psycopg2.connect(db_url)
+    except Exception as e:
+        print(f"  [DB] Could not connect to database: {e}")
+        return [], []
+
+    rows_out, new_ids = [], []
+    try:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute(
+                'SELECT id, rank, gender, "group", block, beds, ac, signal, "createdAt"'
+                ' FROM "RoomDataSubmission"'
+                ' ORDER BY "createdAt" ASC'
+            )
+            records = cur.fetchall()
+    except Exception as e:
+        print(f"  [DB] Query failed: {e}")
+        conn.close()
+        return [], []
+    finally:
+        conn.close()
+
+    for rec in records:
+        sid = rec["id"]
+        if sid in done_ids_set:
+            continue
+        got_it = SIGNAL_TO_GOT_IT.get(rec["signal"])
+        row = {
+            "rank":   rec["rank"],
+            "gender": rec["gender"].upper() if rec["gender"] else None,
+            "group":  rec["group"],
+            "beds":   rec["beds"],
+            "ac":     1 if rec["ac"] else 0,
+            "block":  rec["block"].upper(),
+            "got_it": got_it,
+            "tier":   3,   # tier 3 = user-submitted feedback
+            "url":    f"db:{sid}",
+        }
+        rows_out.append(row)
+        new_ids.append(sid)
+
+    return rows_out, new_ids
+
+
+# ── Gemini helpers ─────────────────────────────────────────────────────────
 
 def gemini_to_csv_rows(extracted_rows, tier=2):
     """Convert extracted JSON objects to CSV row dicts (one per block)."""
@@ -93,6 +186,7 @@ args = parser.parse_args()
 existing_rows = load_csv()
 existing_keys = {dedup_key(r) for r in existing_rows}
 done_ids      = set(json.load(open(DONE_F, encoding="utf-8")))
+feedback_done = set(json.load(open(FEEDBACK_DONE_F, encoding="utf-8"))) if os.path.exists(FEEDBACK_DONE_F) else set()
 
 added_total = 0
 new_done_ids = []
@@ -148,6 +242,26 @@ for resp_file, resp_path, ids_path in [("gemini_resp.json", resp_path, ids_path)
                 done_ids.add(bid)
                 new_done_ids.append(bid)
 
+# --- Merge DB user-feedback submissions ---
+print("\nFetching user-submitted feedback from DB …")
+db_rows, new_feedback_ids = fetch_db_submissions(feedback_done)
+db_added = 0
+for r in db_rows:
+    if not is_valid(r):
+        continue
+    k = dedup_key(r)
+    if k not in existing_keys:
+        existing_rows.append(r)
+        existing_keys.add(k)
+        db_added += 1
+    feedback_done.add(r["url"].removeprefix("db:"))  # always mark even if deduped
+
+if new_feedback_ids:
+    print(f"  {len(new_feedback_ids)} new DB records → {db_added} unique rows added (tier 3)")
+    added_total += db_added
+else:
+    print("  No new DB submissions (or DB not reachable).")
+
 # --- Save CSV ---
 save_csv(existing_rows)
 print(f"\nTotal new rows added to vit_dataset.csv: {added_total}")
@@ -157,6 +271,11 @@ print(f"Total CSV rows now: {len(existing_rows)}")
 with open(DONE_F, "w", encoding="utf-8") as f:
     json.dump(list(done_ids), f)
 print(f"Done IDs checkpoint: {len(done_ids)} total")
+
+# --- Save feedback done IDs ---
+with open(FEEDBACK_DONE_F, "w", encoding="utf-8") as f:
+    json.dump(list(feedback_done), f)
+print(f"DB feedback checkpoint: {len(feedback_done)} total processed")
 
 # --- Retrain ---
 retrain_ok = False
@@ -187,10 +306,11 @@ if args.push:
         POSTS_FILE   = os.path.join(SCRIPTS, "vit_posts.json")
         PREDICTIONS  = os.path.join(ROOT, "public", "predictions.json")
         dt  = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
-        msg = f"Manual pipeline: +{added_total} rows from Gemini batches  [{dt}]"
+        msg = f"Manual pipeline: +{added_total} rows (Gemini + DB feedback)  [{dt}]"
         subprocess.run(["git", "-C", ROOT, "add",
                         DATASET_CSV, PREDICTIONS,
-                        DONE_FILE, POSTS_FILE], check=True)
+                        DONE_FILE, POSTS_FILE,
+                        FEEDBACK_DONE_F], check=True)
         subprocess.run(["git", "-C", ROOT, "commit", "-m", msg], check=True)
         subprocess.run(["git", "-C", ROOT, "push", "origin", "main"], check=True)
         print("  Pushed ✓")
