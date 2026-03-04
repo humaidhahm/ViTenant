@@ -180,6 +180,7 @@ def gemini_to_csv_rows(extracted_rows, tier=2):
 parser = argparse.ArgumentParser(description="STEP 4/4 — Apply Gemini responses to CSV, retrain, optionally push")
 parser.add_argument("--no-retrain", action="store_true", help="Skip retraining after merging")
 parser.add_argument("--push",       action="store_true", help="Git commit + push after successful retrain")
+parser.add_argument("--yes",        action="store_true", help="Skip confirmation prompt (used by run_pipeline.py)")
 args = parser.parse_args()
 
 # --- Load existing state ---
@@ -210,10 +211,11 @@ print(f"  {len(ids_preview)} post IDs will be marked done")
 print(f"  CSV currently has {len(existing_rows)} rows")
 print(f"  Retrain: {'no (--no-retrain)' if args.no_retrain else 'yes'}")
 print(f"  Push:    {'yes (--push)' if args.push else 'no'}")
-ans = input("\nProceed? [y/N] ").strip().lower()
-if ans != "y":
-    print("Aborted.")
-    sys.exit(0)
+if not args.yes:
+    ans = input("\nProceed? [y/N] ").strip().lower()
+    if ans != "y":
+        print("Aborted.")
+        sys.exit(0)
 
 for resp_file, resp_path, ids_path in [("gemini_resp.json", resp_path, ids_path)]:
     print(f"\nProcessing {resp_file} …")
