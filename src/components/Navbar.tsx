@@ -170,7 +170,7 @@ export function Navbar() {
         { icon: <NotificationDockIcon />, label: "Alerts", onClick: () => router.push("/requests") },
         { icon: <MessageCircle className="w-5 h-5 text-cyan-400" />, label: "Chat", onClick: () => router.push("/chat") },
         { icon: <LayoutGrid className="w-5 h-5 text-teal-400" />, label: "Listings", onClick: () => router.push("/listings") },
-        { icon: <PlusCircle className="w-5 h-5 text-fuchsia-400" />, label: "Post", onClick: () => router.push("/listings/create") },
+        { icon: <Wand2 className="w-5 h-5 text-violet-400" />, label: "Predict", onClick: () => router.push("/predict") },
         { icon: <ProfileIcon src={profileImg} />, label: "Profile", onClick: () => router.push("/profile") },
       ]
     : guestItems;
@@ -250,7 +250,7 @@ export function Navbar() {
       ) : null}
 
       {/* Top dock — desktop only */}
-      <div className="hidden sm:flex fixed top-0 left-0 right-0 z-40 justify-center pointer-events-none">
+      <div className="hidden sm:flex fixed top-0 left-0 right-0 z-40 justify-center pointer-events-none pl-[200px] pr-[160px]">
         <div className="pointer-events-auto">
           <Dock items={dockItems} />
         </div>

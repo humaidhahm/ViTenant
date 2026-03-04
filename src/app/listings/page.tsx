@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { Home, Lock, MapPin, Calendar } from "lucide-react";
+import { Home, Lock, MapPin, Calendar, PlusCircle } from "lucide-react";
 import ListingsCount from "@/components/ListingsCount";
 import type { Metadata } from "next";
 import type { Prisma } from "@prisma/client";
@@ -175,6 +175,15 @@ export default async function ListingsPage({
           <h1 className="text-3xl font-bold text-white">Browse Rooms</h1>
           <ListingsCount count={listings.length} />
         </div>
+        {session && (
+          <Link
+            href="/listings/create"
+            className="sm:hidden flex items-center gap-1.5 bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-sm font-semibold px-3.5 py-2 rounded-xl transition-colors shadow-md"
+          >
+            <PlusCircle className="w-4 h-4" />
+            Post
+          </Link>
+        )}
       </div>
 
 
