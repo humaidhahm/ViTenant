@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import {
   LayoutGrid,
   PlusCircle,
-  ClipboardList,
   MessageCircle,
   Bell,
   UserCircle,
@@ -99,11 +98,6 @@ export function Navbar() {
       icon: <MessageCircle className="w-5 h-5 text-cyan-400" />,
       label: "Chat",
       onClick: () => router.push("/chat"),
-    },
-    {
-      icon: <ClipboardList className="w-5 h-5 text-orange-400" />,
-      label: "Requests",
-      onClick: () => router.push("/requests"),
     },
     { icon: <></>, label: "", onClick: () => {}, separator: true },
     {
