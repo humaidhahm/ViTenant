@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Megaphone, ClipboardList, MessageCircle, Bell, X, Check } from "lucide-react";
+import { Megaphone, ClipboardList, MessageCircle, Check } from "lucide-react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
@@ -36,7 +36,6 @@ interface AlertCounts {
 export function AdminNotificationsPanel() {
   const [notifications, setNotifications] = useState<AdminNotification[]>([]);
   const [counts, setCounts] = useState<AlertCounts>({ requests: 0, messages: 0 });
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
@@ -80,39 +79,16 @@ export function AdminNotificationsPanel() {
   const showPostButton = !!session?.user && pathname === "/listings";
 
   return (
-    <div className="fixed right-8 top-1/2 -translate-y-1/2 z-50 pointer-events-auto flex items-start">
-      {/* Mobile-only toggle tab */}
-      <button
-        className="sm:hidden flex flex-col items-center justify-center w-7 bg-[#0a0f20] border border-slate-700 rounded-lg shadow-lg h-16 mr-1"
-        onClick={() => setMobileOpen((o) => !o)}
-        aria-label="Toggle notifications"
-      >
-        {mobileOpen ? (
-          <X className="w-3.5 h-3.5 text-slate-400" />
-        ) : (
-          <>
-            <Bell className="w-3.5 h-3.5 text-slate-300" />
-            {totalCount > 0 && (
-              <span className="bg-red-500 text-white text-[8px] font-bold rounded-full w-4 h-4 flex items-center justify-center mt-1 leading-none">
-                {totalCount > 9 ? "9+" : totalCount}
-              </span>
-            )}
-          </>
-        )}
-      </button>
-
-      {/* Panel — always visible on desktop, toggle-controlled on mobile */}
-      <div className="flex flex-col gap-3">
-        {showPostButton && (
-          <Link
-            href="/listings/create"
-            className="w-full block text-center py-4 px-6 rounded-xl font-bold text-base bg-blue-600 hover:bg-blue-500 text-white border border-blue-500 shadow-lg transition-all"
-          >
-            + Post a Room
-          </Link>
-        )}
-      <div className={`w-64 bg-[#0a0f20] border border-slate-700/80 rounded-xl shadow-2xl max-h-[70vh] flex-col ${mobileOpen ? "flex" : "hidden"} sm:flex`}>
-        {/* Header */}
+    <div className="hidden sm:flex fixed right-8 top-1/2 -translate-y-1/2 z-50 pointer-events-auto flex-col gap-3 w-64">
+      {showPostButton && (
+        <Link
+          href="/listings/create"
+          className="w-full block text-center py-4 px-6 rounded-xl font-bold text-base bg-blue-600 hover:bg-blue-500 text-white border border-blue-500 shadow-lg transition-all"
+        >
+          + Post a Room
+        </Link>
+      )}
+      <div className="bg-[#0a0f20] border border-slate-700/80 rounded-xl shadow-2xl max-h-[70vh] flex flex-col">
         <div className="flex items-center gap-2 px-4 py-2.5 border-b border-slate-700/60 bg-slate-900/80 rounded-t-xl shrink-0">
           <span className="text-slate-200 font-semibold text-xs">Notifications</span>
           {totalCount > 0 && (
@@ -121,9 +97,7 @@ export function AdminNotificationsPanel() {
             </span>
           )}
         </div>
-
         <div className="overflow-y-auto flex-1 px-4 py-3 space-y-1.5">
-          {/* Pending Requests */}
           <Link href="/requests" className="flex items-center gap-2.5 p-2.5 rounded-lg bg-orange-950/30 border border-orange-900/40 hover:bg-orange-950/50 transition-colors">
             <ClipboardList className="w-4 h-4 text-orange-400 shrink-0" />
             <div className="flex-1 min-w-0">
@@ -138,8 +112,6 @@ export function AdminNotificationsPanel() {
               </span>
             )}
           </Link>
-
-          {/* Unread Messages */}
           <Link href="/chat" className="flex items-center gap-2.5 p-2.5 rounded-lg bg-cyan-950/30 border border-cyan-900/40 hover:bg-cyan-950/50 transition-colors">
             <MessageCircle className="w-4 h-4 text-cyan-400 shrink-0" />
             <div className="flex-1 min-w-0">
@@ -154,8 +126,6 @@ export function AdminNotificationsPanel() {
               </span>
             )}
           </Link>
-
-          {/* Admin Alerts */}
           <div className="pt-1">
             <p className="text-[9px] text-slate-600 uppercase tracking-widest px-1 mb-1">Admin Alerts</p>
             {notifications.length === 0 ? (
@@ -163,41 +133,38 @@ export function AdminNotificationsPanel() {
                 <Megaphone className="w-4 h-4 text-slate-600 shrink-0" />
                 <p className="text-[10px] text-slate-600">No admin alerts at this time</p>
               </div>
-            ) : (
-              notifications.map((n) => {
-                const isRead = readIds.has(n.id);
-                return (
-                  <button
-                    key={n.id}
-                    type="button"
-                    onClick={() => !isRead && dismiss(n.id)}
-                    className={`w-full text-left mb-1.5 rounded-lg p-2.5 transition-colors bg-fuchsia-950/30 border border-fuchsia-900/50 ${isRead ? "cursor-default" : "cursor-pointer hover:bg-fuchsia-950/50"}`}
-                  >
-                    <div className="flex items-center gap-1.5 mb-1">
-                      {isRead ? (
-                        <Check className="w-3 h-3 text-fuchsia-400 shrink-0" />
-                      ) : (
-                        <Megaphone className="w-3 h-3 text-fuchsia-400 shrink-0" />
-                      )}
-                      <span className="text-[10px] font-semibold text-fuchsia-300">
-                        {isRead ? "Dismissed" : "Admin Notice"}
-                      </span>
-                      <span className="text-slate-600 text-[9px] ml-auto shrink-0">
-                        {new Date(n.createdAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}
-                      </span>
-                    </div>
-                    <p className="text-[10px] leading-relaxed whitespace-pre-line text-fuchsia-100">{n.message}</p>
-                    {!isRead && (
-                      <p className="text-[9px] text-slate-600 mt-1.5">Click to dismiss</p>
+            ) : notifications.map((n) => {
+              const isRead = readIds.has(n.id);
+              return (
+                <button
+                  key={n.id}
+                  type="button"
+                  onClick={() => !isRead && dismiss(n.id)}
+                  className={`w-full text-left mb-1.5 rounded-lg p-2.5 transition-colors bg-fuchsia-950/30 border border-fuchsia-900/50 ${isRead ? "cursor-default" : "cursor-pointer hover:bg-fuchsia-950/50"}`}
+                >
+                  <div className="flex items-center gap-1.5 mb-1">
+                    {isRead ? (
+                      <Check className="w-3 h-3 text-fuchsia-400 shrink-0" />
+                    ) : (
+                      <Megaphone className="w-3 h-3 text-fuchsia-400 shrink-0" />
                     )}
-                  </button>
-                );
-              })
-            )}
+                    <span className="text-[10px] font-semibold text-fuchsia-300">
+                      {isRead ? "Dismissed" : "Admin Notice"}
+                    </span>
+                    <span className="text-slate-600 text-[9px] ml-auto shrink-0">
+                      {new Date(n.createdAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}
+                    </span>
+                  </div>
+                  <p className="text-[10px] leading-relaxed whitespace-pre-line text-fuchsia-100">{n.message}</p>
+                  {!isRead && (
+                    <p className="text-[9px] text-slate-600 mt-1.5">Click to dismiss</p>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
-      </div>{/* end w-64 panel */}
-      </div>{/* end flex-col wrapper */}
+      </div>
     </div>
   );
 }
