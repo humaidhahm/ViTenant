@@ -1,13 +1,25 @@
 """
-apply_batches.py
-Reads all batches/gemini_resp_XX.json files, appends valid rows to vit_dataset.csv,
-marks post IDs as done, then retrains the model.
+apply_batches.py  —  STEP 4/4: Apply Gemini Responses
+======================================================
+
+Reads all batches/gemini_resp_XX.json files that you saved manually from Gemini,
+appends valid rows to vit_dataset.csv, marks post IDs as done, and retrains the model.
 
 Usage:
-  python scripts/apply_batches.py [--no-retrain]
+  python scripts/apply_batches.py [--no-retrain] [--push]
+  
+  --no-retrain  Skip retraining after merging (useful for a quick CSV-only update)
+  --push        Git commit + push after retrain (only runs if retrain succeeds)
+
+Full workflow reminder:
+  STEP 1  python scripts/auto_pipeline.py [--hours 72]
+  STEP 2  python scripts/generate_batches.py
+  STEP 3  [MANUAL] Paste each gemini_batch_XX.txt into https://gemini.google.com
+            Save the JSON response as batches/gemini_resp_XX.json
+  STEP 4  python scripts/apply_batches.py [--push]   ← YOU ARE HERE
 """
 
-import argparse, csv, json, os, subprocess, sys
+import argparse, csv, datetime, json, os, subprocess, sys
 
 SCRIPTS   = os.path.dirname(os.path.abspath(__file__))
 ROOT      = os.path.dirname(SCRIPTS)
@@ -72,8 +84,9 @@ def gemini_to_csv_rows(extracted_rows, tier=2):
             out.append(r)
     return out
 
-parser = argparse.ArgumentParser()
-parser.add_argument("--no-retrain", action="store_true")
+parser = argparse.ArgumentParser(description="STEP 4/4 — Apply Gemini responses to CSV, retrain, optionally push")
+parser.add_argument("--no-retrain", action="store_true", help="Skip retraining after merging")
+parser.add_argument("--push",       action="store_true", help="Git commit + push after successful retrain")
 args = parser.parse_args()
 
 # --- Load existing state ---
@@ -152,6 +165,7 @@ with open(DONE_F, "w", encoding="utf-8") as f:
 print(f"Done IDs checkpoint: {len(done_ids)} total")
 
 # --- Retrain ---
+retrain_ok = False
 if args.no_retrain:
     print("\nSkipping retrain (--no-retrain).")
 else:
@@ -163,5 +177,26 @@ else:
     )
     if result.returncode == 0:
         print("Model retrained successfully.")
+        retrain_ok = True
     else:
         print("Retrain failed — check output above.")
+
+# --- Git push ---
+if args.push:
+    if not retrain_ok:
+        print("\n[--push] Skipping git push because retrain was skipped or failed.")
+    else:
+        print("\nPushing to git …")
+        ROOT      = os.path.dirname(SCRIPTS)
+        DATASET_CSV  = DATASET
+        DONE_FILE    = DONE_F
+        POSTS_FILE   = os.path.join(SCRIPTS, "vit_posts.json")
+        PREDICTIONS  = os.path.join(ROOT, "public", "predictions.json")
+        dt  = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+        msg = f"Manual pipeline: +{added_total} rows from Gemini batches  [{dt}]"
+        subprocess.run(["git", "-C", ROOT, "add",
+                        DATASET_CSV, PREDICTIONS,
+                        DONE_FILE, POSTS_FILE], check=True)
+        subprocess.run(["git", "-C", ROOT, "commit", "-m", msg], check=True)
+        subprocess.run(["git", "-C", ROOT, "push", "origin", "main"], check=True)
+        print("  Pushed ✓")

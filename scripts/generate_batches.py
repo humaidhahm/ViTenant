@@ -48,4 +48,5 @@ for idx, batch in enumerate(batches, 1):
     print(f"  Wrote {out_path}  ({len(batch)} posts)")
 
 print("\nDone! Paste each gemini_batch_XX.txt into https://gemini.google.com")
-print("Save its response as batches/gemini_resp_XX.json, then run apply_batches.py")
+print("Save its response as batches/gemini_resp_XX.json, then run:")
+print("  python scripts/apply_batches.py [--push]")
