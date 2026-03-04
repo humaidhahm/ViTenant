@@ -4,7 +4,6 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { checkJoinRequestRateLimit, incrementJoinRequestCount } from "@/lib/rateLimit";
 import { createAuditLog } from "@/lib/audit";
-import { sendEmail, newRequestEmail } from "@/lib/mailer";
 
 export async function GET(req: NextRequest) {
   const start = Date.now();
@@ -127,27 +126,6 @@ export async function POST(req: NextRequest) {
 
   await incrementJoinRequestCount(userId);
   await createAuditLog({ userId, action: "send_join_request", req, metadata: { listingId } });
-
-  // Email notification to room owner
-  try {
-    const [receiver, senderUser] = await Promise.all([
-      prisma.user.findUnique({ where: { id: receiverId }, select: { email: true, alias: true } }),
-      prisma.user.findUnique({ where: { id: userId }, select: { alias: true } }),
-    ]);
-    if (receiver?.email && senderUser?.alias && listing?.title) {
-      const origin = req.headers.get("origin") || process.env.NEXTAUTH_URL || "";
-      const { subject, text, html } = newRequestEmail({
-        ownerAlias: receiver.alias ?? "there",
-        senderAlias: senderUser.alias,
-        listingTitle: listing.title,
-        message: message.trim(),
-        listingUrl: `${origin}/listings/${listingId}`,
-      });
-      await sendEmail({ to: receiver.email, subject, text, html });
-    }
-    } catch (err) {
-      console.error("[requests/POST] Failed to send email:", err);
-    }
 
   return NextResponse.json(request, { status: 201 });
 }
