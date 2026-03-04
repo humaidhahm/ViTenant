@@ -32,6 +32,12 @@ yarn-error.log*
 # database backups
 /backups/
 
+# model checkpoints + gemini batch files (local only)
+scripts/checkpoints/
+scripts/batches/
+scripts/_gen_single.py
+scripts/_gen_posts_json.py
+
 # vercel
 .vercel
 
