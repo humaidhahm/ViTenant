@@ -25,7 +25,9 @@ export async function GET() {
       aliasRegenCount: true,
     },
   });
-  return NextResponse.json(user);
+  return NextResponse.json(user, {
+    headers: { "Cache-Control": "private, max-age=60, stale-while-revalidate=120" },
+  });
 }
 
 export async function PATCH(req: NextRequest) {

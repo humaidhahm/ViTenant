@@ -45,7 +45,9 @@ export async function GET(req: NextRequest, { params }: Params) {
     data: { isRevealed: true },
   });
 
-  return NextResponse.json(messages);
+  return NextResponse.json(messages, {
+    headers: { "Cache-Control": "private, max-age=15, stale-while-revalidate=30" },
+  });
 }
 
 export async function POST(req: NextRequest, { params }: Params) {
