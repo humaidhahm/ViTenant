@@ -37,7 +37,7 @@ export async function GET() {
 // POST: create a new admin notification (admin only)
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!session?.user || session.user.email !== "admin@vitenant.com") {
+  if (!session?.user || session.user.email !== process.env.ADMIN_EMAIL) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { message, expiresAt } = await req.json();

@@ -42,9 +42,10 @@ export async function POST(req: NextRequest) {
     where: { reportedId, resolved: false },
   });
   if (reportCount >= REPORT_THRESHOLD) {
-    await prisma.user.update({
+    const reported = await prisma.user.update({
       where: { id: reportedId },
       data: { isBlocked: true },
+      select: { alias: true, email: true },
     });
     await createAuditLog({
       userId: reportedId,
@@ -52,6 +53,14 @@ export async function POST(req: NextRequest) {
       req,
       metadata: { reason: "report_threshold_reached", count: reportCount },
     });
+    // Notify admin about the auto-ban
+    try {
+      await prisma.adminNotification.create({
+        data: {
+          message: `Auto-banned user ${reported.alias ?? reported.email ?? reportedId} (${reportCount} reports)`,
+        },
+      });
+    } catch {}
   }
 
   await createAuditLog({

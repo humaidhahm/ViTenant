@@ -18,8 +18,6 @@ interface Props {
   initialMessages: Message[];
   otherAlias: string;
   currentUserAlias: string;
-  /** @deprecated Unused — kept for API compat, will be removed */
-  currentUserId?: string;
   otherUserId: string;
 }
 

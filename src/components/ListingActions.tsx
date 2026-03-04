@@ -2,51 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, PauseCircle, Trash2, Check, ChevronUp, ChevronDown, X } from "lucide-react";
-
-const MEN_BLOCKS = [
-  { code: "A",  name: "Albert Einstein" },
-  { code: "B",  name: "Block B" },
-  { code: "BX", name: "BX Block" },
-  { code: "C",  name: "Rabindranath Tagore" },
-  { code: "D",  name: "Nelson Mandela" },
-  { code: "DX", name: "Nelson Mandela (DX)" },
-  { code: "E",  name: "Sir CV Raman" },
-  { code: "F",  name: "Ramanujam" },
-  { code: "G",  name: "Socrates" },
-  { code: "H",  name: "John Kennedy" },
-  { code: "J",  name: "John Kennedy (J)" },
-  { code: "K",  name: "Dr S Radhakrishnan" },
-  { code: "L",  name: "Netaji SC Bose" },
-  { code: "M",  name: "Quaid-E-Millat" },
-  { code: "R",  name: "M Karunanidhi" },
-  { code: "T",  name: "Jagdish Chandra Bose" },
-];
-const LADIES_BLOCKS = [
-  { code: "A", name: "Block A" },
-  { code: "B", name: "Block B" },
-  { code: "C", name: "Block C" },
-  { code: "D", name: "Block D" },
-  { code: "E", name: "Block E" },
-  { code: "F", name: "Block F" },
-  { code: "H", name: "Block H" },
-  { code: "J", name: "Block J" },
-  { code: "S", name: "Block S" },
-];
-
-const ALL_CODES = [...MEN_BLOCKS, ...LADIES_BLOCKS].map(b => b.code);
-
-function parseBlockCodes(locationDescription: string | null | undefined): string[] {
-  if (!locationDescription) return [];
-  // Match both "X Block" (new) and "Block X" (legacy) formats
-  const pattern = /\b([A-Z]{1,2})\s+[Bb]lock\b|\b[Bb]lock\s+([A-Z]{1,2})\b/g;
-  const results: string[] = [];
-  let m;
-  while ((m = pattern.exec(locationDescription)) !== null) {
-    const code = (m[1] || m[2]).toUpperCase();
-    if (ALL_CODES.includes(code) && !results.includes(code)) results.push(code);
-  }
-  return results;
-}
+import { MEN_BLOCKS, LADIES_BLOCKS, parseBlockCodes } from "@/lib/blocks";
 
 interface Props {
   listingId: string;
@@ -282,7 +238,7 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description, 
                   onChange={(e) => setEditDesc(e.target.value)}
                   rows={4}
                   className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 resize-none"
-                  placeholder="Describe the room, house rules, what kind of flatmate you're looking forâ€¦"
+                  placeholder="Describe the room, house rules, what kind of flatmate you're looking for..."
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -323,7 +279,7 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description, 
                 disabled={loading}
                 className="flex-1 py-2 text-sm rounded-lg font-semibold bg-blue-600 hover:bg-blue-500 text-white transition-colors"
               >
-                {loading ? "Savingâ€¦" : "Save Changes"}
+                {loading ? "Saving..." : "Save Changes"}
               </button>
             </div>
           </div>
@@ -355,7 +311,7 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description, 
                 disabled={loading}
                 className={`flex-1 py-2 text-sm rounded-lg font-semibold transition-colors ${cfg.confirmClass}`}
               >
-                {loading ? "Please waitâ€¦" : cfg.confirmLabel}
+                {loading ? "Please wait..." : cfg.confirmLabel}
               </button>
             </div>
           </div>

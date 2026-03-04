@@ -24,7 +24,7 @@ const FeaturePills = dynamic(() => import("@/components/FeaturePills"), {
   ),
 });
 
-export function HomeContent({ isLoggedIn }: { isLoggedIn: boolean }) {
+export function HomeContent() {
   return (
     <div className="relative overflow-hidden">
       {/* Hero section */}
@@ -70,11 +70,9 @@ export function HomeContent({ isLoggedIn }: { isLoggedIn: boolean }) {
           </p>
 
           <div className="flex flex-col items-center sm:flex-row gap-4 justify-center">
-            {!isLoggedIn && (
-              <Link href="/login" className="btn-primary text-lg px-10 py-4">
-                Get Started Free
-              </Link>
-            )}
+            <Link href="/login" className="btn-primary text-lg px-10 py-4">
+              Get Started Free
+            </Link>
             <Link href="/listings" className="btn-secondary text-lg px-10 py-4">
               Browse Rooms
             </Link>

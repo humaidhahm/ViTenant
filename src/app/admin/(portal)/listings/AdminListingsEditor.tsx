@@ -1,52 +1,9 @@
 "use client";
 import { useState } from "react";
 import { ChevronUp, ChevronDown, X, Pencil, Check } from "lucide-react";
-
-const MEN_BLOCKS = [
-  { code: "A",  name: "Albert Einstein" },
-  { code: "B",  name: "Block B" },
-  { code: "BX", name: "BX Block" },
-  { code: "C",  name: "Rabindranath Tagore" },
-  { code: "D",  name: "Nelson Mandela" },
-  { code: "DX", name: "Nelson Mandela (DX)" },
-  { code: "E",  name: "Sir CV Raman" },
-  { code: "F",  name: "Ramanujam" },
-  { code: "G",  name: "Socrates" },
-  { code: "H",  name: "John Kennedy" },
-  { code: "J",  name: "John Kennedy (J)" },
-  { code: "K",  name: "Dr S Radhakrishnan" },
-  { code: "L",  name: "Netaji SC Bose" },
-  { code: "M",  name: "Quaid-E-Millat" },
-  { code: "R",  name: "M Karunanidhi" },
-  { code: "T",  name: "Jagdish Chandra Bose" },
-];
-const LADIES_BLOCKS = [
-  { code: "A", name: "Block A" },
-  { code: "B", name: "Block B" },
-  { code: "C", name: "Block C" },
-  { code: "D", name: "Block D" },
-  { code: "E", name: "Block E" },
-  { code: "F", name: "Block F" },
-  { code: "H", name: "Block H" },
-  { code: "J", name: "Block J" },
-  { code: "S", name: "Block S" },
-];
+import { MEN_BLOCKS, LADIES_BLOCKS, parseBlockCodes } from "@/lib/blocks";
 
 const ALL_BLOCKS = [...MEN_BLOCKS, ...LADIES_BLOCKS];
-const ALL_CODES = ALL_BLOCKS.map(b => b.code);
-
-function parseBlockCodes(loc: string | null | undefined): string[] {
-  if (!loc) return [];
-  // Match both "X Block" (new) and "Block X" (legacy) formats
-  const pattern = /\b([A-Z]{1,2})\s+[Bb]lock\b|\b[Bb]lock\s+([A-Z]{1,2})\b/g;
-  const results: string[] = [];
-  let m;
-  while ((m = pattern.exec(loc)) !== null) {
-    const code = (m[1] || m[2]).toUpperCase();
-    if (ALL_CODES.includes(code) && !results.includes(code)) results.push(code);
-  }
-  return results;
-}
 
 interface Listing {
   id: string;

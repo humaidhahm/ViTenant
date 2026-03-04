@@ -99,11 +99,11 @@ export default async function ListingDetailPage({ params }: Props) {
                 </span>
               )}
               <span className={`badge text-sm border ${
-                (listing as any).listingType === "looking_for_room"
+                listing.listingType === "looking_for_room"
                   ? "bg-orange-950 text-orange-300 border-orange-900"
                   : "bg-teal-950 text-teal-300 border-teal-900"
               }`}>
-                {(listing as any).listingType === "looking_for_room" ? "Needs Room" : "Needs Roommate"}
+                {listing.listingType === "looking_for_room" ? "Needs Room" : "Needs Roommate"}
               </span>
               <span
                 className={`badge text-sm ${

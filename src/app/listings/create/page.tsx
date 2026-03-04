@@ -3,38 +3,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { ChevronUp, ChevronDown, X, Lock, Home, Search } from "lucide-react";
-
-// Block definitions per hostel
-const MEN_BLOCKS = [
-  { code: "A",  name: "Albert Einstein" },
-  { code: "B",  name: "Block B" },
-  { code: "BX", name: "BX Block" },
-  { code: "C",  name: "Rabindranath Tagore" },
-  { code: "D",  name: "Nelson Mandela" },
-  { code: "DX", name: "Nelson Mandela (DX)" },
-  { code: "E",  name: "Sir CV Raman" },
-  { code: "F",  name: "Ramanujam" },
-  { code: "G",  name: "Socrates" },
-  { code: "H",  name: "John Kennedy" },
-  { code: "J",  name: "John Kennedy (J)" },
-  { code: "K",  name: "Dr S Radhakrishnan" },
-  { code: "L",  name: "Netaji SC Bose" },
-  { code: "M",  name: "Quaid-E-Millat" },
-  { code: "R",  name: "M Karunanidhi" },
-  { code: "T",  name: "Jagdish Chandra Bose" },
-];
-
-const LADIES_BLOCKS = [
-  { code: "A", name: "Block A" },
-  { code: "B", name: "Block B" },
-  { code: "C", name: "Block C" },
-  { code: "D", name: "Block D" },
-  { code: "E", name: "Block E" },
-  { code: "F", name: "Block F" },
-  { code: "H", name: "Block H" },
-  { code: "J", name: "Block J" },
-  { code: "S", name: "Block S" },
-];
+import { MEN_BLOCKS, LADIES_BLOCKS } from "@/lib/blocks";
 
 function genderToHostel(gender?: string | null): "Men's Hostel" | "Ladies Hostel" | null {
   if (gender === "Male") return "Men's Hostel";
@@ -45,7 +14,7 @@ function genderToHostel(gender?: string | null): "Men's Hostel" | "Ladies Hostel
 export default function CreateListingPage() {
   const router = useRouter();
   const { data: session } = useSession();
-  const userGender = (session?.user as any)?.gender as string | null | undefined;
+  const userGender = session?.user?.gender;
   const lockedHostel = genderToHostel(userGender);
 
   const [loading, setLoading] = useState(false);

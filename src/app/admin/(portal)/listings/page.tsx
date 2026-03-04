@@ -34,7 +34,7 @@ export default async function AdminListingsPage() {
     ownerCgpa: l.owner.cgpa,
     ownerCounsellingRank: l.owner.counsellingRank,
     createdAt: l.createdAt.toISOString(),
-    listingType: (l as any).listingType ?? "looking_for_roommate",
+    listingType: l.listingType ?? "looking_for_roommate",
   }));
 
   return (

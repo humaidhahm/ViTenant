@@ -24,7 +24,7 @@ function LoginContent() {
 
   useEffect(() => {
     if (status === "authenticated") {
-      const onboardingComplete = (session?.user as any)?.onboardingComplete;
+      const onboardingComplete = session?.user?.onboardingComplete;
       router.replace(onboardingComplete ? "/dashboard" : "/onboarding");
     }
   }, [status, session, router]);

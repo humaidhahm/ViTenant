@@ -23,9 +23,7 @@ export type DockProps = {
   items: DockItemData[];
   className?: string;
   distance?: number;
-  panelHeight?: number;
   baseItemSize?: number;
-  dockHeight?: number;
   magnification?: number;
   spring?: SpringOptions;
 };
@@ -108,8 +106,6 @@ export default function Dock({
   spring = { mass: 0.1, stiffness: 150, damping: 12 },
   magnification = 70,
   distance = 180,
-  panelHeight = 88,
-  dockHeight = 256,
   baseItemSize = 50,
 }: DockProps) {
   const mouseX = useMotionValue(Infinity);

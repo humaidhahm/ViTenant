@@ -58,7 +58,6 @@ export default async function ConversationPage({ params }: Props) {
       }))}
       otherAlias={other.alias}
       currentUserAlias={currentUserAlias}
-      currentUserId={userId}
       otherUserId={other.id}
     />
   );

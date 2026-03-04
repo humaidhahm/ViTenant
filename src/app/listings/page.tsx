@@ -12,26 +12,6 @@ export const metadata: Metadata = {
   description: "Find available rooms and roommates at VIT.",
 };
 
-interface ListingRow {
-  id: string;
-  title: string;
-  description: string | null;
-  roomConfiguration: string;
-  locationDescription: string | null;
-  bedsTotal: number;
-  bedsFilled: number;
-  availableFrom: Date;
-  createdAt: Date;
-  listingType: string | null;
-  owner: {
-    alias: string | null;
-    isNri: boolean;
-    cgpa: number | null;
-    counsellingRank: number | null;
-    yearOfStudy: number | null;
-  };
-}
-
 interface SearchParams {
   q?: string;
   sort?: string;   // "newest" | "beds"
@@ -103,9 +83,9 @@ export default async function ListingsPage({
   }
 
   if (kind === "lfr") {
-    andFilters.push({ listingType: "looking_for_room" } as any);
+    andFilters.push({ listingType: "looking_for_room" });
   } else if (kind === "lfrm") {
-    andFilters.push({ listingType: "looking_for_roommate" } as any);
+    andFilters.push({ listingType: "looking_for_roommate" });
   }
 
   if (Object.keys(ownerFilter).length > 0) {
@@ -133,10 +113,10 @@ export default async function ListingsPage({
         createdAt: true,
         listingType: true,
         owner: { select: { alias: true, isNri: true, cgpa: true, counsellingRank: true, yearOfStudy: true } },
-      } as any,
+      },
       orderBy:
         { createdAt: "desc" },
-    }) as unknown as Promise<ListingRow[]>,
+    }),
   ]);
 
   const currentUserIsNri = meRow?.isNri ?? false;

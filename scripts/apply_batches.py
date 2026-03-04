@@ -28,6 +28,7 @@ FEEDBACK_DONE_F  = os.path.join(SCRIPTS, "vit_feedback_done.json")
 DATASET          = os.path.join(SCRIPTS, "vit_dataset.csv")
 BATCH_DIR        = os.path.join(SCRIPTS, "batches")
 TRAIN            = os.path.join(SCRIPTS, "train_model.py")
+BUILD_SOURCES    = os.path.join(SCRIPTS, "build_sources.py")
 
 CSV_FIELDS = ["rank", "gender", "group", "beds", "ac", "block", "got_it", "tier", "url"]
 
@@ -312,6 +313,15 @@ else:
     if result.returncode == 0:
         print("Model retrained successfully.")
         retrain_ok = True
+        # Rebuild sources.json so RoomPredictor "show sources" stays in sync
+        print("Rebuilding sources.json …")
+        src_result = subprocess.run(
+            [sys.executable, BUILD_SOURCES],
+            capture_output=False,
+            text=True,
+        )
+        if src_result.returncode != 0:
+            print("Warning: build_sources.py failed — sources.json may be stale.")
     else:
         print("Retrain failed — check output above.")
 
@@ -326,10 +336,11 @@ if args.push:
         DONE_FILE    = DONE_F
         POSTS_FILE   = os.path.join(SCRIPTS, "vit_posts.json")
         PREDICTIONS  = os.path.join(ROOT, "public", "predictions.json")
+        SOURCES      = os.path.join(ROOT, "public", "sources.json")
         dt  = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
         msg = f"Manual pipeline: +{added_total} rows (Gemini + DB feedback)  [{dt}]"
         subprocess.run(["git", "-C", ROOT, "add",
-                        DATASET_CSV, PREDICTIONS,
+                        DATASET_CSV, PREDICTIONS, SOURCES,
                         DONE_FILE, POSTS_FILE,
                         FEEDBACK_DONE_F], check=True)
         subprocess.run(["git", "-C", ROOT, "commit", "-m", msg], check=True)

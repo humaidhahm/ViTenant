@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react";
 import { Home } from "lucide-react";
 import Stepper, { Step } from "@/components/Stepper";
 
-const YEARS = [
+const YEARS: { value: number; label: string; note?: string }[] = [
   { value: 1, label: "1st Year" },
   { value: 2, label: "2nd Year" },
   { value: 3, label: "3rd Year" },
@@ -124,8 +124,8 @@ export default function OnboardingPage() {
                   }`}
                 >
                   {y.label}
-                  {(y as { note?: string }).note && (
-                    <span className="text-[10px] font-normal opacity-60 leading-none mt-0.5">{(y as { note?: string }).note}</span>
+                  {y.note && (
+                    <span className="text-[10px] font-normal opacity-60 leading-none mt-0.5">{y.note}</span>
                   )}
                 </button>
               ))}

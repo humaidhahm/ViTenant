@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 const VALID_SIGNALS = ["too_high", "too_low", "correct"];
@@ -7,6 +9,10 @@ const VALID_GROUPS  = ["G1", "G2", "G3", "G4"];
 
 export async function POST(req: NextRequest) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     const { rank, gender, group, block, beds, ac, signal } = await req.json();
 
     if (!rank || !gender || !group || !block || beds == null || ac == null || !signal)

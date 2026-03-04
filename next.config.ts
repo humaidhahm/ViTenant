@@ -10,7 +10,6 @@ const nextConfig: NextConfig = {
       "motion/react",
       "gsap",
       "three",
-      "mathjs",
       "zod",
     ],
   },
@@ -28,6 +27,10 @@ const nextConfig: NextConfig = {
         { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
       ],
     },
+  ],
+  redirects: async () => [
+    { source: "/signup", destination: "/login", permanent: true },
+    { source: "/hostel-info", destination: "/counselling-info", permanent: true },
   ],
 };
 
