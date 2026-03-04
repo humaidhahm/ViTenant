@@ -14,7 +14,6 @@ import {
   Bug,
   LogOut,
   GraduationCap,
-  Building2,
   Wand2,
 } from "lucide-react";
 import Dock, { type DockItemData } from "@/components/Dock";
@@ -126,11 +125,6 @@ export function Navbar() {
       icon: <GraduationCap className="w-5 h-5 text-yellow-300" />,
       label: "2026 Counselling",
       onClick: () => router.push("/counselling-info"),
-    },
-    {
-      icon: <Building2 className="w-5 h-5 text-teal-400" />,
-      label: "Hostel Info",
-      onClick: () => router.push("/hostel-info"),
     },
   ];
 

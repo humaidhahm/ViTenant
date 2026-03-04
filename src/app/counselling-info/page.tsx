@@ -1,12 +1,41 @@
-import type { Metadata } from "next";
-import { Clock, AlertTriangle } from "lucide-react";
+"use client";
+import { useState } from "react";
+import {
+  Building2,
+  Bed,
+  Utensils,
+  Shirt,
+  Zap,
+  CheckCircle2,
+  XCircle,
+  Users,
+  Info,
+  IndianRupee,
+  DollarSign,
+  AlertTriangle,
+} from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "2026 Counselling Info — ViTenant",
-  description: "Blockwise STR details for VIT Vellore Men's Hostel — helpful for 2026-27 hostel counselling seat allocation.",
+// ─── Types ──────────────────────────────────────────────────────────────────────
+
+type BedOption = {
+  beds: number;
+  priceINR: { veg: number | null; nonVeg: number | null; special: number | null };
+  priceUSD?: { veg: number | null; nonVeg: number | null; special: number | null };
+};
+type HostelBlock = {
+  code: string;
+  fullName: string;
+  gender: "men" | "ladies";
+  acType: "AC" | "Non-AC" | "AC & Non-AC";
+  bedTypes: number[];
+  bunker: "Bunker" | "Non-Bunker" | "Both";
+  chotaDhobi: boolean;
+  mess: string | null;
+  note?: string;
+  pricing?: BedOption[];
 };
 
-const blocks = [
+const MH_STR = [
   {
     sno: 1, block: "A", name: "Albert Einstein Block",
     beds1ac: null, beds1nac: null,
@@ -199,237 +228,545 @@ const blocks = [
   },
 ];
 
-function Cell({ value }: { value: number | null }) {
-  if (value === null) return <td className="border border-slate-700 px-2 py-1.5 text-center text-slate-600 text-xs">—</td>;
+// ─── Block detail + pricing data ───────────────────────────────────────────────
+
+const BLOCKS: HostelBlock[] = [
+  // ── Men's ──
+  { code: "A",  fullName: "Albert Einstein Block",            gender: "men", acType: "AC",          bedTypes: [2, 3],       bunker: "Bunker",     chotaDhobi: false, mess: null },
+  { code: "B",  fullName: "Swami Vivekananda Block",          gender: "men", acType: "AC & Non-AC", bedTypes: [3],          bunker: "Bunker",     chotaDhobi: false, mess: null },
+  { code: "BX", fullName: "Swami Vivekananda Block (Annex)",  gender: "men", acType: "AC & Non-AC", bedTypes: [4, 6],       bunker: "Bunker",     chotaDhobi: false, mess: null },
+  { code: "C",  fullName: "Rabindranath Tagore Block",        gender: "men", acType: "Non-AC",      bedTypes: [2, 4],       bunker: "Bunker",     chotaDhobi: true,  mess: "SELVIS CATERING PVT. LTD. (Non-Veg & Special)",
+    pricing: [
+      { beds: 2, priceINR: { veg: 131100, nonVeg: 140600, special: 152500 } },
+      { beds: 4, priceINR: { veg: 117500, nonVeg: 127000, special: 138900 } },
+    ],
+  },
+  { code: "D",  fullName: "Nelson Mandela Block",             gender: "men", acType: "AC & Non-AC", bedTypes: [3, 4],       bunker: "Bunker",     chotaDhobi: false, mess: null },
+  { code: "DX", fullName: "Nelson Mandela Block (Annex)",     gender: "men", acType: "AC & Non-AC", bedTypes: [3, 4],       bunker: "Bunker",     chotaDhobi: false, mess: null,
+    pricing: [
+      { beds: 3, priceINR: { veg: 158200, nonVeg: 167700, special: 179600 } },
+      { beds: 4, priceINR: { veg: 145300, nonVeg: 154800, special: 166700 } },
+    ],
+  },
+  { code: "E",  fullName: "Sir C.V. Raman Block",             gender: "men", acType: "Non-AC",      bedTypes: [2],          bunker: "Non-Bunker", chotaDhobi: true,  mess: null,
+    note: "No in-block mess — students assigned to nearby blocks.",
+    pricing: [
+      { beds: 2, priceINR: { veg: 131100, nonVeg: 140600, special: 152500 } },
+    ],
+  },
+  { code: "F",  fullName: "Ramanujam Block",                  gender: "men", acType: "AC",          bedTypes: [2, 4, 6],    bunker: "Bunker",     chotaDhobi: true,  mess: "GRACE CATERERS (Veg & Special) + ANNAI ARAVINDHAR CATERERS (Non-Veg)",
+    pricing: [
+      { beds: 2, priceINR: { veg: 165000, nonVeg: 174500, special: 186400 } },
+      { beds: 4, priceINR: { veg: 145300, nonVeg: 154800, special: 166700 } },
+      { beds: 6, priceINR: { veg: 136800, nonVeg: 146300, special: 158200 } },
+    ],
+  },
+  { code: "G",  fullName: "Socrates Block",                   gender: "men", acType: "AC & Non-AC", bedTypes: [1, 4],       bunker: "Bunker",     chotaDhobi: true,  mess: "RSM CATERERS (Veg & Special)",
+    pricing: [
+      { beds: 1, priceINR: { veg: 198900, nonVeg: 208400, special: 220300 } },
+      { beds: 4, priceINR: { veg: 145300, nonVeg: 154800, special: 166700 } },
+    ],
+  },
+  { code: "H",  fullName: "John F. Kennedy Block",            gender: "men", acType: "AC & Non-AC", bedTypes: [1, 3, 6],    bunker: "Non-Bunker", chotaDhobi: false, mess: null,
+    pricing: [
+      { beds: 1, priceINR: { veg: 198900, nonVeg: 208400, special: 220300 } },
+      { beds: 3, priceINR: { veg: 158200, nonVeg: 167700, special: 179600 } },
+      { beds: 6, priceINR: { veg: 136800, nonVeg: 146300, special: 158200 } },
+    ],
+  },
+  { code: "J",  fullName: "John F. Kennedy Block (J Wing)",   gender: "men", acType: "AC",          bedTypes: [2, 3],       bunker: "Non-Bunker", chotaDhobi: false, mess: null },
+  { code: "K",  fullName: "Dr. Sarvepalli Radhakrishnan Block", gender: "men", acType: "AC",        bedTypes: [4, 6],       bunker: "Bunker",     chotaDhobi: false, mess: "ZENITH MESS (Veg, Non-Veg & Special)",
+    pricing: [
+      { beds: 4, priceINR: { veg: 145300, nonVeg: 154800, special: 166700 } },
+      { beds: 6, priceINR: { veg: 136800, nonVeg: 146300, special: 158200 } },
+    ],
+  },
+  { code: "L",  fullName: "Netaji Subhas Chandra Bose Block", gender: "men", acType: "AC",          bedTypes: [2, 3, 4, 6], bunker: "Non-Bunker", chotaDhobi: true,  mess: "SHREE RAJA RAJESHWARI CATERING (Veg, Non-Veg & Special)",
+    pricing: [
+      { beds: 2, priceINR: { veg: 165000, nonVeg: 174500, special: 186400 } },
+      { beds: 3, priceINR: { veg: 158200, nonVeg: 167700, special: 179600 } },
+      { beds: 4, priceINR: { veg: 145300, nonVeg: 154800, special: 166700 } },
+      { beds: 6, priceINR: { veg: 136800, nonVeg: 146300, special: 158200 } },
+    ],
+  },
+  { code: "M",  fullName: "Quaid-E-Millat Muhammad Ismail Block", gender: "men", acType: "AC",     bedTypes: [2, 3, 6],    bunker: "Both",       chotaDhobi: true,  mess: "DARLING Mess (located in P Block)",
+    pricing: [
+      { beds: 2, priceINR: { veg: 165000, nonVeg: 174500, special: 186400 } },
+      { beds: 3, priceINR: { veg: 158200, nonVeg: 167700, special: 179600 } },
+      { beds: 6, priceINR: { veg: 136800, nonVeg: 146300, special: 158200 } },
+    ],
+  },
+  { code: "R",  fullName: "Muthamizh Arignar Kalaignar M. Karunanidhi Block", gender: "men", acType: "AC", bedTypes: [2, 3, 4], bunker: "Non-Bunker", chotaDhobi: false, mess: "FUSION FOODS CATERING PVT. LTD. (Special Mess)",
+    note: "Premium block — higher pricing than standard AC blocks.",
+    pricing: [
+      { beds: 2, priceINR: { veg: 223600, nonVeg: 233100, special: 245000 } },
+      { beds: 3, priceINR: { veg: 210300, nonVeg: 219800, special: 231700 } },
+      { beds: 4, priceINR: { veg: 199900, nonVeg: 209400, special: 221300 } },
+    ],
+  },
+  { code: "T",  fullName: "Jagdish Chandra Bose Block",       gender: "men", acType: "AC",          bedTypes: [2, 3, 4],    bunker: "Non-Bunker", chotaDhobi: true,  mess: "GRACE-P CATERERS (Veg) + GRACE NON-VEG CATERERS (Non-Veg) + GRACE-SPECIAL CATERERS (Special)",
+    pricing: [
+      { beds: 2, priceINR: { veg: 165000, nonVeg: 174500, special: 186400 } },
+      { beds: 3, priceINR: { veg: 158200, nonVeg: 167700, special: 179600 } },
+      { beds: 4, priceINR: { veg: 145300, nonVeg: 154800, special: 166700 } },
+    ],
+  },
+  { code: "S",  fullName: "S Block (Men's)",                  gender: "men", acType: "AC",          bedTypes: [2, 3, 4],    bunker: "Non-Bunker", chotaDhobi: true,  mess: null,
+    pricing: [
+      { beds: 2, priceINR: { veg: 165000, nonVeg: 174500, special: 186400 } },
+      { beds: 3, priceINR: { veg: 158200, nonVeg: 167700, special: 179600 } },
+      { beds: 4, priceINR: { veg: 145300, nonVeg: 154800, special: 166700 } },
+    ],
+  },
+  // ── Ladies' — fees from official 2026-27 LH fee sheet ──
+  { code: "A",  fullName: "A Block (Ladies)", gender: "ladies", acType: "AC", bedTypes: [2, 4, 6], bunker: "Non-Bunker", chotaDhobi: true, mess: null,
+    pricing: [
+      { beds: 2, priceINR: { veg: 177500, nonVeg: 187700, special: 200400 }, priceUSD: { veg: 2330, nonVeg: 2450, special: 2590 } },
+      { beds: 4, priceINR: { veg: 156300, nonVeg: 166500, special: 179200 }, priceUSD: { veg: 2030, nonVeg: 2150, special: 2290 } },
+      { beds: 6, priceINR: { veg: 147100, nonVeg: 157300, special: 170000 }, priceUSD: { veg: 1890, nonVeg: 2010, special: 2150 } },
+    ],
+  },
+  { code: "B",  fullName: "B Block (Ladies)", gender: "ladies", acType: "AC", bedTypes: [2, 4, 6], bunker: "Non-Bunker", chotaDhobi: true, mess: null,
+    pricing: [
+      { beds: 2, priceINR: { veg: 177500, nonVeg: 187700, special: 200400 }, priceUSD: { veg: 2330, nonVeg: 2450, special: 2590 } },
+      { beds: 4, priceINR: { veg: 156300, nonVeg: 166500, special: 179200 }, priceUSD: { veg: 2030, nonVeg: 2150, special: 2290 } },
+      { beds: 6, priceINR: { veg: 147100, nonVeg: 157300, special: 170000 }, priceUSD: { veg: 1890, nonVeg: 2010, special: 2150 } },
+    ],
+  },
+  { code: "C",  fullName: "C Block (Ladies)", gender: "ladies", acType: "AC", bedTypes: [2, 4, 6], bunker: "Non-Bunker", chotaDhobi: true, mess: null,
+    pricing: [
+      { beds: 2, priceINR: { veg: 177500, nonVeg: 187700, special: 200400 }, priceUSD: { veg: 2330, nonVeg: 2450, special: 2590 } },
+      { beds: 4, priceINR: { veg: 156300, nonVeg: 166500, special: 179200 }, priceUSD: { veg: 2030, nonVeg: 2150, special: 2290 } },
+      { beds: 6, priceINR: { veg: 147100, nonVeg: 157300, special: 170000 }, priceUSD: { veg: 1890, nonVeg: 2010, special: 2150 } },
+    ],
+  },
+  { code: "D",  fullName: "D Block (Ladies)", gender: "ladies", acType: "AC", bedTypes: [2, 4, 6], bunker: "Non-Bunker", chotaDhobi: true, mess: null,
+    pricing: [
+      { beds: 2, priceINR: { veg: 177500, nonVeg: 187700, special: 200400 }, priceUSD: { veg: 2330, nonVeg: 2450, special: 2590 } },
+      { beds: 4, priceINR: { veg: 156300, nonVeg: 166500, special: 179200 }, priceUSD: { veg: 2030, nonVeg: 2150, special: 2290 } },
+      { beds: 6, priceINR: { veg: 147100, nonVeg: 157300, special: 170000 }, priceUSD: { veg: 1890, nonVeg: 2010, special: 2150 } },
+    ],
+  },
+  { code: "E",  fullName: "E Block (Ladies)", gender: "ladies", acType: "AC", bedTypes: [2, 4, 6], bunker: "Non-Bunker", chotaDhobi: true, mess: null,
+    pricing: [
+      { beds: 2, priceINR: { veg: 177500, nonVeg: 187700, special: 200400 }, priceUSD: { veg: 2330, nonVeg: 2450, special: 2590 } },
+      { beds: 4, priceINR: { veg: 156300, nonVeg: 166500, special: 179200 }, priceUSD: { veg: 2030, nonVeg: 2150, special: 2290 } },
+      { beds: 6, priceINR: { veg: 147100, nonVeg: 157300, special: 170000 }, priceUSD: { veg: 1890, nonVeg: 2010, special: 2150 } },
+    ],
+  },
+  { code: "F",  fullName: "F Block (Ladies)", gender: "ladies", acType: "AC", bedTypes: [2, 4, 6], bunker: "Non-Bunker", chotaDhobi: true, mess: null,
+    pricing: [
+      { beds: 2, priceINR: { veg: 177500, nonVeg: 187700, special: 200400 }, priceUSD: { veg: 2330, nonVeg: 2450, special: 2590 } },
+      { beds: 4, priceINR: { veg: 156300, nonVeg: 166500, special: 179200 }, priceUSD: { veg: 2030, nonVeg: 2150, special: 2290 } },
+      { beds: 6, priceINR: { veg: 147100, nonVeg: 157300, special: 170000 }, priceUSD: { veg: 1890, nonVeg: 2010, special: 2150 } },
+    ],
+  },
+  { code: "H",  fullName: "H Block (Ladies)", gender: "ladies", acType: "AC", bedTypes: [2, 4, 6], bunker: "Non-Bunker", chotaDhobi: true, mess: null,
+    pricing: [
+      { beds: 2, priceINR: { veg: 177500, nonVeg: 187700, special: 200400 }, priceUSD: { veg: 2330, nonVeg: 2450, special: 2590 } },
+      { beds: 4, priceINR: { veg: 156300, nonVeg: 166500, special: 179200 }, priceUSD: { veg: 2030, nonVeg: 2150, special: 2290 } },
+      { beds: 6, priceINR: { veg: 147100, nonVeg: 157300, special: 170000 }, priceUSD: { veg: 1890, nonVeg: 2010, special: 2150 } },
+    ],
+  },
+  { code: "J",  fullName: "J Block (Ladies)", gender: "ladies", acType: "AC", bedTypes: [2, 4, 6], bunker: "Non-Bunker", chotaDhobi: true, mess: null,
+    pricing: [
+      { beds: 2, priceINR: { veg: 177500, nonVeg: 187700, special: 200400 }, priceUSD: { veg: 2330, nonVeg: 2450, special: 2590 } },
+      { beds: 4, priceINR: { veg: 156300, nonVeg: 166500, special: 179200 }, priceUSD: { veg: 2030, nonVeg: 2150, special: 2290 } },
+      { beds: 6, priceINR: { veg: 147100, nonVeg: 157300, special: 170000 }, priceUSD: { veg: 1890, nonVeg: 2010, special: 2150 } },
+    ],
+  },
+  { code: "S",  fullName: "Abdul Kalam Block (S Block Deluxe)", gender: "ladies", acType: "AC", bedTypes: [2, 3, 4, 6], bunker: "Non-Bunker", chotaDhobi: true, mess: null,
+    note: "Deluxe block — higher pricing than standard AC ladies blocks.",
+    pricing: [
+      { beds: 2, priceINR: { veg: 211900, nonVeg: 222100, special: 234800 }, priceUSD: { veg: 2830, nonVeg: 2950, special: 3090 } },
+      { beds: 3, priceINR: { veg: 196600, nonVeg: 206800, special: 219500 }, priceUSD: { veg: 2610, nonVeg: 2730, special: 2870 } },
+      { beds: 4, priceINR: { veg: 180000, nonVeg: 190200, special: 202900 }, priceUSD: { veg: 2370, nonVeg: 2490, special: 2630 } },
+      { beds: 6, priceINR: { veg: 168300, nonVeg: 178500, special: 191200 }, priceUSD: { veg: 2200, nonVeg: 2320, special: 2460 } },
+    ],
+  },
+];
+
+// ─── Helpers ────────────────────────────────────────────────────────────────────
+
+function fmt(n: number | null) {
+  if (n == null) return "N/A";
+  return "₹" + n.toLocaleString("en-IN");
+}
+function fmtUSD(n: number | null) {
+  if (n == null) return "N/A";
+  return "$" + n.toLocaleString("en-US");
+}
+
+function ACBadge({ type }: { type: HostelBlock["acType"] }) {
+  if (type === "AC")
+    return <span className="bg-blue-900/50 border border-blue-700/50 text-blue-300 text-[9px] font-bold px-1.5 py-0.5 rounded">AC</span>;
+  if (type === "Non-AC")
+    return <span className="bg-slate-700/50 border border-slate-600 text-slate-300 text-[9px] font-bold px-1.5 py-0.5 rounded">Non-AC</span>;
+  return (
+    <span className="flex gap-1">
+      <span className="bg-blue-900/50 border border-blue-700/50 text-blue-300 text-[9px] font-bold px-1.5 py-0.5 rounded">AC</span>
+      <span className="bg-slate-700/50 border border-slate-600 text-slate-300 text-[9px] font-bold px-1.5 py-0.5 rounded">Non-AC</span>
+    </span>
+  );
+}
+
+function STRCell({ value }: { value: number | null }) {
+  if (value === null)
+    return <td className="border border-slate-700 px-2 py-1.5 text-center text-slate-600 text-xs">—</td>;
   return <td className="border border-slate-700 px-2 py-1.5 text-center text-slate-200 text-xs font-medium">{value}</td>;
 }
 
-function GeneralInfo() {
+function BlockCard({ block }: { block: HostelBlock }) {
+  const [showPricing, setShowPricing] = useState(false);
+  const [currency, setCurrency] = useState<"INR" | "USD">("INR");
+  const hasUSD = block.pricing?.some(p => p.priceUSD);
+
   return (
-    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-
-      {/* Key Dates */}
-      <div className="card border-blue-900/50 bg-blue-950/10 sm:col-span-2">
-        <h4 className="text-xs font-bold text-blue-300 mb-2">Key Dates</h4>
-        <div className="space-y-1.5">
-          <div className="flex gap-2 text-xs"><span className="text-blue-400 font-bold shrink-0 w-20">May 4</span><span className="text-slate-300">Fee payment opens on VTOP at 2:30 PM</span></div>
-          <div className="flex gap-2 text-xs"><span className="text-pink-400 font-bold shrink-0 w-20">May 9</span><span className="text-slate-300">Deadline to select preferred mess</span></div>
-          <div className="flex gap-2 text-xs"><span className="text-yellow-400 font-bold shrink-0 w-20">Jul 3</span><span className="text-slate-300">Deadline to pay fees &amp; generate receipt</span></div>
+    <div className="bg-slate-900/80 border border-slate-700/60 rounded-xl p-4 flex flex-col gap-3 hover:border-slate-600 transition-colors">
+      <div className="flex items-start gap-3">
+        <div className="shrink-0 w-11 h-11 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center">
+          <span className="text-white font-bold text-sm">{block.code}</span>
         </div>
-        <p className="text-[10px] text-slate-500 mt-2">Hostel-specific counselling dates are in each section below.</p>
-      </div>
-
-      {/* NCGPA */}
-      <div className="card border-fuchsia-900/50 bg-fuchsia-950/10 sm:col-span-2">
-        <h4 className="text-xs font-bold text-fuchsia-300 mb-1.5">NCGPA Ranking</h4>
-        <p className="text-[10px] text-slate-400 mb-2">Rooms are allotted purely by Normalised CGPA rank.</p>
-        <div className="bg-slate-800 rounded-lg px-3 py-2 text-center">
-          <span className="text-xs font-mono font-bold text-white">NCGPA = CGPA × (GROUP TOPPER / BRANCH TOPPER)</span>
+        <div className="flex-1 min-w-0">
+          <p className="text-white font-semibold text-sm leading-tight">{block.fullName}</p>
+          <p className="text-slate-500 text-[10px] mt-0.5">{block.code} Block</p>
         </div>
+        <ACBadge type={block.acType} />
       </div>
-
-      {/* Allotment Groups */}
-      <div className="card border-slate-700 sm:col-span-2">
-        <h4 className="text-xs font-bold text-slate-200 mb-2">Your Allotment Group</h4>
-        <div className="grid grid-cols-2 gap-1.5">
-          {[
-            { group: "G1", color: "text-blue-400 border-blue-800/60 bg-blue-950/20", desc: "III yr B.Tech/B.Des/M.Tech(Int) · II yr BBA/BCA/B.Com/B.Sc · III yr B.Arch" },
-            { group: "G2", color: "text-teal-400 border-teal-800/60 bg-teal-950/20", desc: "II yr B.Tech/B.Arch/B.Sc(Agri)/B.Des/M.Tech(Int)/M.Sc(Int)" },
-            { group: "G3", color: "text-fuchsia-400 border-fuchsia-800/60 bg-fuchsia-950/20", desc: "I yr B.Tech/BBA/BCA/B.Com/B.Sc/B.Arch/B.Des/M.Tech(Int)/M.Sc(Int)" },
-            { group: "G4", color: "text-orange-400 border-orange-800/60 bg-orange-950/20", desc: "I yr MBA/M.Arch/M.Des/MSc/MSW · IV yr M.Tech(Int)/M.Sc(Int)" },
-          ].map((g) => (
-            <div key={g.group} className={`rounded-lg border p-2 min-w-0 overflow-hidden ${g.color}`}>
-              <p className="font-bold text-xs mb-0.5">Group {g.group}</p>
-              <p className="text-[10px] text-slate-400 leading-relaxed break-words">{g.desc}</p>
+      <div className="flex flex-wrap gap-1.5">
+        {block.bedTypes.map(b => (
+          <span key={b} className="flex items-center gap-1 bg-slate-800/70 border border-slate-700/50 rounded px-2 py-0.5 text-[10px] text-slate-300">
+            <Bed className="w-2.5 h-2.5 text-slate-400" />{b}-bed
+          </span>
+        ))}
+        <span className="flex items-center gap-1 bg-slate-800/70 border border-slate-700/50 rounded px-2 py-0.5 text-[10px] text-slate-300">
+          <Zap className="w-2.5 h-2.5 text-yellow-400" />{block.bunker}
+        </span>
+      </div>
+      <div className="flex gap-3 text-[10px]">
+        <span className={`flex items-center gap-1 ${block.chotaDhobi ? "text-emerald-400" : "text-slate-500"}`}>
+          {block.chotaDhobi ? <CheckCircle2 className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
+          Chota Dhobi
+        </span>
+        <span className={`flex items-center gap-1 ${block.mess ? "text-orange-400" : "text-slate-500"}`}>
+          {block.mess ? <CheckCircle2 className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
+          In-block Mess
+        </span>
+      </div>
+      {block.mess && (
+        <div className="flex items-start gap-1.5 text-[10px] text-orange-300/80 bg-orange-950/20 border border-orange-900/30 rounded-lg px-2.5 py-2">
+          <Utensils className="w-3 h-3 shrink-0 mt-0.5 text-orange-400" />
+          {block.mess}
+        </div>
+      )}
+      {block.note && (
+        <div className="flex items-start gap-1.5 text-[10px] text-slate-400 bg-slate-800/40 border border-slate-700/40 rounded-lg px-2.5 py-2">
+          <Info className="w-3 h-3 shrink-0 mt-0.5 text-slate-500" />
+          {block.note}
+        </div>
+      )}
+      {block.pricing && block.pricing.length > 0 && (
+        <div>
+          <button
+            onClick={() => setShowPricing(p => !p)}
+            className="w-full flex items-center justify-between text-[10px] text-slate-400 hover:text-slate-200 bg-slate-800/40 border border-slate-700/40 rounded-lg px-2.5 py-1.5 transition-colors"
+          >
+            <span className="flex items-center gap-1.5"><IndianRupee className="w-3 h-3" />Fees 2026-27</span>
+            <span className="text-slate-600">{showPricing ? "▲ hide" : "▼ show"}</span>
+          </button>
+          {showPricing && (
+            <div className="mt-1.5 rounded-lg overflow-hidden border border-slate-700/40 text-[10px]">
+              {hasUSD && (
+                <div className="flex items-center gap-1 bg-slate-800/50 px-2.5 py-1 border-b border-slate-700/40">
+                  <button
+                    onClick={() => setCurrency("INR")}
+                    className={`flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-semibold transition-colors ${currency === "INR" ? "bg-blue-700 text-white" : "text-slate-500 hover:text-slate-300"}`}
+                  >
+                    <IndianRupee className="w-2.5 h-2.5" />INR
+                  </button>
+                  <button
+                    onClick={() => setCurrency("USD")}
+                    className={`flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-semibold transition-colors ${currency === "USD" ? "bg-green-700 text-white" : "text-slate-500 hover:text-slate-300"}`}
+                  >
+                    <DollarSign className="w-2.5 h-2.5" />USD (NRI)
+                  </button>
+                </div>
+              )}
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-slate-800/70 text-slate-400">
+                    <th className="text-left px-2.5 py-1.5 font-medium">Beds</th>
+                    <th className="text-right px-2 py-1.5 font-medium">Veg</th>
+                    <th className="text-right px-2 py-1.5 font-medium">Non-Veg</th>
+                    <th className="text-right px-2.5 py-1.5 font-medium">Special</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {block.pricing.map((p, i) => (
+                    <tr key={i} className="border-t border-slate-700/40 hover:bg-slate-800/30">
+                      <td className="px-2.5 py-1.5 text-slate-300 font-semibold">{p.beds}-bed</td>
+                      {currency === "INR" ? (
+                        <>
+                          <td className="px-2 py-1.5 text-right text-slate-300">{fmt(p.priceINR.veg)}</td>
+                          <td className="px-2 py-1.5 text-right text-slate-300">{fmt(p.priceINR.nonVeg)}</td>
+                          <td className="px-2.5 py-1.5 text-right text-slate-300">{fmt(p.priceINR.special)}</td>
+                        </>
+                      ) : (
+                        <>
+                          <td className="px-2 py-1.5 text-right text-slate-300">{p.priceUSD ? fmtUSD(p.priceUSD.veg) : "N/A"}</td>
+                          <td className="px-2 py-1.5 text-right text-slate-300">{p.priceUSD ? fmtUSD(p.priceUSD.nonVeg) : "N/A"}</td>
+                          <td className="px-2.5 py-1.5 text-right text-slate-300">{p.priceUSD ? fmtUSD(p.priceUSD.special) : "N/A"}</td>
+                        </>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          ))}
+          )}
         </div>
-        <p className="text-[10px] text-slate-500 mt-2">G2 can pick G1 rooms; G3 can pick G1 &amp; G2; G1 &amp; G4 within own group only.</p>
-      </div>
-
-      {/* Key Rules */}
-      <div className="card border-amber-900/50 bg-amber-950/10 sm:col-span-2">
-        <h4 className="text-xs font-bold text-amber-300 mb-2">Rules to Remember</h4>
-        <ul className="space-y-1.5 text-[10px] text-slate-400">
-          <li className="flex gap-1.5 items-start"><AlertTriangle className="w-3 h-3 text-red-400 shrink-0 mt-0.5" /><span className="text-red-300 font-semibold">Room selection is final — no changes after counselling</span></li>
-          <li className="flex gap-1.5"><span className="text-amber-500 shrink-0">•</span>Bring your ID card + ID cards of all chosen roommates</li>
-          <li className="flex gap-1.5"><span className="text-amber-500 shrink-0">•</span>Only the top-ranked student from a group enters the CS Hall</li>
-          <li className="flex gap-1.5"><span className="text-amber-500 shrink-0">•</span>Check your NCGPA rank &amp; slot time on the portal the day before</li>
-          <li className="flex gap-1.5"><span className="text-amber-500 shrink-0">•</span>Don&apos;t skip counselling without prior warden permission</li>
-          <li className="flex gap-1.5"><span className="text-blue-500 shrink-0">•</span>Final yr students on external internship can apply for a fee refund</li>
-        </ul>
-      </div>
-
+      )}
     </div>
   );
 }
 
+// ─── Page ────────────────────────────────────────────────────────────────────────
+
 export default function CounsellingInfoPage() {
+  const [tab, setTab] = useState<"men" | "ladies">("men");
+  const [search, setSearch] = useState("");
+
+  const filteredBlocks = BLOCKS.filter(b => {
+    if (b.gender !== tab) return false;
+    const q = search.toLowerCase();
+    return (
+      b.code.toLowerCase().includes(q) ||
+      b.fullName.toLowerCase().includes(q) ||
+      (b.mess ?? "").toLowerCase().includes(q)
+    );
+  });
+
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 py-6">
+
       {/* Header */}
       <div className="mb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold text-white">2026 Counselling Info</h1>
-        <p className="text-slate-400 mt-1 text-sm">
-          VIT Vellore hostel allotment info for the 2026–27 academic year.
+        <div className="flex items-center gap-3 mb-1">
+          <Building2 className="w-7 h-7 text-teal-400" />
+          <h1 className="text-2xl sm:text-3xl font-bold text-white">2026 Hostel Counselling</h1>
+        </div>
+        <p className="text-slate-400 text-sm">
+          Schedules, seat availability, block details and fees for VIT Vellore 2026-27.
         </p>
       </div>
 
-      {/* ── Common General Info ── */}
-      <section className="mb-8">
-        <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
-          <span className="w-4 h-px bg-slate-600" />General Info — Applies to Both Hostels<span className="flex-1 h-px bg-slate-800" />
-        </h2>
-        <GeneralInfo />
-      </section>
-
-      {/* ── Divider ── */}
-      <div className="flex items-center gap-3 mb-6">
-        <div className="flex-1 h-px bg-slate-700" />
-        <span className="text-xs text-slate-500 uppercase tracking-widest">Rooms Available</span>
-        <div className="flex-1 h-px bg-slate-700" />
+      {/* Tabs */}
+      <div className="flex gap-1 bg-slate-900 border border-slate-700 rounded-xl p-1 w-fit mb-6">
+        <button
+          onClick={() => { setTab("men"); setSearch(""); }}
+          className={`flex items-center gap-1.5 px-5 py-2 rounded-lg text-sm font-semibold transition-colors ${tab === "men" ? "bg-blue-600 text-white" : "text-slate-400 hover:text-white"}`}
+        >
+          <Users className="w-4 h-4" />Men&apos;s Hostel
+        </button>
+        <button
+          onClick={() => { setTab("ladies"); setSearch(""); }}
+          className={`flex items-center gap-1.5 px-5 py-2 rounded-lg text-sm font-semibold transition-colors ${tab === "ladies" ? "bg-pink-600 text-white" : "text-slate-400 hover:text-white"}`}
+        >
+          <Users className="w-4 h-4" />Ladies&apos; Hostel
+        </button>
       </div>
 
-      {/* ── Side-by-side hostel columns ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* ─── MEN'S TAB ─────────────────────────────────────────────── */}
+      {tab === "men" && (
+        <div className="space-y-6">
 
-        {/* Men's Hostel */}
-        <div>
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-1 h-6 rounded-full bg-blue-500" />
-            <h2 className="text-lg font-bold text-white">Men&apos;s Hostel</h2>
-            <span className="text-xs text-slate-500 ml-auto">22,011 seats · 19 blocks</span>
-          </div>
-          <div className="card border-blue-900/50 bg-blue-950/10 mb-4">
-            <h4 className="text-xs font-bold text-blue-300 mb-2">Counselling Schedule — Anna Auditorium &amp; CS Hall</h4>
+          {/* Schedule */}
+          <div className="card border-blue-900/50 bg-blue-950/10">
+            <h3 className="text-xs font-bold text-blue-300 mb-2">Counselling Schedule — Anna Auditorium &amp; CS Hall</h3>
             <div className="space-y-1">
               <div className="flex gap-2 text-xs"><span className="text-orange-400 font-bold shrink-0 w-24">Mar 6, 2026</span><span className="text-slate-300">NRI &amp; Foreign category students</span></div>
-              <div className="flex gap-2 text-xs"><span className="text-emerald-400 font-bold shrink-0 w-24">Mar 7–8, 2026</span><span className="text-slate-300">Indian category (GP1, GP2, GP3) students</span></div>
+              <div className="flex gap-2 text-xs"><span className="text-emerald-400 font-bold shrink-0 w-24">Mar 7–8, 2026</span><span className="text-slate-300">Indian category — GP1, GP2, GP3 students</span></div>
             </div>
             <p className="text-xs text-slate-500 mt-2">Senior blocks: <span className="font-mono text-slate-400">A B BX C D DX E F G H J K L M T R</span></p>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
-            <div className="card text-center py-2">
-              <p className="text-xl font-bold text-blue-400">19</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">Blocks</p>
-            </div>
-            <div className="card text-center py-2">
-              <p className="text-xl font-bold text-emerald-400">22,011</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">Total Seats</p>
-            </div>
-            <div className="card text-center py-2">
-              <p className="text-sm font-bold text-fuchsia-400">AC &amp; NAC</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">Room Types</p>
-            </div>
-            <div className="card text-center py-2">
-              <p className="text-xl font-bold text-yellow-400">1–8</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">Bed Options</p>
-            </div>
-          </div>
-          <div className="overflow-x-auto rounded-xl border border-slate-700">
-            <table className="w-full border-collapse text-sm min-w-[700px]">
-              <thead>
-                <tr className="bg-slate-800">
-                  <th rowSpan={2} className="border border-slate-700 px-2 py-2 text-center text-slate-300 font-semibold text-xs">#</th>
-                  <th rowSpan={2} className="border border-slate-700 px-2 py-2 text-center text-slate-300 font-semibold text-xs">Block</th>
-                  <th rowSpan={2} className="border border-slate-700 px-2 py-2 text-left text-slate-300 font-semibold text-xs">Building</th>
-                  <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-blue-300 font-semibold text-xs bg-blue-950/40">1B</th>
-                  <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-teal-300 font-semibold text-xs bg-teal-950/40">2B</th>
-                  <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-fuchsia-300 font-semibold text-xs bg-fuchsia-950/40">3B</th>
-                  <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-orange-300 font-semibold text-xs bg-orange-950/40">4B</th>
-                  <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-yellow-300 font-semibold text-xs bg-yellow-950/40">6B</th>
-                  <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-pink-300 font-semibold text-xs bg-pink-950/40">8B</th>
-                  <th rowSpan={2} className="border border-slate-700 px-2 py-2 text-center text-emerald-300 font-semibold text-xs">Total</th>
-                </tr>
-                <tr className="bg-slate-800/70">
-                  <th className="border border-slate-700 px-1 py-1 text-center text-blue-400 font-medium text-[10px] bg-blue-950/20">AC</th>
-                  <th className="border border-slate-700 px-1 py-1 text-center text-blue-400 font-medium text-[10px] bg-blue-950/20">NAC</th>
-                  <th className="border border-slate-700 px-1 py-1 text-center text-teal-400 font-medium text-[10px] bg-teal-950/20">AC</th>
-                  <th className="border border-slate-700 px-1 py-1 text-center text-teal-400 font-medium text-[10px] bg-teal-950/20">NAC</th>
-                  <th className="border border-slate-700 px-1 py-1 text-center text-fuchsia-400 font-medium text-[10px] bg-fuchsia-950/20">AC</th>
-                  <th className="border border-slate-700 px-1 py-1 text-center text-fuchsia-400 font-medium text-[10px] bg-fuchsia-950/20">NAC</th>
-                  <th className="border border-slate-700 px-1 py-1 text-center text-orange-400 font-medium text-[10px] bg-orange-950/20">AC</th>
-                  <th className="border border-slate-700 px-1 py-1 text-center text-orange-400 font-medium text-[10px] bg-orange-950/20">NAC</th>
-                  <th className="border border-slate-700 px-1 py-1 text-center text-yellow-400 font-medium text-[10px] bg-yellow-950/20">AC</th>
-                  <th className="border border-slate-700 px-1 py-1 text-center text-yellow-400 font-medium text-[10px] bg-yellow-950/20">NAC</th>
-                  <th className="border border-slate-700 px-1 py-1 text-center text-pink-400 font-medium text-[10px] bg-pink-950/20">AC</th>
-                  <th className="border border-slate-700 px-1 py-1 text-center text-pink-400 font-medium text-[10px] bg-pink-950/20">NAC</th>
-                </tr>
-              </thead>
-              <tbody>
-                {blocks.map((b, i) => (
-                  <tr key={b.sno} className={i % 2 === 0 ? "bg-slate-900/60 hover:bg-slate-800/60 transition-colors" : "bg-slate-900/20 hover:bg-slate-800/40 transition-colors"}>
-                    <td className="border border-slate-700 px-1.5 py-1.5 text-center text-slate-500 text-xs">{b.sno}</td>
-                    <td className="border border-slate-700 px-1.5 py-1.5 text-center font-bold text-blue-400 text-xs">{b.block}</td>
-                    <td className="border border-slate-700 px-2 py-1.5 text-left text-slate-200 text-xs font-medium whitespace-nowrap">{b.name}</td>
-                    <Cell value={b.beds1ac} /><Cell value={b.beds1nac} />
-                    <Cell value={b.beds2ac} /><Cell value={b.beds2nac} />
-                    <Cell value={b.beds3ac} /><Cell value={b.beds3nac} />
-                    <Cell value={b.beds4ac} /><Cell value={b.beds4nac} />
-                    <Cell value={b.beds6ac} /><Cell value={b.beds6nac} />
-                    <Cell value={b.beds8ac} /><Cell value={b.beds8nac} />
-                    <td className="border border-slate-700 px-1.5 py-1.5 text-center font-bold text-emerald-400 text-xs">{b.total.toLocaleString()}</td>
-                  </tr>
-                ))}
-                <tr className="bg-slate-700/50">
-                  <td colSpan={3} className="border border-slate-600 px-2 py-2 text-right text-slate-300 text-xs font-bold">Total</td>
-                  <td className="border border-slate-600 px-1 py-2 text-center text-blue-300 text-xs">533</td>
-                  <td className="border border-slate-600 px-1 py-2 text-center text-blue-300 text-xs">481</td>
-                  <td className="border border-slate-600 px-1 py-2 text-center text-teal-300 text-xs">3270</td>
-                  <td className="border border-slate-600 px-1 py-2 text-center text-teal-300 text-xs">742</td>
-                  <td className="border border-slate-600 px-1 py-2 text-center text-fuchsia-300 text-xs">2832</td>
-                  <td className="border border-slate-600 px-1 py-2 text-center text-fuchsia-300 text-xs">1131</td>
-                  <td className="border border-slate-600 px-1 py-2 text-center text-orange-300 text-xs">5388</td>
-                  <td className="border border-slate-600 px-1 py-2 text-center text-orange-300 text-xs">1628</td>
-                  <td className="border border-slate-600 px-1 py-2 text-center text-yellow-300 text-xs">4620</td>
-                  <td className="border border-slate-600 px-1 py-2 text-center text-yellow-300 text-xs">1122</td>
-                  <td className="border border-slate-600 px-1 py-2 text-center text-pink-300 text-xs">264</td>
-                  <td className="border border-slate-600 px-1 py-2 text-center text-pink-300 text-xs">0</td>
-                  <td className="border border-slate-600 px-1 py-2 text-center text-emerald-300 text-xs font-bold">22,011</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
 
-        {/* Ladies' Hostel */}
-        <div>
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-1 h-6 rounded-full bg-pink-500" />
-            <h2 className="text-lg font-bold text-white">Ladies&apos; Hostel</h2>
+          {/* Stats */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="card text-center py-2"><p className="text-xl font-bold text-blue-400">19</p><p className="text-[10px] text-slate-400 mt-0.5">Blocks</p></div>
+            <div className="card text-center py-2"><p className="text-xl font-bold text-emerald-400">22,011</p><p className="text-[10px] text-slate-400 mt-0.5">Total Seats</p></div>
+            <div className="card text-center py-2"><p className="text-sm font-bold text-fuchsia-400">AC &amp; NAC</p><p className="text-[10px] text-slate-400 mt-0.5">Room Types</p></div>
+            <div className="card text-center py-2"><p className="text-xl font-bold text-yellow-400">1–8</p><p className="text-[10px] text-slate-400 mt-0.5">Bed Options</p></div>
           </div>
-          {/* Counselling Schedule */}
-          <div className="card border-pink-900/50 bg-pink-950/10 mb-4">
-            <h4 className="text-xs font-bold text-pink-300 mb-3">Counselling Schedule — Anna Auditorium &amp; CS Hall</h4>
+
+          {/* STR Table */}
+          <div>
+            <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span className="w-3 h-px bg-slate-600" />Seat Availability (STR)<span className="flex-1 h-px bg-slate-800" />
+            </h3>
+            <div className="overflow-x-auto rounded-xl border border-slate-700">
+              <table className="w-full border-collapse text-sm min-w-[720px]">
+                <thead>
+                  <tr className="bg-slate-800">
+                    <th rowSpan={2} className="border border-slate-700 px-2 py-2 text-center text-slate-300 font-semibold text-xs">#</th>
+                    <th rowSpan={2} className="border border-slate-700 px-2 py-2 text-center text-slate-300 font-semibold text-xs">Block</th>
+                    <th rowSpan={2} className="border border-slate-700 px-2 py-2 text-left   text-slate-300 font-semibold text-xs">Building</th>
+                    <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-blue-300    font-semibold text-xs bg-blue-950/40">1B</th>
+                    <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-teal-300    font-semibold text-xs bg-teal-950/40">2B</th>
+                    <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-fuchsia-300 font-semibold text-xs bg-fuchsia-950/40">3B</th>
+                    <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-orange-300  font-semibold text-xs bg-orange-950/40">4B</th>
+                    <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-yellow-300  font-semibold text-xs bg-yellow-950/40">6B</th>
+                    <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-pink-300    font-semibold text-xs bg-pink-950/40">8B</th>
+                    <th rowSpan={2} className="border border-slate-700 px-2 py-2 text-center text-emerald-300 font-semibold text-xs">Total</th>
+                  </tr>
+                  <tr className="bg-slate-800/70">
+                    <th className="border border-slate-700 px-1 py-1 text-center text-blue-400    font-medium text-[10px] bg-blue-950/20">AC</th>
+                    <th className="border border-slate-700 px-1 py-1 text-center text-blue-400    font-medium text-[10px] bg-blue-950/20">NAC</th>
+                    <th className="border border-slate-700 px-1 py-1 text-center text-teal-400    font-medium text-[10px] bg-teal-950/20">AC</th>
+                    <th className="border border-slate-700 px-1 py-1 text-center text-teal-400    font-medium text-[10px] bg-teal-950/20">NAC</th>
+                    <th className="border border-slate-700 px-1 py-1 text-center text-fuchsia-400 font-medium text-[10px] bg-fuchsia-950/20">AC</th>
+                    <th className="border border-slate-700 px-1 py-1 text-center text-fuchsia-400 font-medium text-[10px] bg-fuchsia-950/20">NAC</th>
+                    <th className="border border-slate-700 px-1 py-1 text-center text-orange-400  font-medium text-[10px] bg-orange-950/20">AC</th>
+                    <th className="border border-slate-700 px-1 py-1 text-center text-orange-400  font-medium text-[10px] bg-orange-950/20">NAC</th>
+                    <th className="border border-slate-700 px-1 py-1 text-center text-yellow-400  font-medium text-[10px] bg-yellow-950/20">AC</th>
+                    <th className="border border-slate-700 px-1 py-1 text-center text-yellow-400  font-medium text-[10px] bg-yellow-950/20">NAC</th>
+                    <th className="border border-slate-700 px-1 py-1 text-center text-pink-400    font-medium text-[10px] bg-pink-950/20">AC</th>
+                    <th className="border border-slate-700 px-1 py-1 text-center text-pink-400    font-medium text-[10px] bg-pink-950/20">NAC</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {MH_STR.map((b, i) => (
+                    <tr key={b.sno} className={i % 2 === 0 ? "bg-slate-900/60 hover:bg-slate-800/60" : "bg-slate-900/20 hover:bg-slate-800/40"}>
+                      <td className="border border-slate-700 px-1.5 py-1.5 text-center text-slate-500 text-xs">{b.sno}</td>
+                      <td className="border border-slate-700 px-1.5 py-1.5 text-center font-bold text-blue-400 text-xs">{b.block}</td>
+                      <td className="border border-slate-700 px-2   py-1.5 text-left   text-slate-200 text-xs font-medium whitespace-nowrap">{b.name}</td>
+                      <STRCell value={b.beds1ac}/><STRCell value={b.beds1nac}/>
+                      <STRCell value={b.beds2ac}/><STRCell value={b.beds2nac}/>
+                      <STRCell value={b.beds3ac}/><STRCell value={b.beds3nac}/>
+                      <STRCell value={b.beds4ac}/><STRCell value={b.beds4nac}/>
+                      <STRCell value={b.beds6ac}/><STRCell value={b.beds6nac}/>
+                      <STRCell value={b.beds8ac}/><STRCell value={b.beds8nac}/>
+                      <td className="border border-slate-700 px-1.5 py-1.5 text-center font-bold text-emerald-400 text-xs">{b.total.toLocaleString()}</td>
+                    </tr>
+                  ))}
+                  <tr className="bg-slate-700/50">
+                    <td colSpan={3} className="border border-slate-600 px-2 py-2 text-right text-slate-300 text-xs font-bold">Total</td>
+                    <td className="border border-slate-600 px-1 py-2 text-center text-blue-300    text-xs">533</td>
+                    <td className="border border-slate-600 px-1 py-2 text-center text-blue-300    text-xs">481</td>
+                    <td className="border border-slate-600 px-1 py-2 text-center text-teal-300    text-xs">3270</td>
+                    <td className="border border-slate-600 px-1 py-2 text-center text-teal-300    text-xs">742</td>
+                    <td className="border border-slate-600 px-1 py-2 text-center text-fuchsia-300 text-xs">2832</td>
+                    <td className="border border-slate-600 px-1 py-2 text-center text-fuchsia-300 text-xs">1131</td>
+                    <td className="border border-slate-600 px-1 py-2 text-center text-orange-300  text-xs">5388</td>
+                    <td className="border border-slate-600 px-1 py-2 text-center text-orange-300  text-xs">1628</td>
+                    <td className="border border-slate-600 px-1 py-2 text-center text-yellow-300  text-xs">4620</td>
+                    <td className="border border-slate-600 px-1 py-2 text-center text-yellow-300  text-xs">1122</td>
+                    <td className="border border-slate-600 px-1 py-2 text-center text-pink-300    text-xs">264</td>
+                    <td className="border border-slate-600 px-1 py-2 text-center text-pink-300    text-xs">0</td>
+                    <td className="border border-slate-600 px-1 py-2 text-center text-emerald-300 text-xs font-bold">22,011</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Block detail cards */}
+          <div>
+            <div className="flex flex-col sm:flex-row gap-3 mb-4 items-start sm:items-center">
+              <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-widest flex items-center gap-2 flex-1">
+                <span className="w-3 h-px bg-slate-600" />Block Details &amp; Fees<span className="flex-1 h-px bg-slate-800" />
+              </h3>
+              <input
+                type="text"
+                placeholder="Search block…"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                className="bg-slate-900 border border-slate-700 rounded-xl px-4 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-slate-500 w-full sm:w-52"
+              />
+            </div>
+            <div className="flex flex-wrap gap-3 mb-3 text-[10px] text-slate-500">
+              <span className="flex items-center gap-1"><CheckCircle2 className="w-3 h-3 text-emerald-400" />Available</span>
+              <span className="flex items-center gap-1"><XCircle className="w-3 h-3 text-slate-500" />Not available</span>
+              <span className="flex items-center gap-1"><Shirt className="w-3 h-3 text-slate-400" />Chota Dhobi = in-block laundry</span>
+            </div>
+            {filteredBlocks.length === 0 ? (
+              <p className="text-slate-500 text-sm text-center py-10">No blocks match your search.</p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredBlocks.map(b => <BlockCard key={b.code + b.gender} block={b} />)}
+              </div>
+            )}
+          </div>
+
+        </div>
+      )}
+
+      {/* ─── LADIES' TAB ───────────────────────────────────────────── */}
+      {tab === "ladies" && (
+        <div className="space-y-6">
+
+          {/* Schedule */}
+          <div className="card border-pink-900/50 bg-pink-950/10">
+            <h3 className="text-xs font-bold text-pink-300 mb-3">Counselling Schedule — Anna Auditorium &amp; CS Hall</h3>
             <p className="text-xs font-semibold text-orange-300 mb-1.5">March 5, 2026 (Thursday)</p>
-            <div className="space-y-1 pl-2 border-l border-orange-800 mb-3">
+            <div className="space-y-1 pl-3 border-l border-orange-800 mb-3">
               <div className="flex justify-between text-xs"><span className="text-slate-300">NRI 1 — Rank 1 to 87</span><span className="text-slate-400">7:00 PM onward</span></div>
               <div className="flex justify-between text-xs"><span className="text-slate-300">NRI 2 — Rank 1 to 111</span><span className="text-slate-400">7:20 PM onward</span></div>
               <div className="flex justify-between text-xs"><span className="text-slate-300">NRI 3 — Rank 1 to 110</span><span className="text-slate-400">7:40 PM onward</span></div>
               <div className="flex justify-between text-xs"><span className="text-slate-300">GP4 — Rank 1 to 687</span><span className="text-slate-400">8:00 PM onward</span></div>
             </div>
             <p className="text-xs font-semibold text-emerald-300 mb-1.5">March 6, 2026 (Friday)</p>
-            <div className="space-y-1 pl-2 border-l border-emerald-800">
+            <div className="space-y-1 pl-3 border-l border-emerald-800">
               <div className="flex justify-between text-xs"><span className="text-slate-300">GP1 — Rank 1 to 1415</span><span className="text-slate-400">8:00 AM onward</span></div>
               <div className="flex justify-between text-xs"><span className="text-slate-300">GP2 — Rank 1 to 2061</span><span className="text-slate-400">11:00 AM onward</span></div>
               <div className="flex justify-between text-xs"><span className="text-slate-300">GP3 — Rank 1 to 1729</span><span className="text-slate-400">2:00 PM onward</span></div>
             </div>
             <p className="text-xs text-slate-500 mt-3">Senior blocks: <span className="font-mono text-slate-400">A B C D E F H J S</span></p>
           </div>
-          {/* STR placeholder */}
-          <div className="card border-slate-700 bg-slate-900/50 text-center py-12">
-            <Clock className="w-10 h-10 text-slate-500 mb-3 mx-auto" />
-            <p className="text-slate-300 font-semibold text-sm">Room availability data coming soon</p>
-            <p className="text-slate-500 text-xs mt-2 max-w-xs mx-auto leading-relaxed">
-              We don&apos;t have the Ladies&apos; Hostel STR table yet. Once we get it, we&apos;ll update it here!
-            </p>
+
+          {/* Fee terms */}
+          <div className="card border-teal-900/50 bg-teal-950/10">
+            <h3 className="text-xs font-bold text-teal-300 mb-2">Fee Terms — 2026-27 (Official LH Sheet)</h3>
+            <div className="grid sm:grid-cols-3 gap-3 text-xs">
+              <div className="flex items-start gap-2 text-slate-300"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" /><span>Fee covers <strong className="text-white">both semesters</strong> (Fall &amp; Winter)</span></div>
+              <div className="flex items-start gap-2 text-slate-300"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" /><span>Annual laundry included — <strong className="text-white">44 washes</strong></span></div>
+              <div className="flex items-start gap-2 text-slate-300"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" /><span>Mess change allowed <strong className="text-white">once per month</strong></span></div>
+              <div className="flex items-start gap-2 text-slate-300 sm:col-span-3"><AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" /><span className="text-amber-200">No fee refund for downgrading mess option after selection.</span></div>
+            </div>
           </div>
+
+          {/* Block detail cards */}
+          <div>
+            <div className="flex flex-col sm:flex-row gap-3 mb-4 items-start sm:items-center">
+              <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-widest flex items-center gap-2 flex-1">
+                <span className="w-3 h-px bg-slate-600" />Block Details &amp; Fees<span className="flex-1 h-px bg-slate-800" />
+              </h3>
+              <input
+                type="text"
+                placeholder="Search block…"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                className="bg-slate-900 border border-slate-700 rounded-xl px-4 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-slate-500 w-full sm:w-52"
+              />
+            </div>
+            <div className="flex flex-wrap gap-3 mb-3 text-[10px] text-slate-500">
+              <span className="flex items-center gap-1"><CheckCircle2 className="w-3 h-3 text-emerald-400" />Available</span>
+              <span className="flex items-center gap-1"><XCircle className="w-3 h-3 text-slate-500" />Not available</span>
+              <span className="flex items-center gap-1"><Shirt className="w-3 h-3 text-slate-400" />Chota Dhobi = in-block laundry</span>
+            </div>
+            {filteredBlocks.length === 0 ? (
+              <p className="text-slate-500 text-sm text-center py-10">No blocks match your search.</p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredBlocks.map(b => <BlockCard key={b.code + b.gender} block={b} />)}
+              </div>
+            )}
+          </div>
+
         </div>
+      )}
 
-      </div>
-
-      <p className="text-xs text-slate-600 mt-6">
-        Figures may change — always verify with official counselling materials.
+      <p className="text-xs text-slate-600 mt-8">
+        Figures may change — always verify with official counselling materials. LH fees are from the official 2026-27 fee sheet. MH fees reflect the previous academic year.
       </p>
     </div>
   );
