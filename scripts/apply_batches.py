@@ -292,6 +292,10 @@ with open(FEEDBACK_DONE_F, "w", encoding="utf-8") as f:
     json.dump(list(feedback_done), f)
 print(f"DB feedback checkpoint: {len(feedback_done)} total processed")
 
+# --- Delete gemini_resp.json so it can't be re-applied accidentally ---
+os.remove(resp_path)
+print(f"\nDeleted {resp_path} (paste a fresh Gemini response next run)")
+
 # --- Retrain ---
 retrain_ok = False
 if args.no_retrain:
