@@ -1,8 +1,13 @@
 """
-generate_batches.py
-Generates gemini_batch_XX.txt files from vit_posts.json.
-Paste each file into gemini.google.com → copy the JSON response → save as gemini_resp_XX.json
-Then run: python scripts/apply_batches.py
+generate_batches.py  —  STEP 2/4
+Generates a single gemini_prompt.txt from all pending posts in vit_posts.json.
+
+  1. Run this script.
+  2. Open https://gemini.google.com
+  3. Paste the full contents of  scripts/batches/gemini_prompt.txt
+  4. Copy Gemini's JSON array response.
+  5. Save it as  scripts/batches/gemini_resp.json
+  6. Run: python scripts/apply_batches.py [--push]
 """
 
 import json, os
@@ -12,7 +17,6 @@ POSTS_F   = os.path.join(SCRIPTS, "vit_posts.json")
 DONE_F    = os.path.join(SCRIPTS, "vit_pipeline_done.json")
 PROMPT_F  = os.path.join(SCRIPTS, "gemini_prompt.txt")
 BATCH_DIR = os.path.join(SCRIPTS, "batches")
-BATCH_SIZE = 40   # bigger batches = fewer files to paste
 
 posts    = json.load(open(POSTS_F, encoding="utf-8"))
 done_ids = set(json.load(open(DONE_F, encoding="utf-8")))
@@ -21,6 +25,10 @@ system   = open(PROMPT_F, encoding="utf-8").read().strip()
 # Only posts not yet processed
 pending = [p for p in posts if p["id"] not in done_ids and p["status"] == "done"]
 print(f"Pending posts: {len(pending)}")
+
+if not pending:
+    print("Nothing to do — all posts already processed.")
+    raise SystemExit(0)
 
 os.makedirs(BATCH_DIR, exist_ok=True)
 
@@ -33,20 +41,22 @@ def format_post(p):
         f"COMMENTS:\n{comments_text or '  (none)'}"
     )
 
-batches = [pending[i:i+BATCH_SIZE] for i in range(0, len(pending), BATCH_SIZE)]
-print(f"Batches: {len(batches)}  ({BATCH_SIZE} posts each)")
+body        = "\n\n---\n\n".join(format_post(p) for p in pending)
+full_prompt = f"{system}\n\nExtract data from these Reddit posts:\n\n{body}"
 
-for idx, batch in enumerate(batches, 1):
-    body     = "\n\n---\n\n".join(format_post(p) for p in batch)
-    full_prompt = f"{system}\n\nExtract data from these Reddit posts:\n\n{body}"
-    out_path    = os.path.join(BATCH_DIR, f"gemini_batch_{idx:02d}.txt")
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write(full_prompt)
-    ids_path = os.path.join(BATCH_DIR, f"gemini_batch_{idx:02d}_ids.json")
-    with open(ids_path, "w", encoding="utf-8") as f:
-        json.dump([p["id"] for p in batch], f)
-    print(f"  Wrote {out_path}  ({len(batch)} posts)")
+prompt_path = os.path.join(BATCH_DIR, "gemini_prompt.txt")
+ids_path    = os.path.join(BATCH_DIR, "gemini_ids.json")
 
-print("\nDone! Paste each gemini_batch_XX.txt into https://gemini.google.com")
-print("Save its response as batches/gemini_resp_XX.json, then run:")
-print("  python scripts/apply_batches.py [--push]")
+with open(prompt_path, "w", encoding="utf-8") as f:
+    f.write(full_prompt)
+with open(ids_path, "w", encoding="utf-8") as f:
+    json.dump([p["id"] for p in pending], f)
+
+print(f"  Wrote {prompt_path}  ({len(pending)} posts)")
+print(f"  Wrote {ids_path}")
+print("\nNEXT STEPS:")
+print("  1. Open https://gemini.google.com")
+print("  2. Paste the full contents of  scripts/batches/gemini_prompt.txt")
+print("  3. Copy Gemini's JSON array response")
+print("  4. Save it as  scripts/batches/gemini_resp.json")
+print("  5. Run: python scripts/apply_batches.py [--push]")

@@ -11,18 +11,17 @@ See the workflow below.
 
   STEP 2  python scripts/generate_batches.py
             → Reads vit_posts.json, splits posts into batches
-            → Writes scripts/batches/gemini_batch_XX.txt  (one file per batch)
-            → Writes scripts/batches/gemini_batch_XX_ids.json  (post IDs per batch)
+            → Writes scripts/batches/gemini_prompt.txt  (single prompt file)
+            → Writes scripts/batches/gemini_ids.json      (post IDs)
 
   STEP 3  [MANUAL — do this in your browser]
             → Open https://gemini.google.com
-            → For each gemini_batch_XX.txt: paste its full contents into Gemini
-            → Copy Gemini's JSON response
-            → Save it as  scripts/batches/gemini_resp_XX.json
-              (XX must match the batch number, e.g. gemini_resp_01.json for batch 01)
+            → Paste the full contents of  scripts/batches/gemini_prompt.txt
+            → Copy Gemini's JSON array response
+            → Save it as  scripts/batches/gemini_resp.json
 
   STEP 4  python scripts/apply_batches.py [--push]
-            → Reads all gemini_resp_XX.json files
+            → Reads gemini_resp.json
             → Validates + deduplicates rows
             → Appends new rows to scripts/vit_dataset.csv
             → Retrains the model (train_model.py)
@@ -222,20 +221,17 @@ def main():
     print("=" * 65)
     print("""
   STEP 2  python scripts/generate_batches.py
-            Splits posts into batches and writes:
-              scripts/batches/gemini_batch_XX.txt
-              scripts/batches/gemini_batch_XX_ids.json
+            Writes scripts/batches/gemini_prompt.txt  (all pending posts)
+            and   scripts/batches/gemini_ids.json
 
   STEP 3  [MANUAL — in your browser]
-            For each gemini_batch_XX.txt:
-              1. Open https://gemini.google.com
-              2. Paste the full contents of the .txt file
-              3. Copy Gemini's JSON array response
-              4. Save it as  scripts/batches/gemini_resp_XX.json
-                 (XX must match the batch number)
+            1. Open https://gemini.google.com
+            2. Paste the full contents of  scripts/batches/gemini_prompt.txt
+            3. Copy Gemini's JSON array response
+            4. Save it as  scripts/batches/gemini_resp.json
 
   STEP 4  python scripts/apply_batches.py [--push]
-            Reads all gemini_resp_XX.json, validates rows,
+            Reads gemini_resp.json, validates rows,
             appends to vit_dataset.csv, retrains the model.
             Add --push to git commit + push when done.
 """)

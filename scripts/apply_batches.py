@@ -97,22 +97,16 @@ done_ids      = set(json.load(open(DONE_F, encoding="utf-8")))
 added_total = 0
 new_done_ids = []
 
-# --- Find all response files ---
-resp_files = sorted(
-    f for f in os.listdir(BATCH_DIR)
-    if f.startswith("gemini_resp_") and f.endswith(".json")
-)
+# --- Find response file (single: gemini_resp.json) ---
+resp_path = os.path.join(BATCH_DIR, "gemini_resp.json")
+ids_path  = os.path.join(BATCH_DIR, "gemini_ids.json")
 
-if not resp_files:
-    print("No response files found in scripts/batches/. Nothing to do.")
-    sys.exit(0)
+if not os.path.exists(resp_path):
+    print(f"ERROR: {resp_path} not found.")
+    print("Paste gemini_prompt.txt into https://gemini.google.com and save the response as batches/gemini_resp.json")
+    sys.exit(1)
 
-for resp_file in resp_files:
-    resp_path = os.path.join(BATCH_DIR, resp_file)
-    # Find matching IDs file
-    num       = resp_file.replace("gemini_resp_","").replace(".json","")
-    ids_path  = os.path.join(BATCH_DIR, f"gemini_batch_{num}_ids.json")
-
+for resp_file, resp_path, ids_path in [("gemini_resp.json", resp_path, ids_path)]:
     print(f"\nProcessing {resp_file} …")
 
     # Load response
