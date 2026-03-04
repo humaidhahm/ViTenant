@@ -105,57 +105,57 @@ def get_block_meta(block, gender):
     return seats, fill, premium
 
 
-# -- Load crowd feedback from DB ---------------------------------------------
+# -- Load crowd feedback from local JSON export (scripts/vit_feedback.json) --
+#    Export fresh from DB with: node export-feedback.js
+#    (psycopg2 direct connection is blocked in this network env)
+
+FEEDBACK_JSON = os.path.join(os.path.dirname(__file__), "vit_feedback.json")
 
 def load_feedback_rows():
     """
-    Pull RoomDataSubmission rows from Postgres.
-    Each "too_high" at rank R means got_it=0 is likely near R.
-    Each "too_low"  at rank R means got_it=1 is likely near R.
-    We convert each signal into FEEDBACK_WEIGHT synthetic rows spread
-    over a ±RANK_SPREAD window around the submitted rank.
+    Read vit_feedback.json (exported from RoomDataSubmission table).
+    Each "too_high" → got_it=0, "too_low" → got_it=1.
+    Each signal is spread into FEEDBACK_WEIGHT rows over ±RANK_SPREAD.
     """
-    DATABASE_URL = os.environ.get("DATABASE_URL") or os.environ.get("DIRECT_URL")
-    if not HAS_DB or not DATABASE_URL:
-        print("  DB feedback       : skipped (no DATABASE_URL or psycopg2)")
+    if not os.path.exists(FEEDBACK_JSON):
+        print("  Feedback          : skipped (vit_feedback.json not found)")
         return []
 
-    FEEDBACK_WEIGHT = 3   # how many synthetic rows per signal
-    RANK_SPREAD     = 50  # ± rank window to spread signal over
+    with open(FEEDBACK_JSON, encoding="utf-8") as f:
+        records = json.load(f)
 
-    rows = []
-    try:
-        conn = psycopg2.connect(DATABASE_URL)
-        cur  = conn.cursor()
-        cur.execute("""
-            SELECT rank, gender, "group", block, beds, ac, signal
-            FROM   "RoomDataSubmission"
-            WHERE  signal IN ('too_high', 'too_low')
-        """)
-        records = cur.fetchall()
-        cur.close()
-        conn.close()
-    except Exception as e:
-        print(f"  DB feedback       : error ({e})")
-        return []
+    # Only use directional signals, skip "correct"
+    records = [r for r in records if r.get("signal") in ("too_high", "too_low")]
+
+    FEEDBACK_WEIGHT = 5   # synthetic rows per signal (raised from 3; we have more data now)
+    RANK_SPREAD     = 40  # ± rank window
 
     GROUP_ENC = {"G1": 1, "G2": 2, "G3": 3, "G4": 4}
-    for rank, gender, group, block, beds, ac, signal in records:
-        got_it = 0 if signal == "too_high" else 1
+    rows = []
+    for rec in records:
+        rank   = int(rec["rank"])
+        gender = rec["gender"]
+        group  = rec["group"]
+        block  = rec["block"]
+        beds   = float(rec["beds"])
+        ac     = float(rec["ac"])
+        signal = rec["signal"]
+
+        got_it     = 0 if signal == "too_high" else 1
         gender_enc = 1.0 if gender == "M" else 0.0
         group_enc  = float(GROUP_ENC.get(group, 3))
-        # Spread across ±RANK_SPREAD in steps of RANK_SPREAD so we get FEEDBACK_WEIGHT rows
-        step = max(1, RANK_SPREAD // FEEDBACK_WEIGHT)
+
+        step = max(1, (RANK_SPREAD * 2) // FEEDBACK_WEIGHT)
         for i in range(FEEDBACK_WEIGHT):
             r = max(1, min(9500, rank - RANK_SPREAD + i * step))
             rows.append({
                 "rank": r, "gender": gender, "gender_enc": gender_enc,
                 "group": group, "group_enc": group_enc,
-                "beds": float(beds), "ac": float(ac),
+                "beds": beds, "ac": ac,
                 "block": block, "got_it": got_it,
             })
 
-    print(f"  DB feedback       : {len(records)} signals -> {len(rows)} synthetic rows")
+    print(f"  Feedback          : {len(records)} signals → {len(rows)} synthetic rows")
     return rows
 
 

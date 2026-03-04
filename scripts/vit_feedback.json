@@ -1,0 +1,1649 @@
+[
+  {
+    "rank": 110,
+    "gender": "M",
+    "group": "G3",
+    "block": "T",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 234,
+    "gender": "M",
+    "group": "G2",
+    "block": "T",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 789,
+    "gender": "M",
+    "group": "G1",
+    "block": "M",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 789,
+    "gender": "M",
+    "group": "G3",
+    "block": "T",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 1101,
+    "gender": "M",
+    "group": "G3",
+    "block": "M",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 1101,
+    "gender": "M",
+    "group": "G3",
+    "block": "M",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 1741,
+    "gender": "M",
+    "group": "G3",
+    "block": "G",
+    "beds": 4,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 155,
+    "gender": "M",
+    "group": "G2",
+    "block": "T",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 155,
+    "gender": "M",
+    "group": "G2",
+    "block": "R",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 1687,
+    "gender": "M",
+    "group": "G1",
+    "block": "D",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 3700,
+    "gender": "M",
+    "group": "G2",
+    "block": "B",
+    "beds": 3,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 250,
+    "gender": "M",
+    "group": "G3",
+    "block": "L",
+    "beds": 6,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 2900,
+    "gender": "M",
+    "group": "G2",
+    "block": "J",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 86,
+    "gender": "M",
+    "group": "G2",
+    "block": "T",
+    "beds": 4,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 15,
+    "gender": "M",
+    "group": "G2",
+    "block": "A",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 227,
+    "gender": "M",
+    "group": "G2",
+    "block": "T",
+    "beds": 4,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 1874,
+    "gender": "M",
+    "group": "G3",
+    "block": "J",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 1874,
+    "gender": "M",
+    "group": "G3",
+    "block": "H",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 470,
+    "gender": "M",
+    "group": "G2",
+    "block": "R",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 133,
+    "gender": "M",
+    "group": "G1",
+    "block": "L",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 133,
+    "gender": "M",
+    "group": "G1",
+    "block": "L",
+    "beds": 2,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 52,
+    "gender": "F",
+    "group": "G2",
+    "block": "S",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 2781,
+    "gender": "M",
+    "group": "G3",
+    "block": "C",
+    "beds": 2,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 2781,
+    "gender": "M",
+    "group": "G3",
+    "block": "F",
+    "beds": 2,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 1082,
+    "gender": "M",
+    "group": "G3",
+    "block": "F",
+    "beds": 4,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 2403,
+    "gender": "M",
+    "group": "G1",
+    "block": "J",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 305,
+    "gender": "M",
+    "group": "G3",
+    "block": "T",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 305,
+    "gender": "M",
+    "group": "G3",
+    "block": "M",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 494,
+    "gender": "M",
+    "group": "G1",
+    "block": "B",
+    "beds": 3,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 494,
+    "gender": "M",
+    "group": "G1",
+    "block": "T",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 494,
+    "gender": "M",
+    "group": "G1",
+    "block": "M",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 494,
+    "gender": "M",
+    "group": "G1",
+    "block": "R",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 494,
+    "gender": "M",
+    "group": "G1",
+    "block": "F",
+    "beds": 2,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 494,
+    "gender": "M",
+    "group": "G1",
+    "block": "E",
+    "beds": 2,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 494,
+    "gender": "M",
+    "group": "G1",
+    "block": "C",
+    "beds": 2,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 894,
+    "gender": "M",
+    "group": "G2",
+    "block": "G",
+    "beds": 4,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 269,
+    "gender": "M",
+    "group": "G3",
+    "block": "T",
+    "beds": 4,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 268,
+    "gender": "M",
+    "group": "G3",
+    "block": "T",
+    "beds": 4,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 2714,
+    "gender": "M",
+    "group": "G3",
+    "block": "H",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 2714,
+    "gender": "M",
+    "group": "G3",
+    "block": "J",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 2714,
+    "gender": "M",
+    "group": "G3",
+    "block": "D",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 2714,
+    "gender": "M",
+    "group": "G3",
+    "block": "G",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 880,
+    "gender": "M",
+    "group": "G1",
+    "block": "T",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 880,
+    "gender": "M",
+    "group": "G1",
+    "block": "R",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 880,
+    "gender": "M",
+    "group": "G1",
+    "block": "M",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 880,
+    "gender": "M",
+    "group": "G1",
+    "block": "L",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 880,
+    "gender": "M",
+    "group": "G1",
+    "block": "J",
+    "beds": 3,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 880,
+    "gender": "M",
+    "group": "G1",
+    "block": "H",
+    "beds": 3,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 1723,
+    "gender": "M",
+    "group": "G3",
+    "block": "J",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 1723,
+    "gender": "M",
+    "group": "G3",
+    "block": "H",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 1723,
+    "gender": "M",
+    "group": "G3",
+    "block": "G",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 1723,
+    "gender": "M",
+    "group": "G3",
+    "block": "D",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 1723,
+    "gender": "M",
+    "group": "G3",
+    "block": "L",
+    "beds": 2,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 3400,
+    "gender": "M",
+    "group": "G2",
+    "block": "H",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 3400,
+    "gender": "M",
+    "group": "G2",
+    "block": "J",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 3400,
+    "gender": "M",
+    "group": "G2",
+    "block": "G",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 3400,
+    "gender": "M",
+    "group": "G2",
+    "block": "D",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 727,
+    "gender": "M",
+    "group": "G3",
+    "block": "K",
+    "beds": 6,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 727,
+    "gender": "M",
+    "group": "G3",
+    "block": "M",
+    "beds": 6,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 394,
+    "gender": "M",
+    "group": "G3",
+    "block": "T",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 927,
+    "gender": "M",
+    "group": "G3",
+    "block": "T",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 927,
+    "gender": "M",
+    "group": "G3",
+    "block": "R",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 620,
+    "gender": "M",
+    "group": "G3",
+    "block": "H",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 1577,
+    "gender": "M",
+    "group": "G3",
+    "block": "M",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 388,
+    "gender": "M",
+    "group": "G2",
+    "block": "T",
+    "beds": 4,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 2977,
+    "gender": "M",
+    "group": "G1",
+    "block": "E",
+    "beds": 2,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 3400,
+    "gender": "M",
+    "group": "G1",
+    "block": "E",
+    "beds": 2,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 954,
+    "gender": "M",
+    "group": "G3",
+    "block": "DX",
+    "beds": 3,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 2600,
+    "gender": "M",
+    "group": "G3",
+    "block": "J",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 1944,
+    "gender": "M",
+    "group": "G1",
+    "block": "G",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 1944,
+    "gender": "M",
+    "group": "G1",
+    "block": "D",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 2978,
+    "gender": "M",
+    "group": "G1",
+    "block": "G",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 2978,
+    "gender": "M",
+    "group": "G1",
+    "block": "H",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 589,
+    "gender": "M",
+    "group": "G1",
+    "block": "C",
+    "beds": 4,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 589,
+    "gender": "M",
+    "group": "G1",
+    "block": "T",
+    "beds": 4,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 220,
+    "gender": "M",
+    "group": "G3",
+    "block": "T",
+    "beds": 4,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 2682,
+    "gender": "M",
+    "group": "G2",
+    "block": "A",
+    "beds": 2,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 2682,
+    "gender": "M",
+    "group": "G2",
+    "block": "C",
+    "beds": 2,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 2682,
+    "gender": "M",
+    "group": "G2",
+    "block": "E",
+    "beds": 2,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 2682,
+    "gender": "M",
+    "group": "G2",
+    "block": "F",
+    "beds": 2,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 2111,
+    "gender": "M",
+    "group": "G2",
+    "block": "J",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 2111,
+    "gender": "M",
+    "group": "G2",
+    "block": "D",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 2012,
+    "gender": "M",
+    "group": "G2",
+    "block": "B",
+    "beds": 3,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 2012,
+    "gender": "M",
+    "group": "G2",
+    "block": "DX",
+    "beds": 3,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 3981,
+    "gender": "M",
+    "group": "G3",
+    "block": "F",
+    "beds": 4,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 205,
+    "gender": "F",
+    "group": "G3",
+    "block": "B",
+    "beds": 3,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 205,
+    "gender": "F",
+    "group": "G3",
+    "block": "A",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 3600,
+    "gender": "M",
+    "group": "G3",
+    "block": "H",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 2311,
+    "gender": "M",
+    "group": "G3",
+    "block": "A",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 2311,
+    "gender": "M",
+    "group": "G3",
+    "block": "F",
+    "beds": 2,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 378,
+    "gender": "M",
+    "group": "G2",
+    "block": "B",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 770,
+    "gender": "M",
+    "group": "G3",
+    "block": "T",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 379,
+    "gender": "M",
+    "group": "G3",
+    "block": "T",
+    "beds": 4,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 379,
+    "gender": "M",
+    "group": "G3",
+    "block": "R",
+    "beds": 4,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 741,
+    "gender": "M",
+    "group": "G3",
+    "block": "T",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 326,
+    "gender": "M",
+    "group": "G3",
+    "block": "T",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 3333,
+    "gender": "M",
+    "group": "G1",
+    "block": "D",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 3333,
+    "gender": "M",
+    "group": "G1",
+    "block": "G",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 3333,
+    "gender": "M",
+    "group": "G1",
+    "block": "H",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 3333,
+    "gender": "M",
+    "group": "G1",
+    "block": "J",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 3019,
+    "gender": "M",
+    "group": "G3",
+    "block": "D",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 3019,
+    "gender": "M",
+    "group": "G3",
+    "block": "G",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 3019,
+    "gender": "M",
+    "group": "G3",
+    "block": "H",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 3019,
+    "gender": "M",
+    "group": "G3",
+    "block": "J",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 804,
+    "gender": "M",
+    "group": "G2",
+    "block": "K",
+    "beds": 6,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 217,
+    "gender": "M",
+    "group": "G2",
+    "block": "K",
+    "beds": 4,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 4282,
+    "gender": "M",
+    "group": "G2",
+    "block": "J",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "L",
+    "beds": 1,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "J",
+    "beds": 1,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "J",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "H",
+    "beds": 1,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "H",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "G",
+    "beds": 1,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "G",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "D",
+    "beds": 1,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "D",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 4282,
+    "gender": "M",
+    "group": "G2",
+    "block": "H",
+    "beds": 3,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 4282,
+    "gender": "M",
+    "group": "G2",
+    "block": "DX",
+    "beds": 3,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "R",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "M",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "L",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "L",
+    "beds": 2,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "F",
+    "beds": 2,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "E",
+    "beds": 2,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "C",
+    "beds": 2,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "A",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "A",
+    "beds": 2,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "T",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "R",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 393,
+    "gender": "M",
+    "group": "G1",
+    "block": "L",
+    "beds": 1,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "M",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "L",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "J",
+    "beds": 3,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "H",
+    "beds": 3,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "DX",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "DX",
+    "beds": 3,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "B",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 761,
+    "gender": "M",
+    "group": "G1",
+    "block": "B",
+    "beds": 3,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 46,
+    "gender": "M",
+    "group": "G3",
+    "block": "L",
+    "beds": 4,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 46,
+    "gender": "M",
+    "group": "G3",
+    "block": "T",
+    "beds": 4,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 136,
+    "gender": "M",
+    "group": "G3",
+    "block": "R",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 342,
+    "gender": "M",
+    "group": "G3",
+    "block": "T",
+    "beds": 4,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 282,
+    "gender": "F",
+    "group": "G2",
+    "block": "J",
+    "beds": 4,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 282,
+    "gender": "F",
+    "group": "G2",
+    "block": "H",
+    "beds": 4,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 862,
+    "gender": "M",
+    "group": "G2",
+    "block": "M",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 422,
+    "gender": "M",
+    "group": "G2",
+    "block": "T",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 747,
+    "gender": "M",
+    "group": "G2",
+    "block": "T",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 747,
+    "gender": "M",
+    "group": "G2",
+    "block": "L",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 3089,
+    "gender": "M",
+    "group": "G3",
+    "block": "E",
+    "beds": 2,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 1891,
+    "gender": "M",
+    "group": "G1",
+    "block": "E",
+    "beds": 2,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 2400,
+    "gender": "M",
+    "group": "G3",
+    "block": "A",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 2100,
+    "gender": "M",
+    "group": "G3",
+    "block": "A",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 1275,
+    "gender": "M",
+    "group": "G3",
+    "block": "R",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 2700,
+    "gender": "M",
+    "group": "G2",
+    "block": "A",
+    "beds": 2,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 1100,
+    "gender": "M",
+    "group": "G3",
+    "block": "M",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 3220,
+    "gender": "M",
+    "group": "G3",
+    "block": "F",
+    "beds": 6,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 3220,
+    "gender": "M",
+    "group": "G3",
+    "block": "BX",
+    "beds": 6,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 1011,
+    "gender": "M",
+    "group": "G3",
+    "block": "M",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 735,
+    "gender": "M",
+    "group": "G3",
+    "block": "K",
+    "beds": 4,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 1176,
+    "gender": "M",
+    "group": "G1",
+    "block": "DX",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 1509,
+    "gender": "M",
+    "group": "G3",
+    "block": "J",
+    "beds": 3,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 594,
+    "gender": "M",
+    "group": "G3",
+    "block": "T",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 1000,
+    "gender": "M",
+    "group": "G2",
+    "block": "A",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 1651,
+    "gender": "M",
+    "group": "G3",
+    "block": "M",
+    "beds": 2,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 206,
+    "gender": "M",
+    "group": "G3",
+    "block": "T",
+    "beds": 4,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 206,
+    "gender": "M",
+    "group": "G3",
+    "block": "L",
+    "beds": 4,
+    "ac": false,
+    "signal": "too_low"
+  },
+  {
+    "rank": 1027,
+    "gender": "M",
+    "group": "G3",
+    "block": "R",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 363,
+    "gender": "M",
+    "group": "G3",
+    "block": "T",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 177,
+    "gender": "M",
+    "group": "G2",
+    "block": "R",
+    "beds": 4,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 177,
+    "gender": "M",
+    "group": "G2",
+    "block": "L",
+    "beds": 4,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 177,
+    "gender": "M",
+    "group": "G2",
+    "block": "T",
+    "beds": 4,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 177,
+    "gender": "M",
+    "group": "G2",
+    "block": "L",
+    "beds": 4,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 3019,
+    "gender": "M",
+    "group": "G2",
+    "block": "D",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 3019,
+    "gender": "M",
+    "group": "G2",
+    "block": "G",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 3019,
+    "gender": "M",
+    "group": "G2",
+    "block": "H",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 3019,
+    "gender": "M",
+    "group": "G2",
+    "block": "J",
+    "beds": 1,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 2167,
+    "gender": "M",
+    "group": "G2",
+    "block": "B",
+    "beds": 3,
+    "ac": true,
+    "signal": "too_low"
+  },
+  {
+    "rank": 497,
+    "gender": "M",
+    "group": "G1",
+    "block": "M",
+    "beds": 6,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 370,
+    "gender": "F",
+    "group": "G2",
+    "block": "H",
+    "beds": 4,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 370,
+    "gender": "F",
+    "group": "G2",
+    "block": "J",
+    "beds": 4,
+    "ac": true,
+    "signal": "too_high"
+  },
+  {
+    "rank": 913,
+    "gender": "M",
+    "group": "G2",
+    "block": "F",
+    "beds": 6,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 1270,
+    "gender": "M",
+    "group": "G2",
+    "block": "F",
+    "beds": 6,
+    "ac": false,
+    "signal": "too_high"
+  },
+  {
+    "rank": 600,
+    "gender": "M",
+    "group": "G2",
+    "block": "L",
+    "beds": 6,
+    "ac": true,
+    "signal": "too_low"
+  }
+]
