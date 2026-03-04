@@ -91,6 +91,11 @@ export function Navbar() {
 
   const authedItems: DockItemData[] = [
     {
+      icon: <NotificationDockIcon />,
+      label: "Alerts",
+      onClick: () => router.push("/requests"),
+    },
+    {
       icon: <MessageCircle className="w-5 h-5 text-cyan-400" />,
       label: "Chat",
       onClick: () => router.push("/chat"),

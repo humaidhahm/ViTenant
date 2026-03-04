@@ -78,7 +78,7 @@ export function HomeContent({ isLoggedIn }: { isLoggedIn: boolean }) {
             <Link href="/listings" className="btn-secondary text-lg px-10 py-4">
               Browse Rooms
             </Link>
-            <Link href="/predict" className="text-lg px-10 py-4 rounded-xl font-semibold flex items-center gap-2 bg-violet-600 hover:bg-violet-500 text-white transition-all duration-200 shadow-[0_0_18px_4px_rgba(139,92,246,0.45)] hover:shadow-[0_0_28px_8px_rgba(139,92,246,0.6)]">
+            <Link href="/predict" className="text-lg px-10 py-4 rounded-xl font-semibold flex items-center gap-2 bg-violet-600 hover:bg-violet-500 text-white transition-all duration-200">
               <Wand2 className="w-5 h-5" /> Predict My Room
             </Link>
           </div>
