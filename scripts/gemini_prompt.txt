@@ -132,6 +132,15 @@ Set `null` if: no comments, mixed opinions, ambiguous, conditional ("depends on 
 - Posts with rank + block even if no comments (got_it: null is fine, still useful)
 - Posts confirming/denying from comments even if laconic ("easily" or "no" alone is enough)
 
+### Split into SEPARATE JSON objects when blocks have different outcomes:
+If a comment negates the asked block but suggests an alternative, produce TWO separate objects:
+  - One for the originally asked block with got_it: 0
+  - One for the suggested block with got_it: 1
+Example: post asks "can I get T at 1300 rank?" and comment says "T no, but F is easy"
+  → {blocks: ["T"], got_it: 0, ...} AND {blocks: ["F"], got_it: 1, ...}
+If multiple blocks all have the SAME outcome (e.g. "K or L both possible") they can share one object:
+  → {blocks: ["K", "L"], got_it: 1, ...}
+
 ---
 
 ## OUTPUT FORMAT
@@ -142,7 +151,9 @@ Example:
 [
   {"rank": 240, "gender": "M", "group": "G3", "beds": 4, "ac": 1, "blocks": ["K", "L"], "got_it": 1, "url": "https://reddit.com/r/Vit/comments/..."},
   {"rank": 1105, "gender": null, "group": null, "beds": 3, "ac": 1, "blocks": ["T"], "got_it": 0, "url": "https://reddit.com/r/Vit/comments/..."},
+  {"rank": 1105, "gender": null, "group": null, "beds": 3, "ac": 1, "blocks": ["F"], "got_it": 1, "url": "https://reddit.com/r/Vit/comments/..."},
   {"rank": 625, "gender": "M", "group": "G3", "beds": 3, "ac": null, "blocks": ["M", "T"], "got_it": null, "url": "https://reddit.com/r/Vit/comments/..."}
+]
 ]
 
 ---
