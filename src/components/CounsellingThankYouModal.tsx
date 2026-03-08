@@ -175,21 +175,16 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
 
     setSubmitting(true);
     try {
-      const res = await fetch("/api/feedback", {
+      const res = await fetch("/api/counselling-helper-2027", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          type: "2027 Counselling Dataset",
-          title: `2027 data: Rank ${rankNum} - ${blockCode} - ${selectedRoomConfig}`,
-          description: [
-            "Please use this record for 2027 counselling support and AI model training.",
-            `rank=${rankNum}`,
-            `nri_status=${nriStatus}`,
-            `gender_split=${genderSplit}`,
-            `allotted_block=${blockCode}`,
-            `room_configuration=${selectedRoomConfig}`,
-            "source=vitenant_popup_2027_feedback",
-          ].join("\n"),
+          rank: rankNum,
+          nriStatus,
+          genderSplit,
+          allottedBlock: blockCode,
+          roomConfiguration: selectedRoomConfig,
+          source: "vitenant_popup_2027_feedback",
         }),
       });
 
