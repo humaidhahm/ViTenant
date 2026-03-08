@@ -5,8 +5,6 @@ import { useSession } from "next-auth/react";
 import { HeartHandshake, Sparkles, X } from "lucide-react";
 
 const STORAGE_SUBMITTED_KEY = "vitenant_2026_thanks_popup_submitted";
-const STORAGE_COOLDOWN_KEY = "vitenant_2026_thanks_popup_cooldown_until";
-const MAYBE_LATER_DELAY_MS = 30 * 60 * 1000;
 const OPEN_MODAL_EVENT = "vitenant:open-2027-feedback-modal";
 
 const ROOM_OPTIONS = [
@@ -72,7 +70,6 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
   const [error, setError] = useState("");
   const userId = session?.user?.id ?? "anon";
   const submittedKey = useMemo(() => `${STORAGE_SUBMITTED_KEY}_${userId}`, [userId]);
-  const cooldownKey = useMemo(() => `${STORAGE_COOLDOWN_KEY}_${userId}`, [userId]);
   const availableBlocks = useMemo(
     () => (genderSplit === "Female" ? LADIES_2026_BLOCKS : MEN_2026_BLOCKS),
     [genderSplit]
@@ -87,16 +84,11 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
     if (!enabled || status !== "authenticated" || !session?.user?.onboardingComplete) return;
     const alreadySubmitted = localStorage.getItem(submittedKey) === "1";
     setSubmitted(alreadySubmitted);
-
-    if (!alreadySubmitted) {
-      const cooldownUntil = Number(localStorage.getItem(cooldownKey) ?? "0");
-      if (Number.isFinite(cooldownUntil) && cooldownUntil > Date.now()) return;
-      localStorage.removeItem(cooldownKey);
-    }
+    if (alreadySubmitted) return;
 
     const t = setTimeout(() => setShow(true), 700);
     return () => clearTimeout(t);
-  }, [cooldownKey, enabled, session?.user?.onboardingComplete, status, submittedKey]);
+  }, [enabled, session?.user?.onboardingComplete, status, submittedKey]);
 
   useEffect(() => {
     if (!enabled || status !== "authenticated" || !session?.user?.onboardingComplete) return;
@@ -130,7 +122,6 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
 
   useEffect(() => {
     function handleForceOpen() {
-      localStorage.removeItem(cooldownKey);
       setSubmitted(localStorage.getItem(submittedKey) === "1");
       setError("");
       setShow(true);
@@ -138,7 +129,7 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
 
     window.addEventListener(OPEN_MODAL_EVENT, handleForceOpen);
     return () => window.removeEventListener(OPEN_MODAL_EVENT, handleForceOpen);
-  }, [cooldownKey, submittedKey]);
+  }, [submittedKey]);
 
   useEffect(() => {
     if (block && !availableBlocks.some((b) => b.code === block)) {
@@ -148,19 +139,6 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
 
   function closePopup() {
     setShow(false);
-  }
-
-  function maybeLater() {
-    setShow(false);
-    localStorage.setItem(cooldownKey, String(Date.now() + MAYBE_LATER_DELAY_MS));
-    window.setTimeout(() => {
-      if (localStorage.getItem(submittedKey) === "1") return;
-      const cooldownUntil = Number(localStorage.getItem(cooldownKey) ?? "0");
-      if (!Number.isFinite(cooldownUntil) || cooldownUntil <= Date.now()) {
-        localStorage.removeItem(cooldownKey);
-        setShow(true);
-      }
-    }, MAYBE_LATER_DELAY_MS + 250);
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -224,13 +202,15 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
       <div className="relative w-full max-w-5xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-4 sm:p-5 md:p-6 max-h-[95vh] overflow-y-auto md:max-h-none md:overflow-visible">
-        <button
-          onClick={closePopup}
-          aria-label="Close"
-          className="absolute right-3 top-3 p-1.5 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-slate-800 transition-colors"
-        >
-          <X className="w-4 h-4" />
-        </button>
+        {submitted && (
+          <button
+            onClick={closePopup}
+            aria-label="Close"
+            className="absolute right-3 top-3 p-1.5 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-slate-800 transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
 
         <div className="pr-7">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-800 bg-emerald-950/50 px-3 py-1 text-[11px] font-semibold text-emerald-300">
@@ -347,18 +327,11 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
               <p className="text-sm text-red-300 bg-red-950/40 border border-red-800 rounded-lg px-3 py-2">{error}</p>
             )}
 
-            <div className="flex flex-col-reverse sm:flex-row gap-2.5 sm:items-center sm:justify-end">
-              <button
-                type="button"
-                onClick={maybeLater}
-                className="btn-secondary py-2 text-sm"
-              >
-                Maybe later
-              </button>
+            <div className="flex sm:justify-end">
               <button
                 type="submit"
                 disabled={submitting}
-                className="btn-primary py-2 text-sm"
+                className="btn-primary py-2 text-sm w-full sm:w-auto"
               >
                 {submitting ? "Submitting..." : "Submit"}
               </button>
