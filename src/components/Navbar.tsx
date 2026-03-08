@@ -207,9 +207,12 @@ export function Navbar() {
           <button
             onClick={() => window.dispatchEvent(new Event("vitenant:open-2027-feedback-modal"))}
             title="Open 2027 Feedback"
-            className="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-emerald-900/60 text-slate-300 hover:text-emerald-300 transition-colors backdrop-blur-sm border border-slate-700/50"
+            className="relative overflow-hidden h-9 min-w-[178px] px-4 rounded-lg border border-emerald-300/40 text-emerald-50 text-xs font-bold tracking-wide bg-[linear-gradient(90deg,#14532d_0%,#22c55e_40%,#86efac_50%,#22c55e_60%,#14532d_100%)] bg-[length:260%_100%] animate-[badge-shine_2.4s_linear_infinite] shadow-[0_0_20px_rgba(34,197,94,0.35)] hover:brightness-110 transition-all"
           >
-            <Sparkles className="w-4 h-4" />
+            <span className="flex items-center justify-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5" />
+              2027 FEEDBACK
+            </span>
           </button>
           <button
             onClick={() => {
