@@ -4,8 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import { HeartHandshake, Sparkles, X } from "lucide-react";
 
-const STORAGE_DISMISSED_KEY = "vitenant_2026_thanks_popup_dismissed";
 const STORAGE_SUBMITTED_KEY = "vitenant_2026_thanks_popup_submitted";
+const STORAGE_COOLDOWN_KEY = "vitenant_2026_thanks_popup_cooldown_until";
+const MAYBE_LATER_DELAY_MS = 30 * 60 * 1000;
 
 const ROOM_OPTIONS = [
   "2 Bed AC",
@@ -70,8 +71,8 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
   const userId = session?.user?.id ?? "anon";
-  const dismissedKey = useMemo(() => `${STORAGE_DISMISSED_KEY}_${userId}`, [userId]);
   const submittedKey = useMemo(() => `${STORAGE_SUBMITTED_KEY}_${userId}`, [userId]);
+  const cooldownKey = useMemo(() => `${STORAGE_COOLDOWN_KEY}_${userId}`, [userId]);
   const availableBlocks = useMemo(
     () => (genderSplit === "Female" ? LADIES_2026_BLOCKS : MEN_2026_BLOCKS),
     [genderSplit]
@@ -84,13 +85,16 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
 
   useEffect(() => {
     if (!enabled || status !== "authenticated" || !session?.user?.onboardingComplete) return;
-    const dismissed = localStorage.getItem(dismissedKey) === "1";
     const alreadySubmitted = localStorage.getItem(submittedKey) === "1";
-    if (dismissed || alreadySubmitted) return;
+    if (alreadySubmitted) return;
+
+    const cooldownUntil = Number(localStorage.getItem(cooldownKey) ?? "0");
+    if (Number.isFinite(cooldownUntil) && cooldownUntil > Date.now()) return;
+    localStorage.removeItem(cooldownKey);
 
     const t = setTimeout(() => setShow(true), 700);
     return () => clearTimeout(t);
-  }, [dismissedKey, enabled, session?.user?.onboardingComplete, status, submittedKey]);
+  }, [cooldownKey, enabled, session?.user?.onboardingComplete, status, submittedKey]);
 
   useEffect(() => {
     if (!enabled || status !== "authenticated" || !session?.user?.onboardingComplete) return;
@@ -130,7 +134,19 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
 
   function closePopup() {
     setShow(false);
-    localStorage.setItem(dismissedKey, "1");
+  }
+
+  function maybeLater() {
+    setShow(false);
+    localStorage.setItem(cooldownKey, String(Date.now() + MAYBE_LATER_DELAY_MS));
+    window.setTimeout(() => {
+      if (localStorage.getItem(submittedKey) === "1") return;
+      const cooldownUntil = Number(localStorage.getItem(cooldownKey) ?? "0");
+      if (!Number.isFinite(cooldownUntil) || cooldownUntil <= Date.now()) {
+        localStorage.removeItem(cooldownKey);
+        setShow(true);
+      }
+    }, MAYBE_LATER_DELAY_MS + 250);
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -163,16 +179,16 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          type: "2026 Counselling Dataset",
-          title: `2026 data: Rank ${rankNum} - ${blockCode} - ${selectedRoomConfig}`,
+          type: "2027 Counselling Dataset",
+          title: `2027 data: Rank ${rankNum} - ${blockCode} - ${selectedRoomConfig}`,
           description: [
-            "Please use this record for upcoming year counselling support and AI model training.",
+            "Please use this record for 2027 counselling support and AI model training.",
             `rank=${rankNum}`,
             `nri_status=${nriStatus}`,
             `gender_split=${genderSplit}`,
             `allotted_block=${blockCode}`,
             `room_configuration=${selectedRoomConfig}`,
-            "source=vitenant_popup_2026_closure",
+            "source=vitenant_popup_2027_feedback",
           ].join("\n"),
         }),
       });
@@ -325,7 +341,7 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
             <div className="flex flex-col-reverse sm:flex-row gap-2.5 sm:items-center sm:justify-end">
               <button
                 type="button"
-                onClick={closePopup}
+                onClick={maybeLater}
                 className="btn-secondary py-2 text-sm"
               >
                 Maybe later
