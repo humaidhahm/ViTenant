@@ -7,6 +7,7 @@ import { HeartHandshake, Sparkles, X } from "lucide-react";
 const STORAGE_SUBMITTED_KEY = "vitenant_2026_thanks_popup_submitted";
 const STORAGE_COOLDOWN_KEY = "vitenant_2026_thanks_popup_cooldown_until";
 const MAYBE_LATER_DELAY_MS = 30 * 60 * 1000;
+const OPEN_MODAL_EVENT = "vitenant:open-2027-feedback-modal";
 
 const ROOM_OPTIONS = [
   "2 Bed AC",
@@ -124,6 +125,18 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
       setShow(false);
     }
   }, [status]);
+
+  useEffect(() => {
+    function handleForceOpen() {
+      localStorage.removeItem(cooldownKey);
+      setSubmitted(false);
+      setError("");
+      setShow(true);
+    }
+
+    window.addEventListener(OPEN_MODAL_EVENT, handleForceOpen);
+    return () => window.removeEventListener(OPEN_MODAL_EVENT, handleForceOpen);
+  }, [cooldownKey]);
 
   useEffect(() => {
     if (block && !availableBlocks.some((b) => b.code === block)) {
