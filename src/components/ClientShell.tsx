@@ -25,7 +25,7 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
       )}
       <CgpaPromptModal />
       <CounsellingRankPromptModal />
-      <CounsellingThankYouModal enabled={isLandingPage} />
+      <CounsellingThankYouModal enabled />
       {!isLandingPage && <AdminNotificationsPanel />}
     </>
   );

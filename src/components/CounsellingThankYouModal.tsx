@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useSession } from "next-auth/react";
 import { HeartHandshake, Sparkles, X } from "lucide-react";
 
 const STORAGE_DISMISSED_KEY = "vitenant_2026_thanks_popup_dismissed";
@@ -22,16 +23,21 @@ type NriStatus = "NRI" | "Non-NRI";
 type GenderSplit = "Female" | "Non-Female";
 
 export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
+  const { data: session, status } = useSession();
   const [show, setShow] = useState(false);
   const [rank, setRank] = useState("");
-  const [nriStatus, setNriStatus] = useState<NriStatus>("Non-NRI");
-  const [genderSplit, setGenderSplit] = useState<GenderSplit>("Non-Female");
+  const [nriStatus, setNriStatus] = useState<NriStatus | null>(null);
+  const [genderSplit, setGenderSplit] = useState<GenderSplit | null>(null);
   const [block, setBlock] = useState("");
   const [roomConfig, setRoomConfig] = useState(ROOM_OPTIONS[0]);
   const [customRoomConfig, setCustomRoomConfig] = useState("");
+  const [profileLoading, setProfileLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
+  const userId = session?.user?.id ?? "anon";
+  const dismissedKey = useMemo(() => `${STORAGE_DISMISSED_KEY}_${userId}`, [userId]);
+  const submittedKey = useMemo(() => `${STORAGE_SUBMITTED_KEY}_${userId}`, [userId]);
 
   const selectedRoomConfig = useMemo(() => {
     if (roomConfig === "Other") return customRoomConfig.trim();
@@ -39,18 +45,48 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
   }, [customRoomConfig, roomConfig]);
 
   useEffect(() => {
-    if (!enabled) return;
-    const dismissed = localStorage.getItem(STORAGE_DISMISSED_KEY) === "1";
-    const alreadySubmitted = localStorage.getItem(STORAGE_SUBMITTED_KEY) === "1";
+    if (!enabled || status !== "authenticated" || !session?.user?.onboardingComplete) return;
+    const dismissed = localStorage.getItem(dismissedKey) === "1";
+    const alreadySubmitted = localStorage.getItem(submittedKey) === "1";
     if (dismissed || alreadySubmitted) return;
 
     const t = setTimeout(() => setShow(true), 700);
     return () => clearTimeout(t);
-  }, [enabled]);
+  }, [dismissedKey, enabled, session?.user?.onboardingComplete, status, submittedKey]);
+
+  useEffect(() => {
+    if (!enabled || status !== "authenticated" || !session?.user?.onboardingComplete) return;
+
+    let cancelled = false;
+    async function loadProfile() {
+      setProfileLoading(true);
+      try {
+        const res = await fetch("/api/user/profile");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (cancelled) return;
+        setNriStatus(data.isNri ? "NRI" : "Non-NRI");
+        setGenderSplit(String(data.gender ?? "").toLowerCase() === "female" ? "Female" : "Non-Female");
+      } finally {
+        if (!cancelled) setProfileLoading(false);
+      }
+    }
+
+    loadProfile();
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, session?.user?.onboardingComplete, status]);
+
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      setShow(false);
+    }
+  }, [status]);
 
   function closePopup() {
     setShow(false);
-    localStorage.setItem(STORAGE_DISMISSED_KEY, "1");
+    localStorage.setItem(dismissedKey, "1");
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -70,6 +106,10 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
     }
     if (!selectedRoomConfig) {
       setError("Please enter your room configuration.");
+      return;
+    }
+    if (!nriStatus || !genderSplit) {
+      setError("We couldn't load your NRI/Gender profile from the database. Please refresh and try again.");
       return;
     }
 
@@ -100,7 +140,7 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
         return;
       }
 
-      localStorage.setItem(STORAGE_SUBMITTED_KEY, "1");
+      localStorage.setItem(submittedKey, "1");
       setSubmitted(true);
       setTimeout(() => setShow(false), 1200);
     } catch {
@@ -189,26 +229,16 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="label">NRI Split</label>
-                <select
-                  value={nriStatus}
-                  onChange={(e) => setNriStatus(e.target.value as NriStatus)}
-                  className="input"
-                >
-                  <option value="Non-NRI">Non-NRI</option>
-                  <option value="NRI">NRI</option>
-                </select>
+                <label className="label">NRI Status (from your profile)</label>
+                <div className="input flex items-center">
+                  {profileLoading ? "Loading..." : (nriStatus ?? "Not available")}
+                </div>
               </div>
               <div>
-                <label className="label">Gender Split</label>
-                <select
-                  value={genderSplit}
-                  onChange={(e) => setGenderSplit(e.target.value as GenderSplit)}
-                  className="input"
-                >
-                  <option value="Non-Female">Non-Female</option>
-                  <option value="Female">Female</option>
-                </select>
+                <label className="label">Gender Split (from your profile)</label>
+                <div className="input flex items-center">
+                  {profileLoading ? "Loading..." : (genderSplit ?? "Not available")}
+                </div>
               </div>
             </div>
 
