@@ -38,7 +38,6 @@ const MEN_2026_BLOCKS: BlockOption[] = [
   { code: "L", name: "Netaji Subhas Chandra Bose" },
   { code: "M", name: "Quaid-E-Millat Muhammad Ismail" },
   { code: "R", name: "M. Karunanidhi" },
-  { code: "S", name: "S Block" },
   { code: "T", name: "Jagdish Chandra Bose" },
 ];
 
