@@ -86,11 +86,13 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
   useEffect(() => {
     if (!enabled || status !== "authenticated" || !session?.user?.onboardingComplete) return;
     const alreadySubmitted = localStorage.getItem(submittedKey) === "1";
-    if (alreadySubmitted) return;
+    setSubmitted(alreadySubmitted);
 
-    const cooldownUntil = Number(localStorage.getItem(cooldownKey) ?? "0");
-    if (Number.isFinite(cooldownUntil) && cooldownUntil > Date.now()) return;
-    localStorage.removeItem(cooldownKey);
+    if (!alreadySubmitted) {
+      const cooldownUntil = Number(localStorage.getItem(cooldownKey) ?? "0");
+      if (Number.isFinite(cooldownUntil) && cooldownUntil > Date.now()) return;
+      localStorage.removeItem(cooldownKey);
+    }
 
     const t = setTimeout(() => setShow(true), 700);
     return () => clearTimeout(t);
@@ -129,14 +131,14 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
   useEffect(() => {
     function handleForceOpen() {
       localStorage.removeItem(cooldownKey);
-      setSubmitted(false);
+      setSubmitted(localStorage.getItem(submittedKey) === "1");
       setError("");
       setShow(true);
     }
 
     window.addEventListener(OPEN_MODAL_EVENT, handleForceOpen);
     return () => window.removeEventListener(OPEN_MODAL_EVENT, handleForceOpen);
-  }, [cooldownKey]);
+  }, [cooldownKey, submittedKey]);
 
   useEffect(() => {
     if (block && !availableBlocks.some((b) => b.code === block)) {
@@ -262,7 +264,7 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
 
         {submitted ? (
           <div className="mt-3.5 rounded-xl border border-emerald-800 bg-emerald-950/40 px-4 py-3 text-sm text-emerald-200">
-            Thanks for contributing. Your response has been recorded.
+            Thank you for submitting your 2027 counselling helper response. Your response has been recorded.
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-3.5 space-y-3">

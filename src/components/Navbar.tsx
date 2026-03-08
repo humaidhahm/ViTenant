@@ -203,11 +203,11 @@ export function Navbar() {
           </Link>
         </div>
       ) : status === "authenticated" ? (
-        <div className="fixed top-0 right-0 z-50 px-5 py-3 flex items-center gap-1">
+        <div className="fixed top-0 right-0 z-50 px-5 py-3 flex items-center gap-2">
           <button
             onClick={() => window.dispatchEvent(new Event("vitenant:open-2027-feedback-modal"))}
             title="Open 2027 Feedback"
-            className="relative overflow-hidden h-9 min-w-[178px] px-4 rounded-lg border border-emerald-300/40 text-emerald-50 text-xs font-bold tracking-wide bg-[linear-gradient(90deg,#14532d_0%,#22c55e_40%,#86efac_50%,#22c55e_60%,#14532d_100%)] bg-[length:260%_100%] animate-[badge-shine_2.4s_linear_infinite] shadow-[0_0_20px_rgba(34,197,94,0.35)] hover:brightness-110 transition-all"
+            className="h-9 min-w-[178px] px-4 rounded-lg border border-emerald-400/40 text-emerald-50 text-xs font-bold tracking-wide bg-emerald-600 hover:bg-emerald-500 shadow-[0_0_14px_rgba(34,197,94,0.30)] transition-colors"
           >
             <span className="flex items-center justify-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" />
