@@ -19,8 +19,42 @@ const ROOM_OPTIONS = [
   "Other",
 ];
 
+type BlockOption = { code: string; name: string };
+
+const MEN_2026_BLOCKS: BlockOption[] = [
+  { code: "A", name: "Albert Einstein" },
+  { code: "B", name: "Swami Vivekananda" },
+  { code: "BX", name: "Swami Vivekananda (Annex)" },
+  { code: "C", name: "Rabindranath Tagore" },
+  { code: "D", name: "Nelson Mandela" },
+  { code: "DX", name: "Nelson Mandela (Annex)" },
+  { code: "E", name: "Sir C. V. Raman" },
+  { code: "F", name: "Ramanujam" },
+  { code: "G", name: "Socrates" },
+  { code: "H", name: "John F. Kennedy" },
+  { code: "J", name: "John F. Kennedy (J Wing)" },
+  { code: "K", name: "Dr. Sarvepalli Radhakrishnan" },
+  { code: "L", name: "Netaji Subhas Chandra Bose" },
+  { code: "M", name: "Quaid-E-Millat Muhammad Ismail" },
+  { code: "R", name: "M. Karunanidhi" },
+  { code: "S", name: "S Block" },
+  { code: "T", name: "Jagdish Chandra Bose" },
+];
+
+const LADIES_2026_BLOCKS: BlockOption[] = [
+  { code: "A", name: "A Block" },
+  { code: "B", name: "B Block" },
+  { code: "C", name: "C Block" },
+  { code: "D", name: "D Block" },
+  { code: "E", name: "E Block" },
+  { code: "F", name: "F Block" },
+  { code: "H", name: "H Block" },
+  { code: "J", name: "J Block" },
+  { code: "S", name: "S Block Deluxe" },
+];
+
 type NriStatus = "NRI" | "Non-NRI";
-type GenderSplit = "Female" | "Non-Female";
+type GenderSplit = "Female" | "Male";
 
 export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
   const { data: session, status } = useSession();
@@ -38,6 +72,10 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
   const userId = session?.user?.id ?? "anon";
   const dismissedKey = useMemo(() => `${STORAGE_DISMISSED_KEY}_${userId}`, [userId]);
   const submittedKey = useMemo(() => `${STORAGE_SUBMITTED_KEY}_${userId}`, [userId]);
+  const availableBlocks = useMemo(
+    () => (genderSplit === "Female" ? LADIES_2026_BLOCKS : MEN_2026_BLOCKS),
+    [genderSplit]
+  );
 
   const selectedRoomConfig = useMemo(() => {
     if (roomConfig === "Other") return customRoomConfig.trim();
@@ -66,7 +104,7 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
         const data = await res.json();
         if (cancelled) return;
         setNriStatus(data.isNri ? "NRI" : "Non-NRI");
-        setGenderSplit(String(data.gender ?? "").toLowerCase() === "female" ? "Female" : "Non-Female");
+        setGenderSplit(String(data.gender ?? "").toLowerCase() === "female" ? "Female" : "Male");
       } finally {
         if (!cancelled) setProfileLoading(false);
       }
@@ -83,6 +121,12 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
       setShow(false);
     }
   }, [status]);
+
+  useEffect(() => {
+    if (block && !availableBlocks.some((b) => b.code === block)) {
+      setBlock("");
+    }
+  }, [availableBlocks, block]);
 
   function closePopup() {
     setShow(false);
@@ -154,7 +198,7 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
 
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
-      <div className="relative w-full max-w-2xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-6 sm:p-7 max-h-[92vh] overflow-y-auto">
+      <div className="relative w-full max-w-5xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-4 sm:p-5 md:p-6 max-h-[95vh] overflow-y-auto md:max-h-none md:overflow-visible">
         <button
           onClick={closePopup}
           aria-label="Close"
@@ -163,26 +207,26 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
           <X className="w-4 h-4" />
         </button>
 
-        <div className="pr-8">
+        <div className="pr-7">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-800 bg-emerald-950/50 px-3 py-1 text-[11px] font-semibold text-emerald-300">
             <Sparkles className="w-3.5 h-3.5" />
             2026 Counselling Wrap-up
           </div>
 
-          <h2 className="mt-3 text-xl sm:text-2xl font-bold text-white">
+          <h2 className="mt-2.5 text-xl sm:text-2xl font-bold text-white leading-tight">
             Thank you for using ViTenant during the 2026 counselling session.
           </h2>
-          <p className="text-sm text-slate-300 mt-2 leading-relaxed">
+          <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">
             We hope ViTenant helped you find a compatible roommate and make the hostel search easier.
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-5">
-            <StatCard value="1500+" label="User sign-ups" />
-            <StatCard value="300+" label="Listings posted" />
-            <StatCard value="10,000+" label="Website visits" />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3.5">
+            <StatCard value="1500+" label="User sign-ups" valueClass="text-emerald-300" />
+            <StatCard value="300+" label="Listings posted" valueClass="text-sky-300" />
+            <StatCard value="10,000+" label="Website visits" valueClass="text-fuchsia-300" />
           </div>
 
-          <div className="mt-5 rounded-xl border border-blue-900/60 bg-blue-950/40 px-4 py-3 text-xs sm:text-sm text-blue-200 leading-relaxed">
+          <div className="mt-3.5 rounded-xl border border-blue-900/60 bg-blue-950/40 px-3.5 py-2.5 text-xs sm:text-sm text-blue-200 leading-relaxed">
             <p className="font-semibold flex items-center gap-1.5">
               <HeartHandshake className="w-4 h-4 text-blue-300" />
               Help the next batch
@@ -194,12 +238,12 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
         </div>
 
         {submitted ? (
-          <div className="mt-5 rounded-xl border border-emerald-800 bg-emerald-950/40 px-4 py-4 text-sm text-emerald-200">
+          <div className="mt-3.5 rounded-xl border border-emerald-800 bg-emerald-950/40 px-4 py-3 text-sm text-emerald-200">
             Thanks for contributing. Your response has been recorded.
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <form onSubmit={handleSubmit} className="mt-3.5 space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
               <div>
                 <label className="label">Your Rank</label>
                 <input
@@ -216,33 +260,20 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
               </div>
               <div>
                 <label className="label">Allotted Block</label>
-                <input
+                <select
                   value={block}
                   onChange={(e) => setBlock(e.target.value)}
-                  placeholder="e.g. K / S / A"
                   className="input"
-                  maxLength={12}
                   required
-                />
+                >
+                  <option value="">Select block</option>
+                  {availableBlocks.map((opt) => (
+                    <option key={opt.code} value={opt.code}>
+                      {opt.code} - {opt.name}
+                    </option>
+                  ))}
+                </select>
               </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="label">NRI Status (from your profile)</label>
-                <div className="input flex items-center">
-                  {profileLoading ? "Loading..." : (nriStatus ?? "Not available")}
-                </div>
-              </div>
-              <div>
-                <label className="label">Gender Split (from your profile)</label>
-                <div className="input flex items-center">
-                  {profileLoading ? "Loading..." : (genderSplit ?? "Not available")}
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="label">Room Configuration</label>
                 <select
@@ -256,6 +287,21 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
                     </option>
                   ))}
                 </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+              <div>
+                <label className="label">NRI Status</label>
+                <div className="input flex items-center">
+                  {profileLoading ? "Loading..." : (nriStatus ?? "Not available")}
+                </div>
+              </div>
+              <div>
+                <label className="label">Gender Split</label>
+                <div className="input flex items-center">
+                  {profileLoading ? "Loading..." : (genderSplit ?? "Not available")}
+                </div>
               </div>
               {roomConfig === "Other" && (
                 <div>
@@ -289,7 +335,7 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
                 disabled={submitting}
                 className="btn-primary py-2 text-sm"
               >
-                {submitting ? "Submitting..." : "Submit for 2027 help"}
+                {submitting ? "Submitting..." : "Submit"}
               </button>
             </div>
           </form>
@@ -299,10 +345,10 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
   );
 }
 
-function StatCard({ value, label }: { value: string; label: string }) {
+function StatCard({ value, label, valueClass }: { value: string; label: string; valueClass: string }) {
   return (
-    <div className="rounded-xl border border-slate-700 bg-slate-800/70 px-3 py-2.5">
-      <p className="text-lg font-extrabold text-white">{value}</p>
+    <div className="rounded-xl border border-slate-700 bg-slate-800/70 px-3 py-2">
+      <p className={`text-lg font-extrabold ${valueClass}`}>{value}</p>
       <p className="text-[11px] uppercase tracking-wide text-slate-400">{label}</p>
     </div>
   );
