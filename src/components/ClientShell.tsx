@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { CgpaPromptModal } from "@/components/CgpaPromptModal";
 import { CounsellingRankPromptModal } from "@/components/CounsellingRankPromptModal";
 import { AdminNotificationsPanel } from "@/components/AdminNotificationsPanel";
+import { CounsellingThankYouModal } from "@/components/CounsellingThankYouModal";
 
 const ClickSpark = dynamic(() => import("@/components/ClickSpark"), { ssr: false });
 export function ClientShell({ children }: { children: React.ReactNode }) {
@@ -24,6 +25,7 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
       )}
       <CgpaPromptModal />
       <CounsellingRankPromptModal />
+      <CounsellingThankYouModal enabled={isLandingPage} />
       {!isLandingPage && <AdminNotificationsPanel />}
     </>
   );
