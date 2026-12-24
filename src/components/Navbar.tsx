@@ -244,7 +244,7 @@ export function Navbar() {
     },
     {
       icon: <GraduationCap className="w-5 h-5 text-yellow-300" />,
-      label: "2026 Counselling",
+      label: "2026 Archive Session",
       onClick: () => router.push("/counselling-info"),
     },
   ];
