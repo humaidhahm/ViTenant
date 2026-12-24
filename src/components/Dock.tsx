@@ -17,6 +17,7 @@ export type DockItemData = {
   className?: string;
   separator?: boolean;
   badge?: string;
+  panel?: React.ReactNode;
 };
 
 export type DockProps = {
@@ -33,6 +34,7 @@ type DockItemProps = {
   icon: React.ReactNode;
   label: string;
   badge?: string;
+  panel?: React.ReactNode;
   onClick?: () => void;
   mouseX: MotionValue<number>;
   spring: SpringOptions;
@@ -45,6 +47,7 @@ function DockItem({
   icon,
   label,
   badge,
+  panel,
   className = "",
   onClick,
   mouseX,
@@ -91,6 +94,15 @@ function DockItem({
             {badge}
           </span>
         )}
+        {panel && (
+          <div
+            className="absolute top-full left-0 z-50 mt-10 cursor-default"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
+          >
+            {panel}
+          </div>
+        )}
       </div>
       <div className="flex flex-col items-center gap-0.5 mt-1">
         <span className="text-[10px] font-medium text-slate-400 leading-none">{label}</span>
@@ -127,6 +139,7 @@ export default function Dock({
             icon={item.icon}
             label={item.label}
             badge={item.badge}
+            panel={item.panel}
             onClick={item.onClick}
             className={item.className}
             mouseX={mouseX}

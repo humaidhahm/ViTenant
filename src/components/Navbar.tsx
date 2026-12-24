@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   LayoutGrid,
   PlusCircle,
@@ -16,6 +16,7 @@ import {
   GraduationCap,
   Wand2,
   Sparkles,
+  ClipboardList,
 } from "lucide-react";
 import Dock, { type DockItemData } from "@/components/Dock";
 
@@ -43,27 +44,10 @@ function ProfileIcon({ src }: { src?: string | null }) {
   return <UserCircle className="w-5 h-5 text-pink-400" />;
 }
 
-/* ── Notification badge icon used inside the dock ── */
-function NotificationDockIcon() {
-  const [total, setTotal] = useState(0);
-
-  useEffect(() => {
-    async function load() {
-      try {
-        const res = await fetch("/api/notifications");
-        if (res.ok) {
-          const d = await res.json();
-          setTotal((d.requests ?? 0) + (d.messages ?? 0));
-        }
-      } catch {}
-    }
-    load();
-    const id = setInterval(load, 300_000);
-    return () => clearInterval(id);
-  }, []);
-
+/* ── Notification bell rendered inside the dock ── */
+function NotificationBell({ total }: { total: number }) {
   return (
-    <div className="relative">
+    <div className="relative" onPointerDown={(e) => e.stopPropagation()}>
       <Bell className="w-5 h-5 text-yellow-400" />
       {total > 0 && (
         <span className="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5 leading-none">
@@ -74,11 +58,82 @@ function NotificationDockIcon() {
   );
 }
 
+interface NotificationCounts {
+  requests: number;
+  messages: number;
+}
+
+/* ── Dropdown panel attached to the Alerts dock item ── */
+function NotificationsPopover({
+  counts,
+  onNavigate,
+}: {
+  counts: NotificationCounts;
+  onNavigate: () => void;
+}) {
+  const total = counts.requests + counts.messages;
+
+  return (
+    <div className="w-64 rounded-xl border border-slate-700/80 bg-[#0a0f20] shadow-2xl overflow-hidden">
+      <div className="flex items-center gap-2 px-4 py-2.5 border-b border-slate-700/60 bg-slate-900/80">
+        <span className="text-slate-200 font-semibold text-xs">Notifications</span>
+        {total > 0 && (
+          <span className="bg-red-500 text-white text-[9px] font-bold rounded-full px-1.5 py-0.5 leading-none ml-auto">
+            {total}
+          </span>
+        )}
+      </div>
+      <div className="px-4 py-3 space-y-1.5">
+        <Link
+          href="/requests"
+          onClick={onNavigate}
+          className="flex items-center gap-2.5 p-2.5 rounded-lg bg-orange-950/30 border border-orange-900/40 hover:bg-orange-950/50 transition-colors"
+        >
+          <ClipboardList className="w-4 h-4 text-orange-400 shrink-0" />
+          <div className="flex-1 min-w-0">
+            <p className="text-xs font-semibold text-orange-300">Pending Requests</p>
+            <p className="text-[10px] text-slate-400">
+              {counts.requests > 0 ? `${counts.requests} awaiting your response` : "No pending requests"}
+            </p>
+          </div>
+          {counts.requests > 0 && (
+            <span className="bg-orange-500 text-white text-[9px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 shrink-0">
+              {counts.requests}
+            </span>
+          )}
+        </Link>
+        <Link
+          href="/chat"
+          onClick={onNavigate}
+          className="flex items-center gap-2.5 p-2.5 rounded-lg bg-cyan-950/30 border border-cyan-900/40 hover:bg-cyan-950/50 transition-colors"
+        >
+          <MessageCircle className="w-4 h-4 text-cyan-400 shrink-0" />
+          <div className="flex-1 min-w-0">
+            <p className="text-xs font-semibold text-cyan-300">Unread Messages</p>
+            <p className="text-[10px] text-slate-400">
+              {counts.messages > 0 ? `${counts.messages} unread` : "No unread messages"}
+            </p>
+          </div>
+          {counts.messages > 0 && (
+            <span className="bg-cyan-500 text-white text-[9px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 shrink-0">
+              {counts.messages}
+            </span>
+          )}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export function Navbar() {
   const { data: session, status } = useSession();
   const router = useRouter();
   const profileImg = session?.user?.image;
   const [scrolled, setScrolled] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [counts, setCounts] = useState<NotificationCounts>({ requests: 0, messages: 0 });
+  const notifRef = useRef<HTMLDivElement>(null);
+  const totalAlerts = counts.requests + counts.messages;
 
   useEffect(() => {
     function onScroll() {
@@ -88,11 +143,59 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (status !== "authenticated") {
+      setNotifOpen(false);
+      return;
+    }
+    let cancelled = false;
+    async function load() {
+      try {
+        const res = await fetch("/api/notifications");
+        if (res.ok) {
+          const d = await res.json();
+          if (!cancelled) {
+            setCounts({ requests: d.requests ?? 0, messages: d.messages ?? 0 });
+          }
+        }
+      } catch {}
+    }
+    load();
+    const id = setInterval(load, 60_000);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, [status, notifOpen]);
+
+  useEffect(() => {
+    if (!notifOpen) return;
+    function onPointerDown(e: PointerEvent) {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setNotifOpen(false);
+      }
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setNotifOpen(false);
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [notifOpen]);
+
   const authedItems: DockItemData[] = [
     {
-      icon: <NotificationDockIcon />,
+      icon: <NotificationBell total={totalAlerts} />,
       label: "Alerts",
-      onClick: () => router.push("/requests"),
+      onClick: () => setNotifOpen((open) => !open),
+      panel: notifOpen ? (
+        <div ref={notifRef}>
+          <NotificationsPopover counts={counts} onNavigate={() => setNotifOpen(false)} />
+        </div>
+      ) : undefined,
     },
     {
       icon: <MessageCircle className="w-5 h-5 text-cyan-400" />,
@@ -156,7 +259,7 @@ export function Navbar() {
 
   const mobileCoreItems: DockItemData[] = status === "authenticated"
     ? [
-        { icon: <NotificationDockIcon />, label: "Alerts", onClick: () => router.push("/requests") },
+        { icon: <NotificationBell total={totalAlerts} />, label: "Alerts", onClick: () => router.push("/requests") },
         { icon: <MessageCircle className="w-5 h-5 text-cyan-400" />, label: "Chat", onClick: () => router.push("/chat") },
         { icon: <LayoutGrid className="w-5 h-5 text-teal-400" />, label: "Listings", onClick: () => router.push("/listings") },
         { icon: <Wand2 className="w-5 h-5 text-violet-400" />, label: "Predict", onClick: () => router.push("/predict") },
