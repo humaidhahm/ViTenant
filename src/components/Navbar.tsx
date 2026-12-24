@@ -144,8 +144,12 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
+    setNotifOpen(false);
+  }, [status]);
+
+  useEffect(() => {
     if (status !== "authenticated") {
-      setNotifOpen(false);
+      setCounts({ requests: 0, messages: 0 });
       return;
     }
     let cancelled = false;
@@ -186,17 +190,31 @@ export function Navbar() {
     };
   }, [notifOpen]);
 
+  const alertsItem: DockItemData = {
+    icon: <NotificationBell total={totalAlerts} />,
+    label: "Alerts",
+    onClick: () => setNotifOpen((open) => !open),
+    panel: notifOpen ? (
+      <div ref={notifRef}>
+        <NotificationsPopover counts={counts} onNavigate={() => setNotifOpen(false)} />
+      </div>
+    ) : undefined,
+  };
+
+  const goToFaq = () => {
+    if (window.location.pathname === "/") {
+      const el = document.getElementById("faq");
+      if (el) {
+        const y = el.getBoundingClientRect().top + window.scrollY - 100;
+        window.scrollTo({ top: y, behavior: "smooth" });
+      }
+    } else {
+      router.push("/#faq");
+    }
+  };
+
   const authedItems: DockItemData[] = [
-    {
-      icon: <NotificationBell total={totalAlerts} />,
-      label: "Alerts",
-      onClick: () => setNotifOpen((open) => !open),
-      panel: notifOpen ? (
-        <div ref={notifRef}>
-          <NotificationsPopover counts={counts} onNavigate={() => setNotifOpen(false)} />
-        </div>
-      ) : undefined,
-    },
+    alertsItem,
     {
       icon: <MessageCircle className="w-5 h-5 text-cyan-400" />,
       label: "Chat",
@@ -233,6 +251,7 @@ export function Navbar() {
   ];
 
   const guestItems: DockItemData[] = [
+    alertsItem,
     {
       icon: <LayoutGrid className="w-5 h-5 text-emerald-400" />,
       label: "Listings",
@@ -241,17 +260,7 @@ export function Navbar() {
     {
       icon: <HelpCircle className="w-5 h-5 text-cyan-400" />,
       label: "FAQ",
-      onClick: () => {
-        if (window.location.pathname === "/") {
-          const el = document.getElementById("faq");
-          if (el) {
-            const y = el.getBoundingClientRect().top + window.scrollY - 100;
-            window.scrollTo({ top: y, behavior: "smooth" });
-          }
-        } else {
-          router.push("/#faq");
-        }
-      },
+      onClick: goToFaq,
     },
   ];
 
@@ -265,7 +274,11 @@ export function Navbar() {
         { icon: <Wand2 className="w-5 h-5 text-violet-400" />, label: "Predict", onClick: () => router.push("/predict") },
         { icon: <ProfileIcon src={profileImg} />, label: "Profile", onClick: () => router.push("/profile") },
       ]
-    : guestItems;
+    : [
+        { icon: <NotificationBell total={0} />, label: "Alerts", onClick: () => router.push("/login") },
+        { icon: <LayoutGrid className="w-5 h-5 text-emerald-400" />, label: "Listings", onClick: () => router.push("/listings") },
+        { icon: <HelpCircle className="w-5 h-5 text-cyan-400" />, label: "FAQ", onClick: goToFaq },
+      ];
 
   return (
     <>
@@ -318,17 +331,7 @@ export function Navbar() {
             </span>
           </button>
           <button
-            onClick={() => {
-              if (window.location.pathname === "/") {
-                const el = document.getElementById("faq");
-                if (el) {
-                  const y = el.getBoundingClientRect().top + window.scrollY - 100;
-                  window.scrollTo({ top: y, behavior: "smooth" });
-                }
-              } else {
-                router.push("/#faq");
-              }
-            }}
+            onClick={goToFaq}
             title="FAQ"
             className="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors backdrop-blur-sm border border-slate-700/50"
           >
