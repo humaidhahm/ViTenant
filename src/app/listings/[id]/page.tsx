@@ -88,28 +88,28 @@ export default async function ListingDetailPage({ params }: Props) {
             <div className="flex flex-wrap gap-2 mb-4">
               <span className={`badge text-sm border ${
                 listing.roomConfiguration.includes("Ladies")
-                  ? "bg-pink-950 text-pink-300 border-pink-900"
-                  : "bg-blue-950 text-blue-300 border-blue-900"
+                  ? "bg-pink-950 text-pink-300 border-transparent"
+                  : "bg-blue-950 text-blue-300 border-transparent"
               }`}>
                 {listing.roomConfiguration}
               </span>
               {listing.owner.isNri && (
-                <span className="badge bg-amber-950 text-amber-400 border border-amber-900 text-sm">
+                <span className="badge bg-amber-950 text-amber-400 border border-transparent text-sm">
                   NRI Student
                 </span>
               )}
               <span className={`badge text-sm border ${
                 listing.listingType === "looking_for_room"
-                  ? "bg-orange-950 text-orange-300 border-orange-900"
-                  : "bg-teal-950 text-teal-300 border-teal-900"
+                  ? "bg-orange-950 text-orange-300 border-transparent"
+                  : "bg-teal-950 text-teal-300 border-transparent"
               }`}>
                 {listing.listingType === "looking_for_room" ? "Needs Room" : "Needs Roommate"}
               </span>
               <span
                 className={`badge text-sm ${
                   bedsAvailable > 0
-                    ? "bg-green-950 text-green-300 border border-green-900"
-                    : "bg-red-950 text-red-300 border border-red-900"
+                    ? "bg-green-950 text-green-300 border border-transparent"
+                    : "bg-red-950 text-red-300 border border-transparent"
                 }`}
               >
                 {bedsAvailable > 0 ? `${bedsAvailable} bed(s) available` : "Fully occupied"}
@@ -158,7 +158,7 @@ export default async function ListingDetailPage({ params }: Props) {
                 })}
               />
             </div>
-            <div className="mt-4 pt-4 border-t border-slate-800 flex items-start gap-2 text-slate-300">
+            <div className="mt-4 pt-4 border-t border-transparent flex items-start gap-2 text-slate-300">
               <MapPin className="w-4 h-4 text-slate-400 mt-0.5 shrink-0" />
               <p>{listing.locationDescription?.split(", ").join(" > ")}</p>
             </div>
@@ -174,12 +174,12 @@ export default async function ListingDetailPage({ params }: Props) {
             <div className="flex flex-col gap-0.5 mt-2">
               <div className="flex flex-wrap items-center gap-2">
                 {listing.owner.cgpa != null && (
-                  <span className="badge bg-violet-950 text-violet-300 border border-violet-900 text-xs px-2 py-0.5">
+                  <span className="badge bg-violet-950 text-violet-300 border border-transparent text-xs px-2 py-0.5">
                     {listing.owner.cgpa.toFixed(2)} GPA
                   </span>
                 )}
                 {listing.owner.yearOfStudy != null && (
-                  <span className="badge bg-blue-950 text-blue-300 border border-blue-900 text-xs px-2 py-0.5">
+                  <span className="badge bg-blue-950 text-blue-300 border border-transparent text-xs px-2 py-0.5">
                     {[,"1st","2nd","3rd","4th","5th"][listing.owner.yearOfStudy] ?? `${listing.owner.yearOfStudy}th`} Year
                   </span>
                 )}
@@ -216,8 +216,8 @@ export default async function ListingDetailPage({ params }: Props) {
                       title={acceptedTenants[i] ? acceptedTenants[i].sender.alias : "Available"}
                       className={`flex-1 h-8 rounded border flex items-center justify-center text-xs font-mono ${
                         i < listing.bedsFilled
-                          ? "bg-blue-600 border-blue-500 text-white"
-                          : "bg-slate-800 border-slate-600 text-slate-500"
+                          ? "bg-blue-600 border-transparent text-white"
+                          : "bg-slate-800 border-transparent text-slate-500"
                       }`}
                     >
                       {i < listing.bedsFilled ? "●" : "○"}
@@ -226,7 +226,7 @@ export default async function ListingDetailPage({ params }: Props) {
                 </div>
                 <p className="text-xs text-slate-400 mb-2">{bedsAvailable} of {listing.bedsTotal} available</p>
                 {acceptedTenants.length > 0 && (
-                  <div className="space-y-1 border-t border-slate-800 pt-2 mt-2">
+                  <div className="space-y-1 border-t border-transparent pt-2 mt-2">
                     <p className="text-xs text-slate-500 mb-1">Confirmed tenants</p>
                     {acceptedTenants.map((t) => (
                       <div key={t.id} className="flex items-center gap-2">
@@ -273,8 +273,8 @@ export default async function ListingDetailPage({ params }: Props) {
                           key={i}
                           className={`w-5 h-5 rounded border ${
                             i < listing.bedsFilled
-                              ? "bg-green-500 border-green-400"
-                              : "bg-slate-700 border-slate-600"
+                              ? "bg-green-500 border-transparent"
+                              : "bg-slate-700 border-transparent"
                           }`}
                         />
                       ))}
@@ -305,7 +305,7 @@ export default async function ListingDetailPage({ params }: Props) {
           )}
 
           {/* Privacy notice */}
-          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+          <div className="bg-slate-800/50 border border-transparent rounded-lg p-4">
             <div className="flex items-start gap-2">
               <ShieldCheck className="w-4 h-4 text-green-400 mt-0.5 shrink-0" />
               <div>

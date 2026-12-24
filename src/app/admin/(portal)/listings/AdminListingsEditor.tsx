@@ -56,8 +56,8 @@ function BlockPicker({
           onClick={() => toggle("Any")}
           className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all ${
             blocks[0] === "Any"
-              ? "bg-slate-600 border-slate-500 text-white"
-              : "bg-slate-800 border-slate-700 text-slate-400 hover:border-slate-500"
+              ? "bg-slate-600 border-transparent text-white"
+              : "bg-slate-800 border-transparent text-slate-400"
           }`}
         >
           Any
@@ -71,8 +71,8 @@ function BlockPicker({
             onClick={() => toggle(code)}
             className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all ${
               blocks.includes(code)
-                ? "bg-blue-600 border-blue-500 text-white"
-                : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+                ? "bg-blue-600 border-transparent text-white"
+                : "bg-slate-800 border-transparent text-slate-300"
             }`}
           >
             {code}
@@ -84,7 +84,7 @@ function BlockPicker({
           {blocks.map((code, i) => {
             const info = available.find(b => b.code === code) ?? { name: code };
             return (
-              <div key={code} className="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5">
+              <div key={code} className="flex items-center gap-1.5 bg-slate-800 border border-transparent rounded-lg px-2.5 py-1.5">
                 <span className="text-xs text-slate-500 shrink-0">&gt;</span>
                 <span className="text-xs text-white font-semibold shrink-0">{code === "Any" ? "Any Block" : `${code} Block`}</span>
                 <span className="text-xs text-slate-400 flex-1 min-w-0 truncate">{code === "Any" ? "No block preference" : info.name}</span>
@@ -178,7 +178,7 @@ export function AdminListingsEditor({ listings }: { listings: Listing[] }) {
         value={search}
         onChange={e => setSearch(e.target.value)}
         placeholder="Search by title, alias, or block…"
-        className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 mb-4"
+        className="w-full bg-slate-800 border border-transparent rounded-lg px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 mb-4"
       />
 
       <div className="space-y-3">
@@ -189,29 +189,29 @@ export function AdminListingsEditor({ listings }: { listings: Listing[] }) {
 
           return (
             <div key={l.id} className={`bg-slate-900 border rounded-xl p-4 ${
-              wasSaved ? "border-green-800" : "border-slate-800"
+              wasSaved ? "border-transparent" : "border-transparent"
             }`}>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2 mb-1">
                     <span className={`text-xs font-semibold px-2 py-0.5 rounded border ${
                       ht === "Men's Hostel"
-                        ? "bg-blue-950 text-blue-300 border-blue-900"
+                        ? "bg-blue-950 text-blue-300 border-transparent"
                         : ht === "Ladies Hostel"
-                        ? "bg-pink-950 text-pink-300 border-pink-900"
-                        : "bg-slate-800 text-slate-400 border-slate-700"
+                        ? "bg-pink-950 text-pink-300 border-transparent"
+                        : "bg-slate-800 text-slate-400 border-transparent"
                     }`}>
                       {ht ?? "Unknown"}
                     </span>
                     <span className={`text-xs font-semibold px-2 py-0.5 rounded border ${
                       l.listingType === "looking_for_room"
-                        ? "bg-orange-950 text-orange-300 border-orange-900"
-                        : "bg-teal-950 text-teal-300 border-teal-900"
+                        ? "bg-orange-950 text-orange-300 border-transparent"
+                        : "bg-teal-950 text-teal-300 border-transparent"
                     }`}>
                       {l.listingType === "looking_for_room" ? "Needs Room" : "Needs Roommate"}
                     </span>
                     {!l.isActive && (
-                      <span className="text-xs px-2 py-0.5 rounded border bg-slate-800 text-slate-500 border-slate-700">
+                      <span className="text-xs px-2 py-0.5 rounded border bg-slate-800 text-slate-500 border-transparent">
                         Inactive
                       </span>
                     )}
@@ -248,8 +248,8 @@ export function AdminListingsEditor({ listings }: { listings: Listing[] }) {
                       onClick={() => saveType(l, "looking_for_roommate")}
                       className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ${
                         l.listingType === "looking_for_roommate"
-                          ? "bg-teal-600 border-teal-500 text-white"
-                          : "bg-slate-800 border-slate-700 text-slate-400 hover:border-teal-700 hover:text-teal-300"
+                          ? "bg-teal-600 border-transparent text-white"
+                          : "bg-slate-800 border-transparent text-slate-400 hover:text-teal-300"
                       }`}
                     >
                       Needs Roommate
@@ -260,8 +260,8 @@ export function AdminListingsEditor({ listings }: { listings: Listing[] }) {
                       onClick={() => saveType(l, "looking_for_room")}
                       className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ${
                         l.listingType === "looking_for_room"
-                          ? "bg-orange-600 border-orange-500 text-white"
-                          : "bg-slate-800 border-slate-700 text-slate-400 hover:border-orange-700 hover:text-orange-300"
+                          ? "bg-orange-600 border-transparent text-white"
+                          : "bg-slate-800 border-transparent text-slate-400 hover:text-orange-300"
                       }`}
                     >
                       Needs Room
@@ -273,14 +273,14 @@ export function AdminListingsEditor({ listings }: { listings: Listing[] }) {
                 </div>
                 <button
                   onClick={() => isEditing ? setEditId(null) : openEdit(l)}
-                  className="shrink-0 p-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-400 hover:text-white hover:border-slate-500 transition-colors"
+                  className="shrink-0 p-2 rounded-lg bg-slate-800 border border-transparent text-slate-400 hover:text-white transition-colors"
                 >
                   <Pencil size={14} />
                 </button>
               </div>
 
               {isEditing && (
-                <div className="mt-4 pt-4 border-t border-slate-800 space-y-3">
+                <div className="mt-4 pt-4 border-t border-transparent space-y-3">
                   <p className="text-xs text-slate-400">
                     Select blocks for this listing (first = shown in title):
                   </p>
@@ -292,7 +292,7 @@ export function AdminListingsEditor({ listings }: { listings: Listing[] }) {
                   <div className="flex gap-2 pt-1">
                     <button
                       onClick={() => setEditId(null)}
-                      className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300 hover:border-slate-500 transition-colors"
+                      className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 border border-transparent text-slate-300 transition-colors"
                     >
                       Cancel
                     </button>

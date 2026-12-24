@@ -79,8 +79,8 @@ export default function FeedbackPage() {
                 onClick={() => setType(t.value)}
                 className={`p-3 rounded-xl border text-left transition-all ${
                   type === t.value
-                    ? "border-blue-500 bg-blue-950/50 text-white"
-                    : "border-slate-700 bg-slate-800/40 text-slate-400 hover:border-slate-600"
+                    ? "border-transparent bg-blue-950/50 text-white"
+                    : "border-transparent bg-slate-800/40 text-slate-400"
                 }`}
               >
                 <div className="mb-0.5">{t.icon}</div>
@@ -129,7 +129,7 @@ export default function FeedbackPage() {
         </div>
 
         {error && (
-          <p className="text-sm text-red-400 bg-red-950/30 border border-red-800 rounded-lg px-4 py-2">
+          <p className="text-sm text-red-400 bg-red-950/30 border border-transparent rounded-lg px-4 py-2">
             {error}
           </p>
         )}

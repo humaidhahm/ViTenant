@@ -399,21 +399,21 @@ function fmtUSD(n: number | null) {
 
 function ACBadge({ type }: { type: HostelBlock["acType"] }) {
   if (type === "AC")
-    return <span className="bg-blue-900/50 border border-blue-700/50 text-blue-300 text-[9px] font-bold px-1.5 py-0.5 rounded">AC</span>;
+    return <span className="bg-blue-900/50 border border-transparent text-blue-300 text-[9px] font-bold px-1.5 py-0.5 rounded">AC</span>;
   if (type === "Non-AC")
-    return <span className="bg-slate-700/50 border border-slate-600 text-slate-300 text-[9px] font-bold px-1.5 py-0.5 rounded">Non-AC</span>;
+    return <span className="bg-slate-700/50 border border-transparent text-slate-300 text-[9px] font-bold px-1.5 py-0.5 rounded">Non-AC</span>;
   return (
     <span className="flex gap-1">
-      <span className="bg-blue-900/50 border border-blue-700/50 text-blue-300 text-[9px] font-bold px-1.5 py-0.5 rounded">AC</span>
-      <span className="bg-slate-700/50 border border-slate-600 text-slate-300 text-[9px] font-bold px-1.5 py-0.5 rounded">Non-AC</span>
+      <span className="bg-blue-900/50 border border-transparent text-blue-300 text-[9px] font-bold px-1.5 py-0.5 rounded">AC</span>
+      <span className="bg-slate-700/50 border border-transparent text-slate-300 text-[9px] font-bold px-1.5 py-0.5 rounded">Non-AC</span>
     </span>
   );
 }
 
 function STRCell({ value }: { value: number | null }) {
   if (value === null)
-    return <td className="border border-slate-700 px-2 py-1.5 text-center text-slate-600 text-xs">—</td>;
-  return <td className="border border-slate-700 px-2 py-1.5 text-center text-slate-200 text-xs font-medium">{value}</td>;
+    return <td className="border border-transparent px-2 py-1.5 text-center text-slate-600 text-xs">—</td>;
+  return <td className="border border-transparent px-2 py-1.5 text-center text-slate-200 text-xs font-medium">{value}</td>;
 }
 
 function BlockCard({ block }: { block: HostelBlock }) {
@@ -422,9 +422,9 @@ function BlockCard({ block }: { block: HostelBlock }) {
   const hasUSD = block.pricing?.some(p => p.priceUSD);
 
   return (
-    <div className="bg-slate-900/80 border border-slate-700/60 rounded-xl p-4 flex flex-col gap-3 hover:border-slate-600 transition-colors">
+    <div className="bg-slate-900/80 border border-transparent rounded-xl p-4 flex flex-col gap-3 transition-colors">
       <div className="flex items-start gap-3">
-        <div className="shrink-0 w-11 h-11 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center">
+        <div className="shrink-0 w-11 h-11 rounded-lg bg-slate-800 border border-transparent flex items-center justify-center">
           <span className="text-white font-bold text-sm">{block.code}</span>
         </div>
         <div className="flex-1 min-w-0">
@@ -435,11 +435,11 @@ function BlockCard({ block }: { block: HostelBlock }) {
       </div>
       <div className="flex flex-wrap gap-1.5">
         {block.bedTypes.map(b => (
-          <span key={b} className="flex items-center gap-1 bg-slate-800/70 border border-slate-700/50 rounded px-2 py-0.5 text-[10px] text-slate-300">
+          <span key={b} className="flex items-center gap-1 bg-slate-800/70 border border-transparent rounded px-2 py-0.5 text-[10px] text-slate-300">
             <Bed className="w-2.5 h-2.5 text-slate-400" />{b}-bed
           </span>
         ))}
-        <span className="flex items-center gap-1 bg-slate-800/70 border border-slate-700/50 rounded px-2 py-0.5 text-[10px] text-slate-300">
+        <span className="flex items-center gap-1 bg-slate-800/70 border border-transparent rounded px-2 py-0.5 text-[10px] text-slate-300">
           <Zap className="w-2.5 h-2.5 text-yellow-400" />{block.bunker}
         </span>
       </div>
@@ -454,13 +454,13 @@ function BlockCard({ block }: { block: HostelBlock }) {
         </span>
       </div>
       {block.mess && (
-        <div className="flex items-start gap-1.5 text-[10px] text-orange-300/80 bg-orange-950/20 border border-orange-900/30 rounded-lg px-2.5 py-2">
+        <div className="flex items-start gap-1.5 text-[10px] text-orange-300/80 bg-orange-950/20 border border-transparent rounded-lg px-2.5 py-2">
           <Utensils className="w-3 h-3 shrink-0 mt-0.5 text-orange-400" />
           {block.mess}
         </div>
       )}
       {block.note && (
-        <div className="flex items-start gap-1.5 text-[10px] text-slate-400 bg-slate-800/40 border border-slate-700/40 rounded-lg px-2.5 py-2">
+        <div className="flex items-start gap-1.5 text-[10px] text-slate-400 bg-slate-800/40 border border-transparent rounded-lg px-2.5 py-2">
           <Info className="w-3 h-3 shrink-0 mt-0.5 text-slate-500" />
           {block.note}
         </div>
@@ -469,15 +469,15 @@ function BlockCard({ block }: { block: HostelBlock }) {
         <div>
           <button
             onClick={() => setShowPricing(p => !p)}
-            className="w-full flex items-center justify-between text-[10px] text-slate-400 hover:text-slate-200 bg-slate-800/40 border border-slate-700/40 rounded-lg px-2.5 py-1.5 transition-colors"
+            className="w-full flex items-center justify-between text-[10px] text-slate-400 hover:text-slate-200 bg-slate-800/40 border border-transparent rounded-lg px-2.5 py-1.5 transition-colors"
           >
             <span className="flex items-center gap-1.5"><IndianRupee className="w-3 h-3" />Fees 2026-27</span>
             <span className="text-slate-600">{showPricing ? "▲ hide" : "▼ show"}</span>
           </button>
           {showPricing && (
-            <div className="mt-1.5 rounded-lg overflow-hidden border border-slate-700/40 text-[10px]">
+            <div className="mt-1.5 rounded-lg overflow-hidden border border-transparent text-[10px]">
               {hasUSD && (
-                <div className="flex items-center gap-1 bg-slate-800/50 px-2.5 py-1 border-b border-slate-700/40">
+                <div className="flex items-center gap-1 bg-slate-800/50 px-2.5 py-1 border-b border-transparent">
                   <button
                     onClick={() => setCurrency("INR")}
                     className={`flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-semibold transition-colors ${currency === "INR" ? "bg-blue-700 text-white" : "text-slate-500 hover:text-slate-300"}`}
@@ -503,7 +503,7 @@ function BlockCard({ block }: { block: HostelBlock }) {
                 </thead>
                 <tbody>
                   {block.pricing.map((p, i) => (
-                    <tr key={i} className="border-t border-slate-700/40 hover:bg-slate-800/30">
+                    <tr key={i} className="border-t border-transparent hover:bg-slate-800/30">
                       <td className="px-2.5 py-1.5 text-slate-300 font-semibold">{p.beds}-bed</td>
                       {currency === "INR" ? (
                         <>
@@ -561,7 +561,7 @@ export default function CounsellingInfoPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 bg-slate-900 border border-slate-700 rounded-xl p-1 w-fit mb-6">
+      <div className="flex gap-1 bg-slate-900 border border-transparent rounded-xl p-1 w-fit mb-6">
         <button
           onClick={() => { setTab("men"); setSearch(""); }}
           className={`flex items-center gap-1.5 px-5 py-2 rounded-lg text-sm font-semibold transition-colors ${tab === "men" ? "bg-blue-600 text-white" : "text-slate-400 hover:text-white"}`}
@@ -581,7 +581,7 @@ export default function CounsellingInfoPage() {
         <div className="space-y-6">
 
           {/* Schedule */}
-          <div className="card border-blue-900/50 bg-blue-950/10">
+          <div className="card border-transparent bg-blue-950/10">
             <h3 className="text-xs font-bold text-blue-300 mb-2">Counselling Schedule — Anna Auditorium &amp; CS Hall</h3>
             <div className="space-y-1">
               <div className="flex gap-2 text-xs"><span className="text-orange-400 font-bold shrink-0 w-24">Mar 6, 2026</span><span className="text-slate-300">NRI &amp; Foreign category students</span></div>
@@ -603,66 +603,66 @@ export default function CounsellingInfoPage() {
             <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
               <span className="w-3 h-px bg-slate-600" />Seat Availability (STR)<span className="flex-1 h-px bg-slate-800" />
             </h3>
-            <div className="overflow-x-auto rounded-xl border border-slate-700">
+            <div className="overflow-x-auto rounded-xl border border-transparent">
               <table className="w-full border-collapse text-sm min-w-[720px]">
                 <thead>
                   <tr className="bg-slate-800">
-                    <th rowSpan={2} className="border border-slate-700 px-2 py-2 text-center text-slate-300 font-semibold text-xs">#</th>
-                    <th rowSpan={2} className="border border-slate-700 px-2 py-2 text-center text-slate-300 font-semibold text-xs">Block</th>
-                    <th rowSpan={2} className="border border-slate-700 px-2 py-2 text-left   text-slate-300 font-semibold text-xs">Building</th>
-                    <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-blue-300    font-semibold text-xs bg-blue-950/40">1B</th>
-                    <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-teal-300    font-semibold text-xs bg-teal-950/40">2B</th>
-                    <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-fuchsia-300 font-semibold text-xs bg-fuchsia-950/40">3B</th>
-                    <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-orange-300  font-semibold text-xs bg-orange-950/40">4B</th>
-                    <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-yellow-300  font-semibold text-xs bg-yellow-950/40">6B</th>
-                    <th colSpan={2} className="border border-slate-700 px-1 py-1.5 text-center text-pink-300    font-semibold text-xs bg-pink-950/40">8B</th>
-                    <th rowSpan={2} className="border border-slate-700 px-2 py-2 text-center text-emerald-300 font-semibold text-xs">Total</th>
+                    <th rowSpan={2} className="border border-transparent px-2 py-2 text-center text-slate-300 font-semibold text-xs">#</th>
+                    <th rowSpan={2} className="border border-transparent px-2 py-2 text-center text-slate-300 font-semibold text-xs">Block</th>
+                    <th rowSpan={2} className="border border-transparent px-2 py-2 text-left   text-slate-300 font-semibold text-xs">Building</th>
+                    <th colSpan={2} className="border border-transparent px-1 py-1.5 text-center text-blue-300    font-semibold text-xs bg-blue-950/40">1B</th>
+                    <th colSpan={2} className="border border-transparent px-1 py-1.5 text-center text-teal-300    font-semibold text-xs bg-teal-950/40">2B</th>
+                    <th colSpan={2} className="border border-transparent px-1 py-1.5 text-center text-fuchsia-300 font-semibold text-xs bg-fuchsia-950/40">3B</th>
+                    <th colSpan={2} className="border border-transparent px-1 py-1.5 text-center text-orange-300  font-semibold text-xs bg-orange-950/40">4B</th>
+                    <th colSpan={2} className="border border-transparent px-1 py-1.5 text-center text-yellow-300  font-semibold text-xs bg-yellow-950/40">6B</th>
+                    <th colSpan={2} className="border border-transparent px-1 py-1.5 text-center text-pink-300    font-semibold text-xs bg-pink-950/40">8B</th>
+                    <th rowSpan={2} className="border border-transparent px-2 py-2 text-center text-emerald-300 font-semibold text-xs">Total</th>
                   </tr>
                   <tr className="bg-slate-800/70">
-                    <th className="border border-slate-700 px-1 py-1 text-center text-blue-400    font-medium text-[10px] bg-blue-950/20">AC</th>
-                    <th className="border border-slate-700 px-1 py-1 text-center text-blue-400    font-medium text-[10px] bg-blue-950/20">NAC</th>
-                    <th className="border border-slate-700 px-1 py-1 text-center text-teal-400    font-medium text-[10px] bg-teal-950/20">AC</th>
-                    <th className="border border-slate-700 px-1 py-1 text-center text-teal-400    font-medium text-[10px] bg-teal-950/20">NAC</th>
-                    <th className="border border-slate-700 px-1 py-1 text-center text-fuchsia-400 font-medium text-[10px] bg-fuchsia-950/20">AC</th>
-                    <th className="border border-slate-700 px-1 py-1 text-center text-fuchsia-400 font-medium text-[10px] bg-fuchsia-950/20">NAC</th>
-                    <th className="border border-slate-700 px-1 py-1 text-center text-orange-400  font-medium text-[10px] bg-orange-950/20">AC</th>
-                    <th className="border border-slate-700 px-1 py-1 text-center text-orange-400  font-medium text-[10px] bg-orange-950/20">NAC</th>
-                    <th className="border border-slate-700 px-1 py-1 text-center text-yellow-400  font-medium text-[10px] bg-yellow-950/20">AC</th>
-                    <th className="border border-slate-700 px-1 py-1 text-center text-yellow-400  font-medium text-[10px] bg-yellow-950/20">NAC</th>
-                    <th className="border border-slate-700 px-1 py-1 text-center text-pink-400    font-medium text-[10px] bg-pink-950/20">AC</th>
-                    <th className="border border-slate-700 px-1 py-1 text-center text-pink-400    font-medium text-[10px] bg-pink-950/20">NAC</th>
+                    <th className="border border-transparent px-1 py-1 text-center text-blue-400    font-medium text-[10px] bg-blue-950/20">AC</th>
+                    <th className="border border-transparent px-1 py-1 text-center text-blue-400    font-medium text-[10px] bg-blue-950/20">NAC</th>
+                    <th className="border border-transparent px-1 py-1 text-center text-teal-400    font-medium text-[10px] bg-teal-950/20">AC</th>
+                    <th className="border border-transparent px-1 py-1 text-center text-teal-400    font-medium text-[10px] bg-teal-950/20">NAC</th>
+                    <th className="border border-transparent px-1 py-1 text-center text-fuchsia-400 font-medium text-[10px] bg-fuchsia-950/20">AC</th>
+                    <th className="border border-transparent px-1 py-1 text-center text-fuchsia-400 font-medium text-[10px] bg-fuchsia-950/20">NAC</th>
+                    <th className="border border-transparent px-1 py-1 text-center text-orange-400  font-medium text-[10px] bg-orange-950/20">AC</th>
+                    <th className="border border-transparent px-1 py-1 text-center text-orange-400  font-medium text-[10px] bg-orange-950/20">NAC</th>
+                    <th className="border border-transparent px-1 py-1 text-center text-yellow-400  font-medium text-[10px] bg-yellow-950/20">AC</th>
+                    <th className="border border-transparent px-1 py-1 text-center text-yellow-400  font-medium text-[10px] bg-yellow-950/20">NAC</th>
+                    <th className="border border-transparent px-1 py-1 text-center text-pink-400    font-medium text-[10px] bg-pink-950/20">AC</th>
+                    <th className="border border-transparent px-1 py-1 text-center text-pink-400    font-medium text-[10px] bg-pink-950/20">NAC</th>
                   </tr>
                 </thead>
                 <tbody>
                   {MH_STR.map((b, i) => (
                     <tr key={b.sno} className={i % 2 === 0 ? "bg-slate-900/60 hover:bg-slate-800/60" : "bg-slate-900/20 hover:bg-slate-800/40"}>
-                      <td className="border border-slate-700 px-1.5 py-1.5 text-center text-slate-500 text-xs">{b.sno}</td>
-                      <td className="border border-slate-700 px-1.5 py-1.5 text-center font-bold text-blue-400 text-xs">{b.block}</td>
-                      <td className="border border-slate-700 px-2   py-1.5 text-left   text-slate-200 text-xs font-medium whitespace-nowrap">{b.name}</td>
+                      <td className="border border-transparent px-1.5 py-1.5 text-center text-slate-500 text-xs">{b.sno}</td>
+                      <td className="border border-transparent px-1.5 py-1.5 text-center font-bold text-blue-400 text-xs">{b.block}</td>
+                      <td className="border border-transparent px-2   py-1.5 text-left   text-slate-200 text-xs font-medium whitespace-nowrap">{b.name}</td>
                       <STRCell value={b.beds1ac}/><STRCell value={b.beds1nac}/>
                       <STRCell value={b.beds2ac}/><STRCell value={b.beds2nac}/>
                       <STRCell value={b.beds3ac}/><STRCell value={b.beds3nac}/>
                       <STRCell value={b.beds4ac}/><STRCell value={b.beds4nac}/>
                       <STRCell value={b.beds6ac}/><STRCell value={b.beds6nac}/>
                       <STRCell value={b.beds8ac}/><STRCell value={b.beds8nac}/>
-                      <td className="border border-slate-700 px-1.5 py-1.5 text-center font-bold text-emerald-400 text-xs">{b.total.toLocaleString()}</td>
+                      <td className="border border-transparent px-1.5 py-1.5 text-center font-bold text-emerald-400 text-xs">{b.total.toLocaleString()}</td>
                     </tr>
                   ))}
                   <tr className="bg-slate-700/50">
-                    <td colSpan={3} className="border border-slate-600 px-2 py-2 text-right text-slate-300 text-xs font-bold">Total</td>
-                    <td className="border border-slate-600 px-1 py-2 text-center text-blue-300    text-xs">533</td>
-                    <td className="border border-slate-600 px-1 py-2 text-center text-blue-300    text-xs">481</td>
-                    <td className="border border-slate-600 px-1 py-2 text-center text-teal-300    text-xs">3270</td>
-                    <td className="border border-slate-600 px-1 py-2 text-center text-teal-300    text-xs">742</td>
-                    <td className="border border-slate-600 px-1 py-2 text-center text-fuchsia-300 text-xs">2832</td>
-                    <td className="border border-slate-600 px-1 py-2 text-center text-fuchsia-300 text-xs">1131</td>
-                    <td className="border border-slate-600 px-1 py-2 text-center text-orange-300  text-xs">5388</td>
-                    <td className="border border-slate-600 px-1 py-2 text-center text-orange-300  text-xs">1628</td>
-                    <td className="border border-slate-600 px-1 py-2 text-center text-yellow-300  text-xs">4620</td>
-                    <td className="border border-slate-600 px-1 py-2 text-center text-yellow-300  text-xs">1122</td>
-                    <td className="border border-slate-600 px-1 py-2 text-center text-pink-300    text-xs">264</td>
-                    <td className="border border-slate-600 px-1 py-2 text-center text-pink-300    text-xs">0</td>
-                    <td className="border border-slate-600 px-1 py-2 text-center text-emerald-300 text-xs font-bold">22,011</td>
+                    <td colSpan={3} className="border border-transparent px-2 py-2 text-right text-slate-300 text-xs font-bold">Total</td>
+                    <td className="border border-transparent px-1 py-2 text-center text-blue-300    text-xs">533</td>
+                    <td className="border border-transparent px-1 py-2 text-center text-blue-300    text-xs">481</td>
+                    <td className="border border-transparent px-1 py-2 text-center text-teal-300    text-xs">3270</td>
+                    <td className="border border-transparent px-1 py-2 text-center text-teal-300    text-xs">742</td>
+                    <td className="border border-transparent px-1 py-2 text-center text-fuchsia-300 text-xs">2832</td>
+                    <td className="border border-transparent px-1 py-2 text-center text-fuchsia-300 text-xs">1131</td>
+                    <td className="border border-transparent px-1 py-2 text-center text-orange-300  text-xs">5388</td>
+                    <td className="border border-transparent px-1 py-2 text-center text-orange-300  text-xs">1628</td>
+                    <td className="border border-transparent px-1 py-2 text-center text-yellow-300  text-xs">4620</td>
+                    <td className="border border-transparent px-1 py-2 text-center text-yellow-300  text-xs">1122</td>
+                    <td className="border border-transparent px-1 py-2 text-center text-pink-300    text-xs">264</td>
+                    <td className="border border-transparent px-1 py-2 text-center text-pink-300    text-xs">0</td>
+                    <td className="border border-transparent px-1 py-2 text-center text-emerald-300 text-xs font-bold">22,011</td>
                   </tr>
                 </tbody>
               </table>
@@ -680,7 +680,7 @@ export default function CounsellingInfoPage() {
                 placeholder="Search block…"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                className="bg-slate-900 border border-slate-700 rounded-xl px-4 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-slate-500 w-full sm:w-52"
+                className="bg-slate-900 border border-transparent rounded-xl px-4 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-slate-500 w-full sm:w-52"
               />
             </div>
             <div className="flex flex-wrap gap-3 mb-3 text-[10px] text-slate-500">
@@ -705,17 +705,17 @@ export default function CounsellingInfoPage() {
         <div className="space-y-6">
 
           {/* Schedule */}
-          <div className="card border-pink-900/50 bg-pink-950/10">
+          <div className="card border-transparent bg-pink-950/10">
             <h3 className="text-xs font-bold text-pink-300 mb-3">Counselling Schedule — Anna Auditorium &amp; CS Hall</h3>
             <p className="text-xs font-semibold text-orange-300 mb-1.5">March 5, 2026 (Thursday)</p>
-            <div className="space-y-1 pl-3 border-l border-orange-800 mb-3">
+            <div className="space-y-1 pl-3 border-l border-transparent mb-3">
               <div className="flex justify-between text-xs"><span className="text-slate-300">NRI 1 — Rank 1 to 87</span><span className="text-slate-400">7:00 PM onward</span></div>
               <div className="flex justify-between text-xs"><span className="text-slate-300">NRI 2 — Rank 1 to 111</span><span className="text-slate-400">7:20 PM onward</span></div>
               <div className="flex justify-between text-xs"><span className="text-slate-300">NRI 3 — Rank 1 to 110</span><span className="text-slate-400">7:40 PM onward</span></div>
               <div className="flex justify-between text-xs"><span className="text-slate-300">GP4 — Rank 1 to 687</span><span className="text-slate-400">8:00 PM onward</span></div>
             </div>
             <p className="text-xs font-semibold text-emerald-300 mb-1.5">March 6, 2026 (Friday)</p>
-            <div className="space-y-1 pl-3 border-l border-emerald-800">
+            <div className="space-y-1 pl-3 border-l border-transparent">
               <div className="flex justify-between text-xs"><span className="text-slate-300">GP1 — Rank 1 to 1415</span><span className="text-slate-400">8:00 AM onward</span></div>
               <div className="flex justify-between text-xs"><span className="text-slate-300">GP2 — Rank 1 to 2061</span><span className="text-slate-400">11:00 AM onward</span></div>
               <div className="flex justify-between text-xs"><span className="text-slate-300">GP3 — Rank 1 to 1729</span><span className="text-slate-400">2:00 PM onward</span></div>
@@ -724,7 +724,7 @@ export default function CounsellingInfoPage() {
           </div>
 
           {/* Fee terms */}
-          <div className="card border-teal-900/50 bg-teal-950/10">
+          <div className="card border-transparent bg-teal-950/10">
             <h3 className="text-xs font-bold text-teal-300 mb-2">Fee Terms — 2026-27 (Official LH Sheet)</h3>
             <div className="grid sm:grid-cols-3 gap-3 text-xs">
               <div className="flex items-start gap-2 text-slate-300"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" /><span>Fee covers <strong className="text-white">both semesters</strong> (Fall &amp; Winter)</span></div>
@@ -745,7 +745,7 @@ export default function CounsellingInfoPage() {
                 placeholder="Search block…"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                className="bg-slate-900 border border-slate-700 rounded-xl px-4 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-slate-500 w-full sm:w-52"
+                className="bg-slate-900 border border-transparent rounded-xl px-4 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-slate-500 w-full sm:w-52"
               />
             </div>
             <div className="flex flex-wrap gap-3 mb-3 text-[10px] text-slate-500">

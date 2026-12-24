@@ -74,8 +74,8 @@ function NotificationsPopover({
   const total = counts.requests + counts.messages;
 
   return (
-    <div className="w-64 rounded-xl border border-slate-700/80 bg-[#0a0f20] shadow-2xl overflow-hidden">
-      <div className="flex items-center gap-2 px-4 py-2.5 border-b border-slate-700/60 bg-slate-900/80">
+    <div className="w-64 rounded-xl border border-transparent bg-[#0a0f20] shadow-2xl overflow-hidden">
+      <div className="flex items-center gap-2 px-4 py-2.5 border-b border-transparent bg-slate-900/80">
         <span className="text-slate-200 font-semibold text-xs">Notifications</span>
         {total > 0 && (
           <span className="bg-red-500 text-white text-[9px] font-bold rounded-full px-1.5 py-0.5 leading-none ml-auto">
@@ -87,7 +87,7 @@ function NotificationsPopover({
         <Link
           href="/requests"
           onClick={onNavigate}
-          className="flex items-center gap-2.5 p-2.5 rounded-lg bg-orange-950/30 border border-orange-900/40 hover:bg-orange-950/50 transition-colors"
+          className="flex items-center gap-2.5 p-2.5 rounded-lg bg-orange-950/30 border border-transparent hover:bg-orange-950/50 transition-colors"
         >
           <ClipboardList className="w-4 h-4 text-orange-400 shrink-0" />
           <div className="flex-1 min-w-0">
@@ -105,7 +105,7 @@ function NotificationsPopover({
         <Link
           href="/chat"
           onClick={onNavigate}
-          className="flex items-center gap-2.5 p-2.5 rounded-lg bg-cyan-950/30 border border-cyan-900/40 hover:bg-cyan-950/50 transition-colors"
+          className="flex items-center gap-2.5 p-2.5 rounded-lg bg-cyan-950/30 border border-transparent hover:bg-cyan-950/50 transition-colors"
         >
           <MessageCircle className="w-4 h-4 text-cyan-400 shrink-0" />
           <div className="flex-1 min-w-0">
@@ -323,7 +323,7 @@ export function Navbar() {
           <button
             onClick={() => window.dispatchEvent(new Event("vitenant:open-2027-feedback-modal"))}
             title="Open 2027 Feedback"
-            className="h-9 min-w-[178px] px-4 rounded-lg border border-emerald-400/40 text-emerald-50 text-xs font-bold tracking-wide bg-emerald-600 hover:bg-emerald-500 shadow-[0_0_14px_rgba(34,197,94,0.30)] transition-colors"
+            className="h-9 min-w-[178px] px-4 rounded-lg text-emerald-50 text-xs font-bold tracking-wide bg-emerald-600 hover:bg-emerald-500 transition-colors"
           >
             <span className="flex items-center justify-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" />
@@ -333,21 +333,21 @@ export function Navbar() {
           <button
             onClick={goToFaq}
             title="FAQ"
-            className="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors backdrop-blur-sm border border-slate-700/50"
+            className="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors backdrop-blur-sm border border-transparent"
           >
             <HelpCircle className="w-4 h-4" />
           </button>
           <button
             onClick={() => router.push("/feedback")}
             title="Report a Bug"
-            className="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors backdrop-blur-sm border border-slate-700/50"
+            className="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors backdrop-blur-sm border border-transparent"
           >
             <Bug className="w-4 h-4" />
           </button>
           <button
             onClick={() => signOut({ callbackUrl: "/" })}
             title="Sign Out"
-            className="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-rose-950 text-slate-300 hover:text-rose-400 transition-colors backdrop-blur-sm border border-slate-700/50"
+            className="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-rose-950 text-slate-300 hover:text-rose-400 transition-colors backdrop-blur-sm border border-transparent"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -362,7 +362,7 @@ export function Navbar() {
       </div>
 
       {/* Bottom tab bar — mobile only */}
-      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-slate-800 border-t-2 border-blue-500/40 flex items-stretch safe-area-inset-bottom shadow-[0_-4px_24px_rgba(59,130,246,0.12)]">
+      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-slate-800 flex items-stretch safe-area-inset-bottom">
         {mobileCoreItems.filter(item => !item.separator).map((item, i) => (
           <button
             key={i}

@@ -197,7 +197,7 @@ export function ChatWindow({
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 flex flex-col" style={{ height: "calc(100vh - 4rem)" }}>
       {/* Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-4">
+      <div className="flex items-center justify-between pb-4 border-b border-transparent mb-4">
         <div className="flex items-center gap-3">
           <Link href="/chat" className="text-slate-400 hover:text-white">
             ← 
@@ -218,7 +218,7 @@ export function ChatWindow({
             ⋯
           </button>
           {showActions && (
-            <div className="absolute right-0 top-full mt-1 bg-slate-800 border border-slate-700 rounded-lg shadow-xl z-10 min-w-[150px]">
+            <div className="absolute right-0 top-full mt-1 bg-slate-800 border border-transparent rounded-lg shadow-xl z-10 min-w-[150px]">
               <button
                 onClick={reportUser}
                 className="block w-full text-left px-4 py-2.5 text-sm text-yellow-400 hover:bg-slate-700 flex items-center gap-2"
@@ -237,7 +237,7 @@ export function ChatWindow({
       </div>
 
       {/* Privacy notice */}
-      <div className="bg-blue-950/30 border border-blue-900 rounded-lg px-3 py-2 mb-4 text-xs text-blue-300 text-center flex items-center justify-center gap-1.5">
+      <div className="bg-blue-950/30 border border-transparent rounded-lg px-3 py-2 mb-4 text-xs text-blue-300 text-center flex items-center justify-center gap-1.5">
         <Lock className="w-3 h-3 shrink-0" /> This is an anonymous chat. No real names or contact info shared.
       </div>
 
@@ -297,7 +297,7 @@ export function ChatWindow({
       </div>
 
       {/* Input */}
-      <form onSubmit={sendMessage} className="flex gap-2 pt-4 border-t border-slate-800">
+      <form onSubmit={sendMessage} className="flex gap-2 pt-4 border-t border-transparent">
         <button
           type="button"
           onClick={() => setShowPhoneModal(true)}
@@ -322,14 +322,14 @@ export function ChatWindow({
       {/* Phone number modal */}
       {showPhoneModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+          <div className="bg-slate-900 border border-transparent rounded-2xl p-6 w-full max-w-sm shadow-2xl">
             <div className="flex justify-center mb-3">
               <Phone className="w-8 h-8 text-green-400" />
             </div>
             <h3 className="text-white font-bold text-lg text-center mb-1">Share Phone Number</h3>
 
             {/* Disclaimer */}
-            <div className="bg-yellow-950/50 border border-yellow-800 rounded-lg px-4 py-3 mb-4 text-xs text-yellow-300 leading-relaxed">
+            <div className="bg-yellow-950/50 border border-transparent rounded-lg px-4 py-3 mb-4 text-xs text-yellow-300 leading-relaxed">
               <p className="font-semibold mb-1 flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5" /> Disclaimer</p>
               <p>
                 Sharing your phone number is <strong>entirely voluntary</strong>. Once sent, it is

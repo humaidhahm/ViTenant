@@ -347,7 +347,7 @@ function DangerZone() {
   }
 
   return (
-    <div className="mt-6 card border-red-900/50">
+    <div className="mt-6 card border-transparent">
       <h3 className="font-semibold text-red-400 mb-1">Danger Zone</h3>
       <p className="text-sm text-slate-400 mb-4">
         Permanently delete your account, all your listings, requests, and chat history. This cannot be undone.

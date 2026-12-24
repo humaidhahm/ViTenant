@@ -85,7 +85,7 @@ function DockItem({
         <motion.div
           ref={ref}
           style={{ width: size, height: size }}
-          className="inline-flex items-center justify-center rounded-full bg-slate-800/80 border border-slate-700 shadow-md"
+          className="inline-flex items-center justify-center rounded-full bg-slate-800/80 border border-transparent shadow-md"
         >
           {icon}
         </motion.div>
@@ -126,7 +126,7 @@ export default function Dock({
     <div
       onMouseMove={({ pageX }) => mouseX.set(pageX)}
       onMouseLeave={() => mouseX.set(Infinity)}
-      className={`${className} absolute top-3 left-1/2 -translate-x-1/2 flex items-center w-fit gap-6 rounded-2xl border border-slate-700/60 bg-slate-900/80 backdrop-blur-md pt-3 pb-3 px-6`}
+      className={`${className} absolute top-3 left-1/2 -translate-x-1/2 flex items-center w-fit gap-6 rounded-2xl border border-transparent bg-slate-900/80 backdrop-blur-md pt-3 pb-3 px-6`}
       role="toolbar"
       aria-label="Navigation dock"
     >

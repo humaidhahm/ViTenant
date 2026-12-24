@@ -110,7 +110,7 @@ export default async function DashboardPage() {
 
       {/* Getting started — only for genuinely new users */}
       {isNewUser && (
-        <div className="mb-8 card border-blue-800 bg-blue-950/20">
+        <div className="mb-8 card border-transparent bg-blue-950/20">
           <h2 className="text-lg font-semibold text-white mb-1">Welcome to ViTenant</h2>
           <p className="text-slate-400 text-sm mb-5">Here is how to get started:</p>
           <div className="grid sm:grid-cols-3 gap-4">
@@ -138,7 +138,7 @@ export default async function DashboardPage() {
         const pct = Math.round((filled / fields.length) * 100);
         if (pct >= 100) return null;
         return (
-          <div className="mb-6 card border-blue-800 bg-blue-950/20">
+          <div className="mb-6 card border-transparent bg-blue-950/20">
             <div className="flex items-center justify-between mb-2">
               <p className="text-white font-medium text-sm">Complete your profile</p>
               <span className="text-blue-400 text-sm font-bold">{pct}%</span>
@@ -174,7 +174,7 @@ export default async function DashboardPage() {
                 <Link
                   key={slot.id}
                   href={`/listings/${l.id}`}
-                  className="flex items-center justify-between p-4 card hover:border-green-700 transition-colors border-green-900 bg-green-950/10"
+                  className="flex items-center justify-between p-4 card transition-colors border-transparent bg-green-950/10"
                 >
                   <div>
                     <div className="flex items-center gap-1.5">
@@ -191,8 +191,8 @@ export default async function DashboardPage() {
                           key={i}
                           className={`w-4 h-4 rounded-sm border ${
                             i < l.bedsFilled
-                              ? "bg-green-500 border-green-400"
-                              : "bg-slate-700 border-slate-600"
+                              ? "bg-green-500 border-transparent"
+                              : "bg-slate-700 border-transparent"
                           }`}
                         />
                       ))}
@@ -223,7 +223,7 @@ export default async function DashboardPage() {
                 <Link
                   key={l.id}
                   href={`/listings/${l.id}`}
-                  className="card hover:border-slate-600 transition-colors p-4 block"
+                  className="card transition-colors p-4 block"
                 >
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <p className="text-white font-medium text-sm leading-tight line-clamp-2">{l.title}</p>
@@ -242,7 +242,7 @@ export default async function DashboardPage() {
                     <span className="text-slate-600 text-xs font-mono">{l.owner.alias}</span>
                   </div>
                   {isLookingForRoom && (
-                    <span className="mt-2 inline-block text-[10px] bg-fuchsia-950 border border-fuchsia-800 text-fuchsia-300 px-1.5 py-0.5 rounded-full">Looking for room</span>
+                    <span className="mt-2 inline-block text-[10px] bg-fuchsia-950 border border-transparent text-fuchsia-300 px-1.5 py-0.5 rounded-full">Looking for room</span>
                   )}
                 </Link>
               );
@@ -274,7 +274,7 @@ export default async function DashboardPage() {
                       </Link>
                       <div className="flex items-center gap-2 shrink-0">
                         {!l.isActive && (
-                          <span className="text-[10px] bg-slate-700 border border-slate-600 text-slate-400 px-1.5 py-0.5 rounded-full">Closed</span>
+                          <span className="text-[10px] bg-slate-700 border border-transparent text-slate-400 px-1.5 py-0.5 rounded-full">Closed</span>
                         )}
                         <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
                           available > 0 ? "bg-green-900 text-green-300" : "bg-red-900 text-red-300"
@@ -291,8 +291,8 @@ export default async function DashboardPage() {
                           key={i}
                           className={`w-4 h-4 rounded-sm border ${
                             i < l.bedsFilled
-                              ? "bg-blue-500 border-blue-400"
-                              : "bg-slate-600 border-slate-500"
+                              ? "bg-blue-500 border-transparent"
+                              : "bg-slate-600 border-transparent"
                           }`}
                         />
                       ))}
@@ -301,7 +301,7 @@ export default async function DashboardPage() {
                     {l.joinRequests.length > 0 && (
                       <div className="flex flex-wrap gap-1 mt-1">
                         {l.joinRequests.map((jr) => (
-                          <span key={jr.id} className="text-xs bg-blue-950 text-blue-300 border border-blue-800 px-2 py-0.5 rounded-full font-mono">
+                          <span key={jr.id} className="text-xs bg-blue-950 text-blue-300 border border-transparent px-2 py-0.5 rounded-full font-mono">
                             {jr.sender.alias}
                           </span>
                         ))}
@@ -346,7 +346,7 @@ export default async function DashboardPage() {
 
 function StatCard({ label, value, highlight, verified }: { label: string; value: string | number; highlight?: boolean; verified?: boolean }) {
   return (
-    <div className={`card text-center ${highlight ? "border-yellow-800 bg-yellow-950/20" : ""}`}>
+    <div className={`card text-center ${highlight ? "border-transparent bg-yellow-950/20" : ""}`}>
       <div className={`text-2xl font-bold flex items-center justify-center gap-1.5 ${highlight ? "text-yellow-400" : "text-white"}`}>
         {verified !== undefined ? (
           verified ? (

@@ -119,7 +119,7 @@ export default function Stepper({
   return (
     <div className="flex w-full flex-col" {...rest}>
       <div
-        className={`mx-auto w-full rounded-2xl bg-slate-900 border border-slate-800 shadow-xl ${stepCircleContainerClassName}`}
+        className={`mx-auto w-full rounded-2xl bg-slate-900 border border-transparent shadow-xl ${stepCircleContainerClassName}`}
       >
         {/* Step indicators */}
         <div className={`flex w-full items-center p-8 pb-4 ${stepContainerClassName}`}>
@@ -299,7 +299,7 @@ function StepIndicator({
           complete: { scale: 1, backgroundColor: '#2563eb', color: '#ffffff' },
         }}
         transition={{ duration: 0.25 }}
-        className="flex h-9 w-9 items-center justify-center rounded-full font-semibold border border-slate-700"
+        className="flex h-9 w-9 items-center justify-center rounded-full font-semibold border border-transparent"
       >
         {status === 'complete' ? (
           <CheckIcon className="h-4 w-4 text-white" />

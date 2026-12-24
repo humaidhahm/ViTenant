@@ -166,7 +166,7 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description, 
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"
             onClick={() => !loading && setShowEdit(false)}
           />
-          <div className="relative bg-slate-900 border border-slate-700 rounded-2xl p-6 w-full max-w-sm shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="relative bg-slate-900 border border-transparent rounded-2xl p-6 w-full max-w-sm shadow-2xl max-h-[90vh] overflow-y-auto">
             <h2 className="text-lg font-bold text-white mb-4">Edit Room</h2>
             <div className="space-y-4">
               {/* Block picker */}
@@ -179,8 +179,8 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description, 
                       onClick={() => toggleEditBlock("Any")}
                       className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all ${
                         editBlocks[0] === "Any"
-                          ? "bg-slate-600 border-slate-500 text-white"
-                          : "bg-slate-800 border-slate-700 text-slate-400 hover:border-slate-500"
+                          ? "bg-slate-600 border-transparent text-white"
+                          : "bg-slate-800 border-transparent text-slate-400"
                       }`}
                     >
                       Any
@@ -196,8 +196,8 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description, 
                           title={name}
                           className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all ${
                             selected
-                              ? "bg-blue-600 border-blue-500 text-white"
-                              : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+                              ? "bg-blue-600 border-transparent text-white"
+                              : "bg-slate-800 border-transparent text-slate-300"
                           }`}
                         >
                           {code}
@@ -210,7 +210,7 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description, 
                       {editBlocks.map((code, i) => {
                         const info = availableBlocks.find(b => b.code === code);
                         return (
-                          <div key={code} className="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5">
+                          <div key={code} className="flex items-center gap-1.5 bg-slate-800 border border-transparent rounded-lg px-2.5 py-1.5">
                             <span className="text-xs text-slate-500 shrink-0">&gt;</span>
                             <span className="text-xs text-white font-semibold shrink-0">{code === "Any" ? "Any Block" : `${code} Block`}</span>
                             <span className="text-xs text-slate-400 flex-1 min-w-0 truncate">{code === "Any" ? "No block preference" : info?.name}</span>
@@ -237,7 +237,7 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description, 
                   value={editDesc}
                   onChange={(e) => setEditDesc(e.target.value)}
                   rows={4}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 resize-none"
+                  className="w-full bg-slate-800 border border-transparent rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 resize-none"
                   placeholder="Describe the room, house rules, what kind of flatmate you're looking for..."
                 />
               </div>
@@ -250,7 +250,7 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description, 
                     max={20}
                     value={editBedsTotal}
                     onChange={(e) => setEditBedsTotal(Number(e.target.value))}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
+                    className="w-full bg-slate-800 border border-transparent rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
                   />
                 </div>
                 <div>
@@ -261,7 +261,7 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description, 
                     max={editBedsTotal}
                     value={editBedsFilled}
                     onChange={(e) => setEditBedsFilled(Number(e.target.value))}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
+                    className="w-full bg-slate-800 border border-transparent rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -292,7 +292,7 @@ export function ListingActions({ listingId, bedsTotal, bedsFilled, description, 
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"
             onClick={() => !loading && setModal(null)}
           />
-          <div className="relative bg-slate-900 border border-slate-700 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+          <div className="relative bg-slate-900 border border-transparent rounded-2xl p-6 w-full max-w-sm shadow-2xl">
             <div className="text-center mb-5">
               {cfg.icon}
               <h2 className="text-lg font-bold text-white mb-1">{cfg.title}</h2>

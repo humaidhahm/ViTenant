@@ -117,8 +117,8 @@ export default function CreateListingPage() {
               onClick={() => setListingType("looking_for_roommate")}
               className={`py-3 px-2 rounded-lg font-semibold border transition-all text-sm ${
                 listingType === "looking_for_roommate"
-                  ? "bg-teal-600 border-teal-500 text-white"
-                  : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+                  ? "bg-teal-600 border-transparent text-white"
+                  : "bg-slate-800 border-transparent text-slate-300"
               }`}
             >
               <span className="flex flex-col items-center gap-0.5 leading-tight">
@@ -131,8 +131,8 @@ export default function CreateListingPage() {
               onClick={() => setListingType("looking_for_room")}
               className={`py-3 px-2 rounded-lg font-semibold border transition-all text-sm ${
                 listingType === "looking_for_room"
-                  ? "bg-orange-600 border-orange-500 text-white"
-                  : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+                  ? "bg-orange-600 border-transparent text-white"
+                  : "bg-slate-800 border-transparent text-slate-300"
               }`}
             >
               <span className="flex flex-col items-center gap-0.5 leading-tight">
@@ -165,13 +165,13 @@ export default function CreateListingPage() {
                   className={`relative py-3 rounded-lg font-semibold border transition-all ${
                     isLocked
                       ? isMens
-                        ? "bg-slate-900 border-slate-800 text-slate-600 cursor-not-allowed"
-                        : "bg-pink-950/30 border-pink-900/40 text-pink-700 cursor-not-allowed"
+                        ? "bg-slate-900 border-transparent text-slate-600 cursor-not-allowed"
+                        : "bg-pink-950/30 border-transparent text-pink-700 cursor-not-allowed"
                       : isSelected
                       ? isMens
-                        ? "bg-blue-600 border-blue-500 text-white"
-                        : "bg-pink-600 border-pink-500 text-white"
-                      : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+                        ? "bg-blue-600 border-transparent text-white"
+                        : "bg-pink-600 border-transparent text-white"
+                      : "bg-slate-800 border-transparent text-slate-300"
                   }`}
                 >
                   {isLocked && (
@@ -198,8 +198,8 @@ export default function CreateListingPage() {
                 onClick={() => setAc(opt)}
                 className={`py-3 rounded-lg font-semibold border transition-all ${
                   ac === opt
-                    ? "bg-blue-600 border-blue-500 text-white"
-                    : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+                    ? "bg-blue-600 border-transparent text-white"
+                    : "bg-slate-800 border-transparent text-slate-300"
                 }`}
               >
                 {opt}
@@ -259,8 +259,8 @@ export default function CreateListingPage() {
                   onClick={() => toggleBlock("Any")}
                   className={`px-3 py-1.5 rounded-lg text-sm font-semibold border transition-all ${
                     selectedBlocks[0] === "Any"
-                      ? "bg-slate-600 border-slate-500 text-white"
-                      : "bg-slate-800 border-slate-700 text-slate-400 hover:border-slate-500"
+                      ? "bg-slate-600 border-transparent text-white"
+                      : "bg-slate-800 border-transparent text-slate-400"
                   }`}
                 >
                   Any
@@ -276,8 +276,8 @@ export default function CreateListingPage() {
                       title={name}
                       className={`px-3 py-1.5 rounded-lg text-sm font-semibold border transition-all ${
                         selected
-                          ? "bg-blue-600 border-blue-500 text-white"
-                          : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+                          ? "bg-blue-600 border-transparent text-white"
+                          : "bg-slate-800 border-transparent text-slate-300"
                       }`}
                     >
                       {code}
@@ -295,7 +295,7 @@ export default function CreateListingPage() {
                     return (
                       <div
                         key={code}
-                        className="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2"
+                        className="flex items-center gap-2 bg-slate-800 border border-transparent rounded-lg px-3 py-2"
                       >
                         <span className="text-xs text-slate-500 shrink-0">&gt;</span>
                         <span className="text-sm text-white font-semibold shrink-0">{isAny ? "Any Block" : `${code} Block`}</span>
@@ -345,7 +345,7 @@ export default function CreateListingPage() {
         </div>
 
         {error && (
-          <div className="bg-red-950 border border-red-800 text-red-300 px-4 py-3 rounded-lg text-sm">
+          <div className="bg-red-950 border border-transparent text-red-300 px-4 py-3 rounded-lg text-sm">
             {error}
           </div>
         )}

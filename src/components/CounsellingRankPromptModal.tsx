@@ -78,7 +78,7 @@ export function CounsellingRankPromptModal() {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
-      <div className="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-6">
+      <div className="w-full max-w-sm bg-slate-900 border border-transparent rounded-2xl shadow-2xl p-6">
         <div className="flex flex-col items-center text-center mb-5">
           <div className="w-12 h-12 rounded-full bg-fuchsia-600/20 flex items-center justify-center mb-3">
             <Trophy className="w-6 h-6 text-fuchsia-400" />

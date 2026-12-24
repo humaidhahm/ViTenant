@@ -56,7 +56,7 @@ function LoginContent() {
         <p className="text-slate-400 mb-8">VIT&apos;s anonymous roommate finder</p>
 
         {error && (
-          <div className="bg-red-950 border border-red-800 text-red-300 px-4 py-3 rounded-lg text-sm mb-5">
+          <div className="bg-red-950 border border-transparent text-red-300 px-4 py-3 rounded-lg text-sm mb-5">
             {error}
           </div>
         )}
@@ -84,7 +84,7 @@ function LoginContent() {
           Non-VIT accounts will be rejected after sign-in.
         </p>
 
-        <div className="mt-6 pt-5 border-t border-slate-800 flex items-start gap-3 text-xs text-slate-500 text-left">
+        <div className="mt-6 pt-5 border-t border-transparent flex items-start gap-3 text-xs text-slate-500 text-left">
           <span className="text-base"></span>
           <p>Your real identity is never shown publicly. You&apos;re assigned a random alias.</p>
         </div>

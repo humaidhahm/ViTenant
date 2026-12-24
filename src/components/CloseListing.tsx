@@ -36,8 +36,8 @@ export function CloseListing({ listingId, isActive }: Props) {
       title={active ? "Close listing" : "Reopen listing"}
       className={`shrink-0 flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg border font-medium transition-colors ${
         active
-          ? "bg-slate-700 border-slate-600 text-slate-300 hover:bg-red-950 hover:border-red-800 hover:text-red-300"
-          : "bg-green-950 border-green-800 text-green-300 hover:bg-green-900"
+          ? "bg-slate-700 border-transparent text-slate-300 hover:bg-red-950 hover:text-red-300"
+          : "bg-green-950 border-transparent text-green-300 hover:bg-green-900"
       }`}
     >
       {loading ? (

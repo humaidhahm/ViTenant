@@ -33,7 +33,7 @@ export function RequestActions({ requestId }: Props) {
   if (accepted) {
     return (
       <div className="shrink-0 flex flex-col items-end gap-2">
-        <div className="bg-green-950/60 border border-green-800 rounded-lg px-3 py-2 text-right">
+        <div className="bg-green-950/60 border border-transparent rounded-lg px-3 py-2 text-right">
           <p className="text-green-400 text-xs font-semibold flex items-center gap-1">
               <Check className="w-3.5 h-3.5" /> Accepted!
             </p>

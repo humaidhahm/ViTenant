@@ -59,7 +59,7 @@ export default async function RequestsPage() {
             <ArrowDownLeft className="w-6 h-6 text-green-400" />
             Received Requests
             {received.filter((r) => r.status === "pending").length > 0 && (
-              <span className="badge bg-yellow-900 text-yellow-300 border border-yellow-800 ml-2">
+              <span className="badge bg-yellow-900 text-yellow-300 border border-transparent ml-2">
                 {received.filter((r) => r.status === "pending").length} pending
               </span>
             )}
@@ -79,22 +79,22 @@ export default async function RequestsPage() {
                       {/* Sender profile details */}
                       <div className="flex flex-wrap gap-2 my-2">
                         {r.sender.gender && (
-                          <span className="text-xs bg-slate-800 border border-slate-700 text-slate-300 px-2 py-0.5 rounded-full">
+                          <span className="text-xs bg-slate-800 border border-transparent text-slate-300 px-2 py-0.5 rounded-full">
                             {r.sender.gender}
                           </span>
                         )}
                         {r.sender.yearOfStudy && (
-                          <span className="text-xs bg-slate-800 border border-slate-700 text-slate-300 px-2 py-0.5 rounded-full">
+                          <span className="text-xs bg-slate-800 border border-transparent text-slate-300 px-2 py-0.5 rounded-full">
                             {[,"1st","2nd","3rd","4th","5th"][r.sender.yearOfStudy] ?? `${r.sender.yearOfStudy}th`} Year
                           </span>
                         )}
                         {r.sender.branch && (
-                          <span className="text-xs bg-slate-800 border border-slate-700 text-slate-300 px-2 py-0.5 rounded-full">
+                          <span className="text-xs bg-slate-800 border border-transparent text-slate-300 px-2 py-0.5 rounded-full">
                             {r.sender.branch}
                           </span>
                         )}
                         {r.sender.isNri && (
-                          <span className="text-xs bg-amber-950 border border-amber-800 text-amber-300 px-2 py-0.5 rounded-full">
+                          <span className="text-xs bg-amber-950 border border-transparent text-amber-300 px-2 py-0.5 rounded-full">
                             NRI
                           </span>
                         )}
@@ -135,10 +135,10 @@ export default async function RequestsPage() {
             <div className="space-y-3">
               {sent.map((r) => (
                 <div key={r.id} className={`card ${
-                  r.status === "accepted" ? "border-green-800 bg-green-950/20" : ""
+                  r.status === "accepted" ? "border-transparent bg-green-950/20" : ""
                 }`}>
                   {r.status === "accepted" && (
-                    <div className="flex items-center justify-between mb-3 pb-3 border-b border-green-900/50">
+                    <div className="flex items-center justify-between mb-3 pb-3 border-b border-transparent">
                       <div className="flex items-center gap-2">
                         <CheckCircle2 className="w-5 h-5 text-green-400" />
                         <span className="text-green-400 font-semibold text-sm">Your request was accepted!</span>
@@ -182,9 +182,9 @@ export default async function RequestsPage() {
 
 function StatusBadge({ status }: { status: string }) {
   const map: Record<string, string> = {
-    pending: "bg-yellow-950 text-yellow-300 border-yellow-800",
-    accepted: "bg-green-950 text-green-300 border-green-800",
-    rejected: "bg-red-950 text-red-300 border-red-800",
+    pending: "bg-yellow-950 text-yellow-300 border-transparent",
+    accepted: "bg-green-950 text-green-300 border-transparent",
+    rejected: "bg-red-950 text-red-300 border-transparent",
   };
   return (
     <span className={`badge border text-xs ${map[status] ?? ""}`}>

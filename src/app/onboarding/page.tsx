@@ -15,8 +15,8 @@ const YEARS: { value: number; label: string; note?: string }[] = [
 ];
 
 const GENDERS = [
-  { value: "Male", label: "Male", active: "bg-blue-600 border-blue-500 text-white" },
-  { value: "Female", label: "Female", active: "bg-pink-600 border-pink-500 text-white" },
+  { value: "Male", label: "Male", active: "bg-blue-600 border-transparent text-white" },
+  { value: "Female", label: "Female", active: "bg-pink-600 border-transparent text-white" },
 ];
 
 export default function OnboardingPage() {
@@ -103,8 +103,8 @@ export default function OnboardingPage() {
                   onClick={() => setYearOfStudy(y.value)}
                   className={`flex flex-col items-center justify-center py-3 rounded-xl text-sm font-semibold border transition-all text-center ${
                     yearOfStudy === y.value
-                      ? "bg-blue-600 border-blue-500 text-white"
-                      : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+                      ? "bg-blue-600 border-transparent text-white"
+                      : "bg-slate-800 border-transparent text-slate-300"
                   }`}
                 >
                   {y.label}
@@ -119,8 +119,8 @@ export default function OnboardingPage() {
                   onClick={() => setYearOfStudy(y.value)}
                   className={`flex flex-col items-center justify-center py-3 rounded-xl text-sm font-semibold border transition-all text-center ${
                     yearOfStudy === y.value
-                      ? "bg-blue-600 border-blue-500 text-white"
-                      : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+                      ? "bg-blue-600 border-transparent text-white"
+                      : "bg-slate-800 border-transparent text-slate-300"
                   }`}
                 >
                   {y.label}
@@ -146,7 +146,7 @@ export default function OnboardingPage() {
                   className={`py-4 rounded-xl text-sm font-semibold border transition-all ${
                     gender === g.value
                       ? g.active
-                      : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+                      : "bg-slate-800 border-transparent text-slate-300"
                   }`}
                 >
                   {g.label}
@@ -169,8 +169,8 @@ export default function OnboardingPage() {
                 onClick={() => setIsNri(true)}
                 className={`py-4 rounded-xl text-sm font-semibold border transition-all ${
                   isNri === true
-                    ? "bg-amber-600 border-amber-500 text-white"
-                    : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+                    ? "bg-amber-600 border-transparent text-white"
+                    : "bg-slate-800 border-transparent text-slate-300"
                 }`}
               >
                 Yes, I&apos;m NRI
@@ -180,8 +180,8 @@ export default function OnboardingPage() {
                 onClick={() => setIsNri(false)}
                 className={`py-4 rounded-xl text-sm font-semibold border transition-all ${
                   isNri === false
-                    ? "bg-blue-600 border-blue-500 text-white"
-                    : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+                    ? "bg-blue-600 border-transparent text-white"
+                    : "bg-slate-800 border-transparent text-slate-300"
                 }`}
               >
                 No, not NRI
@@ -254,7 +254,7 @@ export default function OnboardingPage() {
               </div>
             )}
             {error && (
-              <p className="mt-4 text-red-400 text-sm bg-red-950 border border-red-900 rounded-lg px-4 py-3">{error}</p>
+              <p className="mt-4 text-red-400 text-sm bg-red-950 border border-transparent rounded-lg px-4 py-3">{error}</p>
             )}
           </Step>
         </Stepper>

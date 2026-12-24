@@ -238,11 +238,11 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
   });
 
   return (
-    <div className="card border-indigo-900/60 bg-indigo-950/20 mb-6">
+    <div className="card border-transparent bg-indigo-950/20 mb-6">
 
       {/* NRI inline banner */}
       {nriWarning && (
-        <div className="flex items-start gap-2.5 bg-orange-950/40 border border-orange-800/60 rounded-xl px-3.5 py-3 mb-5">
+        <div className="flex items-start gap-2.5 bg-orange-950/40 border border-transparent rounded-xl px-3.5 py-3 mb-5">
           <AlertTriangle className="w-4 h-4 text-orange-400 shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
             <p className="text-orange-300 text-xs font-semibold leading-snug">Not designed for NRI students</p>
@@ -258,7 +258,7 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
 
       {/* General disclaimer inline banner */}
       {generalWarning && (
-        <div className="flex items-start gap-2.5 bg-slate-800/60 border border-slate-700/60 rounded-xl px-3.5 py-3 mb-5">
+        <div className="flex items-start gap-2.5 bg-slate-800/60 border border-transparent rounded-xl px-3.5 py-3 mb-5">
           <Info className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
             <p className="text-white text-xs font-semibold leading-snug">AI estimates — not guarantees</p>
@@ -276,7 +276,7 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
         <div className="flex flex-col gap-1 min-w-0">
           <h3 className="text-sm font-bold text-white flex items-center gap-2">
             Room Predictor
-            <span className="badge bg-indigo-950 border border-indigo-800 text-indigo-300">beta</span>
+            <span className="badge bg-indigo-950 border border-transparent text-indigo-300">beta</span>
           </h3>
           <span className="text-[10px] text-slate-500">
             Trained on r/VIT data{data?._meta?.trainedAt && (
@@ -307,7 +307,7 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
                 value={rank}
                 onChange={(e) => setRank(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && predict()}
-                className="w-full sm:w-36 px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30"
+                className="w-full sm:w-36 px-3 py-2 rounded-lg bg-slate-800 border border-transparent text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30"
               />
             </div>
 
@@ -315,7 +315,7 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
             <div className="flex gap-3">
               <div className="flex flex-col gap-1">
                 <label className="text-[11px] text-slate-400 font-medium tracking-wide">Hostel</label>
-                <div className="flex rounded-lg overflow-hidden border border-slate-600 text-sm h-9">
+                <div className="flex rounded-lg overflow-hidden border border-transparent text-sm h-9">
                   {(["M", "F"] as const).map((g) => (
                     <button
                       key={g}
@@ -330,7 +330,7 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
 
               <div className="flex flex-col gap-1">
                 <label className="text-[11px] text-slate-400 font-medium tracking-wide">Group</label>
-                <div className="flex rounded-lg overflow-hidden border border-slate-600 text-sm h-9">
+                <div className="flex rounded-lg overflow-hidden border border-transparent text-sm h-9">
                   {GROUP_OPTIONS.map((g) => (
                     <button
                       key={g}
@@ -361,8 +361,8 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
           {/* ── Results ── */}
           {results !== null && (() => {
             const pillBase = "px-2.5 py-0.5 rounded-full text-xs font-medium border transition-colors cursor-pointer";
-            const pillOn   = "bg-indigo-700 border-indigo-500 text-white";
-            const pillOff  = "bg-slate-800 border-slate-700 text-slate-400 hover:border-slate-500 hover:text-slate-300";
+            const pillOn   = "bg-indigo-700 border-transparent text-white";
+            const pillOff  = "bg-slate-800 border-transparent text-slate-400 hover:text-slate-300";
             return (
               <>
                 {/* Sort + Min% */}
@@ -401,8 +401,8 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
                           onClick={() => { setBedTab(b); setOpenSource(null); }}
                           className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
                             activeBed === b
-                              ? "bg-indigo-700 border-indigo-500 text-white"
-                              : "bg-slate-800 border-slate-700 text-slate-400 hover:border-slate-500 hover:text-slate-300"
+                              ? "bg-indigo-700 border-transparent text-white"
+                              : "bg-slate-800 border-transparent text-slate-400 hover:text-slate-300"
                           }`}
                         >
                           {b}-bed
@@ -471,8 +471,8 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
                                       })()}
                                     </div>
                                     {isOpen && (
-                                      <div className="absolute top-full mt-1.5 left-0 z-50 w-[min(18rem,calc(100vw-2rem))] bg-slate-900 border border-slate-700 rounded-xl shadow-xl p-2.5 space-y-1">
-                                        <p className="text-[10px] text-slate-500 px-1 pb-1.5 border-b border-slate-800">
+                                      <div className="absolute top-full mt-1.5 left-0 z-50 w-[min(18rem,calc(100vw-2rem))] bg-slate-900 border border-transparent rounded-xl shadow-xl p-2.5 space-y-1">
+                                        <p className="text-[10px] text-slate-500 px-1 pb-1.5 border-b border-transparent">
                                           Sources · {block} {activeBed}b {acKey}
                                         </p>
                                         {srcUrls.map((url, j) => (

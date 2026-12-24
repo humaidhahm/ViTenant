@@ -37,8 +37,8 @@ export function WithdrawRequestButton({ requestId }: Props) {
       disabled={loading}
       className={`shrink-0 flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg font-medium transition-colors border ${
         confirm
-          ? "bg-red-900/60 border-red-700 text-red-300 hover:bg-red-800/60"
-          : "bg-slate-800 border-slate-700 text-slate-400 hover:text-white hover:border-slate-500"
+          ? "bg-red-900/60 border-transparent text-red-300 hover:bg-red-800/60"
+          : "bg-slate-800 border-transparent text-slate-400 hover:text-white"
       }`}
     >
       {loading ? (

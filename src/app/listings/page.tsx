@@ -138,14 +138,14 @@ export default async function ListingsPage({
   const sortPillClass = (val: string) =>
     `text-xs px-3 py-1.5 rounded-lg font-medium border transition-all ${
       sort === val
-        ? "bg-blue-600 border-blue-500 text-white"
-        : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+        ? "bg-blue-600 border-transparent text-white"
+        : "bg-slate-800 border-transparent text-slate-300"
     }`;
-  const filterPillClass = (key: string, val: string, activeColor = "bg-blue-600 border-blue-500") =>
+  const filterPillClass = (key: string, val: string, activeColor = "bg-blue-600 border-transparent") =>
     `text-xs px-3 py-1.5 rounded-lg font-medium border transition-all ${
       sp[key as keyof typeof sp] === val
         ? `${activeColor} text-white`
-        : "bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500"
+        : "bg-slate-800 border-transparent text-slate-300"
     }`;
 
   return (
@@ -191,8 +191,8 @@ export default async function ListingsPage({
         {/* Hostel gender filter */}
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Hostel</span>
-          <Link href={pill(sp, "gender", "ladies")} className={filterPillClass("gender", "ladies", "bg-pink-600 border-pink-500")}>Ladies</Link>
-          <Link href={pill(sp, "gender", "mens")}   className={filterPillClass("gender", "mens",   "bg-blue-600 border-blue-500")}>Men&apos;s</Link>
+          <Link href={pill(sp, "gender", "ladies")} className={filterPillClass("gender", "ladies", "bg-pink-600 border-transparent")}>Ladies</Link>
+          <Link href={pill(sp, "gender", "mens")}   className={filterPillClass("gender", "mens",   "bg-blue-600 border-transparent")}>Men&apos;s</Link>
         </div>
 
         <div className="w-px h-5 bg-slate-700 hidden sm:block" />
@@ -210,7 +210,7 @@ export default async function ListingsPage({
         {/* NRI filter */}
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Category</span>
-          <Link href={pill(sp, "nri", "nri")} className={filterPillClass("nri", "nri", "bg-amber-600 border-amber-500")}>NRI Only</Link>
+          <Link href={pill(sp, "nri", "nri")} className={filterPillClass("nri", "nri", "bg-amber-600 border-transparent")}>NRI Only</Link>
         </div>
 
         <div className="w-px h-5 bg-slate-700 hidden sm:block" />
@@ -218,8 +218,8 @@ export default async function ListingsPage({
         {/* Listing kind filter */}
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Intent</span>
-          <Link href={pill(sp, "kind", "lfrm")} className={filterPillClass("kind", "lfrm", "bg-teal-600 border-teal-500")}>Needs Roommate</Link>
-          <Link href={pill(sp, "kind", "lfr")} className={filterPillClass("kind", "lfr", "bg-orange-600 border-orange-500")}>Needs Room</Link>
+          <Link href={pill(sp, "kind", "lfrm")} className={filterPillClass("kind", "lfrm", "bg-teal-600 border-transparent")}>Needs Roommate</Link>
+          <Link href={pill(sp, "kind", "lfr")} className={filterPillClass("kind", "lfr", "bg-orange-600 border-transparent")}>Needs Room</Link>
         </div>
 
         <div className="w-px h-5 bg-slate-700 hidden sm:block" />
@@ -239,12 +239,12 @@ export default async function ListingsPage({
         <div className="flex items-center gap-4 mb-6 text-xs text-slate-500">
           {currentUserIsNri && (
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-slate-700 border border-slate-600 inline-block" />
+              <span className="w-3 h-3 rounded-sm bg-slate-700 border border-transparent inline-block" />
               Greyed = non-NRI listing (you cannot join)
             </span>
           )}
           <span className="flex items-center gap-1.5">
-            <span className="badge bg-amber-950 text-amber-400 border border-amber-900 text-[10px] px-1.5 py-0">NRI</span>
+            <span className="badge bg-amber-950 text-amber-400 border border-transparent text-[10px] px-1.5 py-0">NRI</span>
             NRI student room
           </span>
         </div>
@@ -285,10 +285,6 @@ export default async function ListingsPage({
                   href={isLockedForMe ? "#" : `/listings/${listing.id}`}
                   className={`card hover:-translate-y-0.5 transition-all group block relative overflow-hidden ${
                     isLockedForMe ? "opacity-40 cursor-not-allowed pointer-events-none" : ""
-                  } ${
-                    isLookingForRoom
-                      ? "border-orange-700/80 hover:border-orange-500 shadow-[0_0_12px_rgba(249,115,22,0.25)] hover:shadow-[0_0_20px_rgba(249,115,22,0.4)]"
-                      : "border-teal-700/80 hover:border-teal-500 shadow-[0_0_12px_rgba(20,184,166,0.25)] hover:shadow-[0_0_20px_rgba(20,184,166,0.4)]"
                   }`}
                 >
                   {/* Header */}
@@ -296,13 +292,13 @@ export default async function ListingsPage({
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className={`badge border ${
                         listing.roomConfiguration.includes("Ladies")
-                          ? "bg-pink-950 text-pink-300 border-pink-900"
-                          : "bg-blue-950 text-blue-300 border-blue-900"
+                          ? "bg-pink-950 text-pink-300 border-transparent"
+                          : "bg-blue-950 text-blue-300 border-transparent"
                       }`}>
                         {listing.roomConfiguration}
                       </span>
                       {ownerIsNri && (
-                        <span className="badge bg-amber-950 text-amber-400 border border-amber-900 text-[10px]">
+                        <span className="badge bg-amber-950 text-amber-400 border border-transparent text-[10px]">
                           NRI
                         </span>
                       )}
@@ -315,8 +311,8 @@ export default async function ListingsPage({
                     <span
                       className={`badge shrink-0 ${
                         bedsAvailable > 0
-                          ? "bg-green-950 text-green-300 border border-green-900"
-                          : "bg-red-950 text-red-300 border border-red-900"
+                          ? "bg-green-950 text-green-300 border border-transparent"
+                          : "bg-red-950 text-red-300 border border-transparent"
                       }`}
                     >
                       {bedsAvailable > 0 ? `${bedsAvailable} bed(s) free` : "Full"}
@@ -343,21 +339,21 @@ export default async function ListingsPage({
                     </div>
                   </div>
 
-                  <div className="mt-4 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-y-1">
+                  <div className="mt-4 pt-4 border-t border-transparent flex flex-wrap items-center justify-between gap-y-1">
                     <div className="flex flex-col gap-0.5">
                       <div className="flex items-center gap-2">
                         <span className="text-blue-400 font-mono text-sm">{listing.owner.alias}</span>
                         {listing.owner.yearOfStudy != null && (
-                          <span className="badge bg-blue-950 text-blue-300 border border-blue-900 text-[10px] px-1.5 py-0">
+                          <span className="badge bg-blue-950 text-blue-300 border border-transparent text-[10px] px-1.5 py-0">
                             {[,"1st","2nd","3rd","4th","5th"][listing.owner.yearOfStudy] ?? `${listing.owner.yearOfStudy}th`} Year
                           </span>
                         )}
                         {listing.owner.counsellingRank != null ? (
-                          <span className="badge bg-fuchsia-950 text-fuchsia-300 border border-fuchsia-900 text-[10px] px-1.5 py-0">
+                          <span className="badge bg-fuchsia-950 text-fuchsia-300 border border-transparent text-[10px] px-1.5 py-0">
                             Rank {listing.owner.counsellingRank}
                           </span>
                         ) : listing.owner.cgpa != null ? (
-                          <span className="badge bg-violet-950 text-violet-300 border border-violet-900 text-[10px] px-1.5 py-0">
+                          <span className="badge bg-violet-950 text-violet-300 border border-transparent text-[10px] px-1.5 py-0">
                             {listing.owner.cgpa.toFixed(2)} GPA
                           </span>
                         ) : null}

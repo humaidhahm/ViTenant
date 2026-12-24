@@ -201,7 +201,7 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
 
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
-      <div className="relative w-full max-w-5xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-4 sm:p-5 md:p-6 max-h-[95vh] overflow-y-auto md:max-h-none md:overflow-visible">
+      <div className="relative w-full max-w-5xl bg-slate-900 border border-transparent rounded-2xl shadow-2xl p-4 sm:p-5 md:p-6 max-h-[95vh] overflow-y-auto md:max-h-none md:overflow-visible">
         {submitted && (
           <button
             onClick={closePopup}
@@ -213,7 +213,7 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
         )}
 
         <div className="pr-7">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-800 bg-emerald-950/50 px-3 py-1 text-[11px] font-semibold text-emerald-300">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-transparent bg-emerald-950/50 px-3 py-1 text-[11px] font-semibold text-emerald-300">
             <Sparkles className="w-3.5 h-3.5" />
             2026 Counselling Wrap-up
           </div>
@@ -231,7 +231,7 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
             <StatCard value="10,000+" label="Website visits" valueClass="text-fuchsia-300" />
           </div>
 
-          <div className="mt-3.5 rounded-xl border border-blue-900/60 bg-blue-950/40 px-3.5 py-2.5 text-xs sm:text-sm text-blue-200 leading-relaxed">
+          <div className="mt-3.5 rounded-xl border border-transparent bg-blue-950/40 px-3.5 py-2.5 text-xs sm:text-sm text-blue-200 leading-relaxed">
             <p className="font-semibold flex items-center gap-1.5">
               <HeartHandshake className="w-4 h-4 text-blue-300" />
               Help the next batch
@@ -243,7 +243,7 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
         </div>
 
         {submitted ? (
-          <div className="mt-3.5 rounded-xl border border-emerald-800 bg-emerald-950/40 px-4 py-3 text-sm text-emerald-200">
+          <div className="mt-3.5 rounded-xl border border-transparent bg-emerald-950/40 px-4 py-3 text-sm text-emerald-200">
             Thank you for submitting your 2027 counselling helper response. Your response has been recorded.
           </div>
         ) : (
@@ -324,7 +324,7 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
             </div>
 
             {error && (
-              <p className="text-sm text-red-300 bg-red-950/40 border border-red-800 rounded-lg px-3 py-2">{error}</p>
+              <p className="text-sm text-red-300 bg-red-950/40 border border-transparent rounded-lg px-3 py-2">{error}</p>
             )}
 
             <div className="flex sm:justify-end">
@@ -345,7 +345,7 @@ export function CounsellingThankYouModal({ enabled }: { enabled: boolean }) {
 
 function StatCard({ value, label, valueClass }: { value: string; label: string; valueClass: string }) {
   return (
-    <div className="rounded-xl border border-slate-700 bg-slate-800/70 px-3 py-2">
+    <div className="rounded-xl border border-transparent bg-slate-800/70 px-3 py-2">
       <p className={`text-lg font-extrabold ${valueClass}`}>{value}</p>
       <p className="text-[11px] uppercase tracking-wide text-slate-400">{label}</p>
     </div>

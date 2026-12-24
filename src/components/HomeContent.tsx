@@ -45,11 +45,6 @@ export function HomeContent() {
           <div className="absolute inset-0 bg-slate-950/70" />
         </div>
         <div className="relative max-w-6xl mx-auto px-4 pt-24 pb-32 text-center">
-          <div className="inline-flex items-center gap-2 bg-blue-950 border border-blue-800 text-blue-300 px-4 py-1.5 rounded-full text-sm font-medium mb-8">
-            <span className="w-2 h-2 bg-blue-400 rounded-full animate-pulse" />
-            VIT Students Only  @vitstudent.ac.in
-          </div>
-
           <h1 className="text-5xl md:text-7xl font-black text-white mb-6 leading-tight">
             Find Your{" "}
             <ShinyText
@@ -84,7 +79,7 @@ export function HomeContent() {
       </div>
 
       {/* Features pills */}
-      <section className="relative bg-slate-900 border-t border-b border-slate-800 py-24 px-6 overflow-visible">
+      <section className="relative bg-slate-900 border-t border-b border-transparent py-24 px-6 overflow-visible">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-5xl font-black text-blue-400">Features</h2>
@@ -95,7 +90,7 @@ export function HomeContent() {
       </section>
 
       {/* How it works */}
-      <div className="bg-slate-900/50 border-y border-slate-800 py-20">
+      <div className="bg-slate-900/50 border-y border-transparent py-20">
         <div className="max-w-4xl mx-auto px-4">
           <h2 className="text-3xl font-bold text-center text-white mb-12">How It Works</h2>
           <div className="grid md:grid-cols-4 gap-8 text-center">
@@ -161,7 +156,7 @@ const FAQS = [
 function FaqSection() {
   const [open, setOpen] = useState<number | null>(null);
   return (
-    <section className="bg-slate-950 border-t border-slate-800 py-24 px-4" id="faq">
+    <section className="bg-slate-950 border-t border-transparent py-24 px-4" id="faq">
       <div className="max-w-3xl mx-auto">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-5xl font-black text-blue-400">FAQs</h2>
@@ -172,7 +167,7 @@ function FaqSection() {
           {FAQS.map((faq, i) => (
             <div
               key={i}
-              className="border border-slate-800 rounded-xl overflow-hidden bg-slate-900/50"
+              className="border border-transparent rounded-xl overflow-hidden bg-slate-900/50"
             >
               <button
                 className="w-full flex items-center justify-between px-5 py-4 text-left gap-4 group"
@@ -188,7 +183,7 @@ function FaqSection() {
                 />
               </button>
               {open === i && (
-                <div className="px-5 pb-5 text-slate-400 text-sm leading-relaxed border-t border-slate-800 pt-3">
+                <div className="px-5 pb-5 text-slate-400 text-sm leading-relaxed border-t border-transparent pt-3">
                   {faq.a}
                 </div>
               )}
