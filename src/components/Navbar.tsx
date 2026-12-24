@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { useSession, signOut } from "next-auth/react";
+import { useSession, signOut, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -309,14 +309,14 @@ export function Navbar() {
       {/* Top-right: sign-in button for guests, util group for authenticated users */}
       {status === "unauthenticated" ? (
         <div className="fixed top-0 right-0 z-50 px-5 py-3">
-          <Link
-            href="/login"
+          <button
+            onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
             className="flex items-center gap-2 bg-white hover:bg-gray-100 text-gray-900 font-semibold text-sm px-4 py-2 rounded-xl transition-colors shadow-md"
           >
             <GoogleIcon />
             <span className="hidden sm:inline">Sign in with VIT Gmail</span>
             <span className="sm:hidden">Sign In</span>
-          </Link>
+          </button>
         </div>
       ) : status === "authenticated" ? (
         <div className="fixed top-0 right-0 z-50 px-5 py-3 flex items-center gap-2">
