@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
 
   // Cap at 3 active listings per user
   const activeCount = await prisma.listing.count({
-    where: { ownerId: session.user.id, isActive: true },
+    where: { ownerId: session.user.id, isActive: true, archivedSession: null },
   });
   if (activeCount >= 3) {
     return NextResponse.json(

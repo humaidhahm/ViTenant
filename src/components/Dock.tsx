@@ -96,7 +96,7 @@ function DockItem({
         )}
         {panel && (
           <div
-            className="absolute top-full left-0 z-50 mt-10 cursor-default"
+            className="absolute top-full -left-6 z-50 mt-[52px] cursor-default"
             onClick={(e) => e.stopPropagation()}
             onKeyDown={(e) => e.stopPropagation()}
           >

@@ -16,7 +16,7 @@ export default async function ArchiveSessionPage() {
   const [session, listings] = await Promise.all([
     getServerSession(authOptions),
     prisma.listing.findMany({
-      where: { isActive: true },
+      where: { isActive: true, archivedSession: "2026" },
       select: {
         id: true,
         title: true,

@@ -48,7 +48,7 @@ export default async function ListingDetailPage({ params }: Props) {
       : Promise.resolve(null),
   ]);
 
-  if (!listing || !listing.isActive) notFound();
+  if (!listing || !listing.isActive || listing.archivedSession != null) notFound();
 
   const currentUserIsNri = meRow?.isNri ?? false;
   const currentUserGender = meRow?.gender ?? null;

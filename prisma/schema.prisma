@@ -95,6 +95,7 @@ model Listing {
   createdAt           DateTime @default(now())
   isActive            Boolean  @default(true)
   listingType         String   @default("looking_for_roommate")
+  archivedSession     String?
 
   owner        User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   joinRequests JoinRequest[]
@@ -102,6 +103,7 @@ model Listing {
   // Indexes for hot queries
   @@index([isActive, createdAt(sort: Desc)]) // browse: WHERE isActive=true ORDER BY createdAt DESC
   @@index([ownerId, isActive]) // dashboard / my-listings
+  @@index([archivedSession, isActive, createdAt(sort: Desc)]) // archive session pages
 }
 
 model JoinRequest {

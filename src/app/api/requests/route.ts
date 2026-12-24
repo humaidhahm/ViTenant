@@ -92,9 +92,15 @@ export async function POST(req: NextRequest) {
     prisma.user.findUnique({ where: { id: userId }, select: { isNri: true, gender: true } }),
     prisma.listing.findUnique({
       where: { id: listingId },
-      select: { id: true, title: true, roomConfiguration: true, owner: { select: { isNri: true } } },
+      select: { id: true, title: true, isActive: true, archivedSession: true, roomConfiguration: true, owner: { select: { isNri: true } } },
     }),
   ]);
+  if (!listing || !listing.isActive || listing.archivedSession != null) {
+    return NextResponse.json(
+      { error: "This listing is no longer accepting requests." },
+      { status: 400 }
+    );
+  }
   if (sender?.isNri && !listing?.owner?.isNri) {
     return NextResponse.json(
       { error: "NRI students can only send join requests to NRI rooms." },

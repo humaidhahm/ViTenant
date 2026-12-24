@@ -73,25 +73,29 @@ function NotificationsPopover({
   const total = counts.requests + counts.messages;
 
   return (
-    <div className="w-64 rounded-xl border border-transparent bg-[#0a0f20] shadow-2xl overflow-hidden">
-      <div className="flex items-center gap-2 px-4 py-2.5 border-b border-transparent bg-slate-900/80">
-        <span className="text-slate-200 font-semibold text-xs">Notifications</span>
+    <div className="w-72 rounded-2xl border border-transparent bg-slate-900/80 backdrop-blur-md shadow-2xl p-2.5">
+      <div className="flex items-center justify-between px-2.5 pt-1 pb-2">
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+          Alerts
+        </span>
         {total > 0 && (
-          <span className="bg-red-500 text-white text-[9px] font-bold rounded-full px-1.5 py-0.5 leading-none ml-auto">
-            {total}
+          <span className="bg-red-500 text-white text-[9px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 leading-none">
+            {total > 99 ? "99+" : total}
           </span>
         )}
       </div>
-      <div className="px-4 py-3 space-y-1.5">
+      <div className="space-y-1.5">
         <Link
           href="/requests"
           onClick={onNavigate}
-          className="flex items-center gap-2.5 p-2.5 rounded-lg bg-orange-950/30 border border-transparent hover:bg-orange-950/50 transition-colors"
+          className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-transparent transition-colors shadow-sm"
         >
-          <ClipboardList className="w-4 h-4 text-orange-400 shrink-0" />
+          <span className="w-9 h-9 rounded-full bg-slate-900/75 flex items-center justify-center shrink-0">
+            <ClipboardList className="w-4 h-4 text-orange-400" />
+          </span>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold text-orange-300">Pending Requests</p>
-            <p className="text-[10px] text-slate-400">
+            <p className="text-xs font-semibold text-slate-100 leading-tight">Pending Requests</p>
+            <p className="text-[11px] text-slate-400 mt-0.5 leading-tight">
               {counts.requests > 0 ? `${counts.requests} awaiting your response` : "No pending requests"}
             </p>
           </div>
@@ -104,12 +108,14 @@ function NotificationsPopover({
         <Link
           href="/chat"
           onClick={onNavigate}
-          className="flex items-center gap-2.5 p-2.5 rounded-lg bg-cyan-950/30 border border-transparent hover:bg-cyan-950/50 transition-colors"
+          className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-transparent transition-colors shadow-sm"
         >
-          <MessageCircle className="w-4 h-4 text-cyan-400 shrink-0" />
+          <span className="w-9 h-9 rounded-full bg-slate-900/75 flex items-center justify-center shrink-0">
+            <MessageCircle className="w-4 h-4 text-cyan-400" />
+          </span>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold text-cyan-300">Unread Messages</p>
-            <p className="text-[10px] text-slate-400">
+            <p className="text-xs font-semibold text-slate-100 leading-tight">Unread Messages</p>
+            <p className="text-[11px] text-slate-400 mt-0.5 leading-tight">
               {counts.messages > 0 ? `${counts.messages} unread` : "No unread messages"}
             </p>
           </div>
@@ -245,7 +251,7 @@ export function Navbar() {
     {
       icon: <GraduationCap className="w-5 h-5 text-yellow-300" />,
       label: "2026 Archive Session",
-      onClick: () => router.push("/counselling-info"),
+      onClick: () => router.push("/archive-2026"),
     },
   ];
 

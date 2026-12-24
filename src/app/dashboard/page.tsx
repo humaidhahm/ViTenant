@@ -1,4 +1,4 @@
-﻿import { getServerSession } from "next-auth";
+import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -47,7 +47,7 @@ export default async function DashboardPage() {
     }),
     // Rooms this user has been accepted into (as a tenant)
     prisma.joinRequest.findMany({
-      where: { senderId: userId, status: "accepted" },
+      where: { senderId: userId, status: "accepted", listing: { archivedSession: null } },
       select: {
         id: true,
         listing: {
@@ -57,7 +57,7 @@ export default async function DashboardPage() {
     }),
     // Owner's listings (active + closed) with accepted tenants
     prisma.listing.findMany({
-      where: { ownerId: userId },
+      where: { ownerId: userId, archivedSession: null },
       select: {
         id: true,
         title: true,
@@ -74,7 +74,7 @@ export default async function DashboardPage() {
     }),
     // Recent active listings from other users
     prisma.listing.findMany({
-      where: { isActive: true, ownerId: { not: userId } },
+      where: { isActive: true, archivedSession: null, ownerId: { not: userId } },
       select: {
         id: true,
         title: true,

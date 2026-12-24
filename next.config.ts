@@ -30,7 +30,8 @@ const nextConfig: NextConfig = {
   ],
   redirects: async () => [
     { source: "/signup", destination: "/login", permanent: true },
-    { source: "/hostel-info", destination: "/counselling-info", permanent: true },
+    { source: "/hostel-info", destination: "/archive-2026", permanent: true },
+    { source: "/counselling-info", destination: "/archive-2026", permanent: true },
   ],
 };
 

@@ -1,8 +1,8 @@
-﻿import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { Home, Lock, MapPin, Calendar, PlusCircle } from "lucide-react";
+import { Home, Lock, MapPin, Calendar, PlusCircle, Archive, ArrowRight } from "lucide-react";
 import ListingsCount from "@/components/ListingsCount";
 import type { Metadata } from "next";
 import type { Prisma } from "@prisma/client";
@@ -99,6 +99,7 @@ export default async function ListingsPage({
     prisma.listing.findMany({
       where: {
         isActive: true,
+        archivedSession: null,
         ...(andFilters.length > 0 ? { AND: andFilters } : {}),
       },
       select: {
@@ -387,6 +388,23 @@ export default async function ListingsPage({
           })}
         </div>
       )}
+
+      {/* Previous year archive link */}
+      <div className="mt-12 flex justify-center">
+        <Link
+          href="/archive-2026"
+          className="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-[#060a18] hover:bg-slate-900 border border-transparent text-sm text-slate-400 hover:text-slate-200 transition-colors group"
+        >
+          <Archive className="w-4 h-4 text-teal-400 shrink-0" />
+          <span>
+            Looking for previous year postings? Head on to the{" "}
+            <span className="text-teal-400 font-semibold group-hover:text-teal-300">
+              2026 Archive Session
+            </span>
+          </span>
+          <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-teal-400 group-hover:translate-x-0.5 transition-all shrink-0" />
+        </Link>
+      </div>
     </div>
   );
 }
