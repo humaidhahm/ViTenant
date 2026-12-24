@@ -21,7 +21,9 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
         children
       )}
       <CgpaPromptModal />
-      <CounsellingRankPromptModal />
+      {/* Locked until 2027 hostel counselling ranks come out — flip to true to
+          make the rank prompt compulsory again. */}
+      <CounsellingRankPromptModal enabled={false} />
     </>
   );
 }

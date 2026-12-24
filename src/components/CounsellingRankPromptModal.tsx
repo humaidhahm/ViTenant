@@ -4,7 +4,7 @@ import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { Trophy } from "lucide-react";
 
-export function CounsellingRankPromptModal() {
+export function CounsellingRankPromptModal({ enabled }: { enabled: boolean }) {
   const { data: session, status } = useSession();
   const [show, setShow] = useState(false);
   const [rank, setRank] = useState("");
@@ -14,7 +14,7 @@ export function CounsellingRankPromptModal() {
   const [isRedo, setIsRedo] = useState(false);
 
   useEffect(() => {
-    if (status !== "authenticated" || !session?.user?.onboardingComplete) return;
+    if (!enabled || status !== "authenticated" || !session?.user?.onboardingComplete) return;
 
     async function check() {
       try {
@@ -32,7 +32,7 @@ export function CounsellingRankPromptModal() {
       } catch {}
     }
     check();
-  }, [status, session?.user?.onboardingComplete]);
+  }, [enabled, status, session?.user?.onboardingComplete]);
 
   function handleChange(val: string) {
     setRank(val);
