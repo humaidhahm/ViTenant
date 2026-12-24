@@ -79,7 +79,7 @@ export function HomeContent() {
       </div>
 
       {/* Features pills */}
-      <section className="relative bg-slate-900 border-t border-b border-transparent py-24 px-6 overflow-visible">
+      <section className="relative bg-slate-900 border-t border-b border-slate-800 py-24 px-6 overflow-visible">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-5xl font-black text-blue-400">Features</h2>

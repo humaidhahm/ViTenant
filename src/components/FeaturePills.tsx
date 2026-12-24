@@ -8,36 +8,37 @@ const PILLS = [
   {
     label: '100% Anonymous',
     desc: 'Your real name never leaves our servers. Every listing and message uses your generated campus alias.',
-    href: '/listings', hoverBg: '#1d4ed8', rot: -5,
+    href: '/listings', hoverBg: '#1d4ed8', hoverBorder: '#3b82f6', rot: -5,
   },
   {
     label: 'VIT Verified',
     desc: 'Only @vitstudent.ac.in emails can sign up — keeping the community exclusive to VIT students.',
-    href: '/listings', hoverBg: '#15803d', rot: 3,
+    href: '/listings', hoverBg: '#15803d', hoverBorder: '#22c55e', rot: 3,
   },
   {
     label: 'Bed Tracking',
     desc: 'See exactly how many beds are available and occupied in any room before you reach out.',
-    href: '/listings', hoverBg: '#7e22ce', rot: -4,
+    href: '/listings', hoverBg: '#7e22ce', hoverBorder: '#a855f7', rot: -4,
   },
   {
     label: 'Anonymous Chat',
     desc: 'Message potential roommates without revealing your identity until you\'re comfortable.',
-    href: '/chat', hoverBg: '#0e7490', rot: 6,
+    href: '/chat', hoverBg: '#0e7490', hoverBorder: '#22d3ee', rot: 6,
   },
   {
     label: 'Private by Design',
     desc: 'No photos, no phone numbers, no financial details — privacy is baked in, not bolted on.',
-    href: '/listings', hoverBg: '#92400e', rot: -7,
+    href: '/listings', hoverBg: '#92400e', hoverBorder: '#f97316', rot: -7,
   },
   {
     label: 'Safe Community',
     desc: 'Built-in reporting and blocking tools keep the platform safe and respectful for everyone.',
-    href: '/listings', hoverBg: '#9f1239', rot: 4,
+    href: '/listings', hoverBg: '#9f1239', hoverBorder: '#f43f5e', rot: 4,
   },
 ];
 
 const BASE_BG     = '#0f172a';
+const BASE_BORDER = '#334155';
 
 export default function FeaturePills() {
   const pillRefs = useRef<(HTMLAnchorElement | null)[]>([]);
@@ -84,19 +85,22 @@ export default function FeaturePills() {
           <Link
             href={item.href}
             ref={el => { pillRefs.current[idx] = el; }}
-            className="w-full flex items-center justify-center rounded-[2.5rem] border-2 border-transparent text-slate-200 hover:text-white font-semibold transition-[background,color] duration-300 shadow-xl text-2xl md:text-3xl lg:text-4xl py-12 px-6 text-center leading-tight"
+            className="w-full flex items-center justify-center rounded-[2.5rem] border-2 text-slate-200 hover:text-white font-semibold transition-[background,border-color,color] duration-300 shadow-xl text-2xl md:text-3xl lg:text-4xl py-12 px-6 text-center leading-tight"
             style={{
               background: BASE_BG,
+              borderColor: BASE_BORDER,
               willChange: 'transform',
             } as CSSProperties}
             onMouseEnter={e => {
               const el = e.currentTarget as HTMLAnchorElement;
               el.style.background = item.hoverBg;
+              el.style.borderColor = item.hoverBorder;
               gsap.to(el, { scale: 1.06, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
             }}
             onMouseLeave={e => {
               const el = e.currentTarget as HTMLAnchorElement;
               el.style.background = BASE_BG;
+              el.style.borderColor = BASE_BORDER;
               gsap.to(el, { scale: 1, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
             }}
           >
