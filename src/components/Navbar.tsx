@@ -15,7 +15,6 @@ import {
   LogOut,
   GraduationCap,
   Wand2,
-  Sparkles,
   ClipboardList,
 } from "lucide-react";
 import Dock, { type DockItemData } from "@/components/Dock";
@@ -320,16 +319,6 @@ export function Navbar() {
         </div>
       ) : status === "authenticated" ? (
         <div className="fixed top-0 right-0 z-50 px-5 py-3 flex items-center gap-2">
-          <button
-            onClick={() => window.dispatchEvent(new Event("vitenant:open-2027-feedback-modal"))}
-            title="Open 2027 Feedback"
-            className="h-9 min-w-[178px] px-4 rounded-lg text-emerald-50 text-xs font-bold tracking-wide bg-emerald-600 hover:bg-emerald-500 transition-colors"
-          >
-            <span className="flex items-center justify-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" />
-              2027 FEEDBACK
-            </span>
-          </button>
           <button
             onClick={goToFaq}
             title="FAQ"
