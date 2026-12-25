@@ -149,9 +149,11 @@ export default async function ListingsPage({
         : "bg-slate-800 border-transparent text-slate-300"
     }`;
 
+  const isEmpty = listings.length === 0;
+
   return (
-    <div className="max-w-6xl mx-auto px-4 py-10">
-      <div className="flex items-center justify-between mb-8">
+    <div className={`max-w-6xl mx-auto px-4 ${isEmpty ? "pt-6 sm:pt-10 pb-2" : "pt-8 sm:pt-12 pb-10"}`}>
+      <div className={`flex items-center justify-between ${isEmpty ? "mb-4" : "mb-8"}`}>
         <div>
           <h1 className="text-3xl font-bold text-white">Browse Rooms</h1>
           <ListingsCount count={listings.length} />
@@ -170,7 +172,7 @@ export default async function ListingsPage({
 
 
       {/* Sort + Filter bar */}
-      <div className="flex flex-wrap items-center gap-3 mb-7">
+      <div className={`flex flex-wrap items-center gap-3 ${isEmpty ? "mb-3" : "mb-7"}`}>
         {/* Sort */}
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Sort</span>
@@ -237,7 +239,7 @@ export default async function ListingsPage({
 
       {/* NRI legend if user is logged in */}
       {session?.user && (
-        <div className="flex items-center gap-4 mb-6 text-xs text-slate-500">
+        <div className={`flex items-center gap-4 text-xs text-slate-500 ${isEmpty ? "mb-2" : "mb-6"}`}>
           {currentUserIsNri && (
             <span className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-sm bg-slate-700 border border-transparent inline-block" />
@@ -251,12 +253,12 @@ export default async function ListingsPage({
         </div>
       )}
 
-      {listings.length === 0 ? (
-        <div className="text-center py-20">
-          <Home className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+      {isEmpty ? (
+        <div className="text-center py-8 sm:py-12">
+          <Home className="w-12 h-12 text-slate-600 mx-auto mb-3" />
           <p className="text-slate-400 text-lg">No rooms found.</p>
           {session?.user && (
-            <Link href="/listings/create" className="btn-primary mt-4 inline-block">
+            <Link href="/listings/create" className="btn-primary mt-3 inline-block">
               Be the first to post!
             </Link>
           )}
@@ -390,7 +392,7 @@ export default async function ListingsPage({
       )}
 
       {/* Previous year archive link */}
-      <div className="mt-12 flex justify-center">
+      <div className={`${isEmpty ? "mt-4" : "mt-12"} flex justify-center`}>
         <Link
           href="/archive-2026"
           className="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-[#060a18] hover:bg-slate-900 border border-transparent text-sm text-slate-400 hover:text-slate-200 transition-colors group"

@@ -13,6 +13,7 @@ import React, { useRef } from "react";
 export type DockItemData = {
   icon: React.ReactNode;
   label: string;
+  title?: string;
   onClick: () => void;
   className?: string;
   separator?: boolean;
@@ -33,6 +34,7 @@ type DockItemProps = {
   className?: string;
   icon: React.ReactNode;
   label: string;
+  title?: string;
   badge?: string;
   panel?: React.ReactNode;
   onClick?: () => void;
@@ -46,6 +48,7 @@ type DockItemProps = {
 function DockItem({
   icon,
   label,
+  title,
   badge,
   panel,
   className = "",
@@ -75,28 +78,29 @@ function DockItem({
 
   return (
     <div
-      className={`flex flex-col items-center gap-1 cursor-pointer select-none ${className}`}
+      className={`group min-w-[52px] flex flex-col items-center gap-1 cursor-pointer select-none ${className}`}
       onClick={onClick}
       role="button"
       tabIndex={0}
+      title={title ?? label}
       onKeyDown={(e) => e.key === "Enter" && onClick?.()}
     >
       <div className="relative">
         <motion.div
           ref={ref}
           style={{ width: size, height: size }}
-          className="inline-flex items-center justify-center rounded-full bg-slate-800/80 border border-transparent shadow-md"
+          className="inline-flex items-center justify-center rounded-full bg-slate-800/75 group-hover:bg-slate-700/80 border border-transparent shadow-sm transition-colors"
         >
           {icon}
         </motion.div>
         {badge && (
-          <span className="absolute -top-2 -right-3 text-[8px] font-bold bg-blue-500 text-white px-1.5 rounded-full leading-none py-0.5 rotate-12 shadow-md whitespace-nowrap pointer-events-none">
+          <span className="absolute -top-1 -right-2 text-[8px] font-bold bg-blue-500 text-white px-1.5 rounded-full leading-none py-0.5 shadow-md whitespace-nowrap pointer-events-none">
             {badge}
           </span>
         )}
         {panel && (
           <div
-            className="absolute top-full -left-6 z-50 mt-[52px] cursor-default"
+            className="absolute top-full -left-3.5 z-50 mt-[34px] cursor-default"
             onClick={(e) => e.stopPropagation()}
             onKeyDown={(e) => e.stopPropagation()}
           >
@@ -104,9 +108,9 @@ function DockItem({
           </div>
         )}
       </div>
-      <div className="flex flex-col items-center gap-0.5 mt-1">
-        <span className="text-[10px] font-medium text-slate-400 leading-none">{label}</span>
-      </div>
+      <span className="text-[10px] font-medium text-slate-400 group-hover:text-slate-200 transition-colors leading-none whitespace-nowrap">
+        {label}
+      </span>
     </div>
   );
 }
@@ -115,10 +119,10 @@ function DockItem({
 export default function Dock({
   items,
   className = "",
-  spring = { mass: 0.1, stiffness: 150, damping: 12 },
-  magnification = 70,
-  distance = 180,
-  baseItemSize = 50,
+  spring = { mass: 0.1, stiffness: 170, damping: 14 },
+  magnification = 54,
+  distance = 140,
+  baseItemSize = 42,
 }: DockProps) {
   const mouseX = useMotionValue(Infinity);
 
@@ -126,18 +130,19 @@ export default function Dock({
     <div
       onMouseMove={({ pageX }) => mouseX.set(pageX)}
       onMouseLeave={() => mouseX.set(Infinity)}
-      className={`${className} absolute top-3 left-1/2 -translate-x-1/2 flex items-center w-fit gap-6 rounded-2xl border border-transparent bg-slate-900/80 backdrop-blur-md pt-3 pb-3 px-6`}
+      className={`${className} absolute top-3 left-1/2 -translate-x-1/2 flex items-center w-fit gap-3 rounded-2xl border border-transparent bg-slate-900/75 backdrop-blur-xl py-2 px-3.5 shadow-lg shadow-black/40`}
       role="toolbar"
       aria-label="Navigation dock"
     >
       {items.map((item, index) =>
         item.separator ? (
-          <div key={index} className="w-px self-stretch bg-slate-700/60 mx-1 my-1 rounded-full" />
+          <div key={index} className="w-px h-7 self-center bg-slate-700/40 mx-1 rounded-full" />
         ) : (
           <DockItem
             key={index}
             icon={item.icon}
             label={item.label}
+            title={item.title}
             badge={item.badge}
             panel={item.panel}
             onClick={item.onClick}

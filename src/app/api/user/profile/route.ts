@@ -5,6 +5,9 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { generateAlias } from "@/lib/alias";
 
+// Locked until 2027 hostel counselling ranks come out — flip to false to unlock.
+const RANK_LOCKED: boolean = true;
+
 export async function GET() {
   const session = await getServerSession(authOptions);
   if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -93,7 +96,22 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: "CGPA must be between 0 and 10." }, { status: 400 });
   }
 
-  if (counsellingRank !== undefined && counsellingRank !== null && counsellingRank !== "") {
+  const hasOtherProfileFields =
+    gender !== undefined ||
+    yearOfStudy !== undefined ||
+    branch !== undefined ||
+    isNri !== undefined ||
+    bio !== undefined ||
+    cgpa !== undefined;
+
+  if (RANK_LOCKED && counsellingRank !== undefined && !hasOtherProfileFields) {
+    return NextResponse.json(
+      { error: "Counselling rank updates are temporarily locked until 2027 ranks are released." },
+      { status: 403 }
+    );
+  }
+
+  if (!RANK_LOCKED && counsellingRank !== undefined && counsellingRank !== null && counsellingRank !== "") {
     const v = Number(counsellingRank);
     if (!Number.isInteger(v) || v < 1)
       return NextResponse.json({ error: "Counselling rank must be a positive integer." }, { status: 400 });
@@ -109,7 +127,10 @@ export async function PATCH(req: NextRequest) {
       ...(branch !== undefined && { branch }),
       ...(isNri !== undefined && { isNri }),
       ...(bio !== undefined && { bio: String(bio) }),
-      ...(counsellingRank !== undefined && { counsellingRank: counsellingRank === null || counsellingRank === "" ? null : Number(counsellingRank) }),
+      ...(!RANK_LOCKED &&
+        counsellingRank !== undefined && {
+          counsellingRank: counsellingRank === null || counsellingRank === "" ? null : Number(counsellingRank),
+        }),
       ...(cgpa !== undefined && { cgpa: cgpa === "" || cgpa === null ? null : Number(cgpa) }),
     },
     select: {
@@ -121,6 +142,7 @@ export async function PATCH(req: NextRequest) {
       isNri: true,
       bio: true,
       cgpa: true,
+      counsellingRank: true,
       aliasRegenCount: true,
     },
   });

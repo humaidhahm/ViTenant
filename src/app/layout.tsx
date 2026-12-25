@@ -62,12 +62,12 @@ export default function RootLayout({
         <link rel="preconnect" href="https://accounts.google.com" />
         <link rel="dns-prefetch" href="https://accounts.google.com" />
       </head>
-      <body className={`${inter.className} ${spaceGrotesk.variable}`}>
+      <body className={`${inter.className} ${spaceGrotesk.variable} flex flex-col min-h-screen`}>
         <SmoothScroll />
         <Providers>
           <ClientShell>
             <Navbar />
-            <main className="min-h-screen pt-16 pb-20 sm:pt-16 sm:pb-8">{children}</main>
+            <main className="flex-1 pt-16 pb-20 sm:pt-16 sm:pb-4">{children}</main>
           </ClientShell>
           <Footer />
           <SpeedInsights />

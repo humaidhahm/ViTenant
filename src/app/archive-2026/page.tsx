@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { Archive, Home, MapPin, Calendar } from "lucide-react";
@@ -46,7 +47,7 @@ export default async function ArchiveSessionPage() {
   const myId = session?.user?.id;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 pt-8 sm:pt-20 pb-10">
+    <div className="max-w-6xl mx-auto px-4 pt-8 sm:pt-12 pb-10">
       <div className="mb-8">
         <div className="flex items-center gap-3">
           <Archive className="w-7 h-7 text-teal-400" />
@@ -72,10 +73,18 @@ export default async function ArchiveSessionPage() {
             const isOwner = !!myId && myId === listing.ownerId;
 
             return (
-              <div key={listing.id} className="relative">
-                <div className="card block relative overflow-hidden h-full pb-9">
+              <div key={listing.id} className="relative h-full">
+                {isOwner && (
+                  <div className="absolute top-12 right-5 z-10">
+                    <ArchiveDeleteButton listingId={listing.id} />
+                  </div>
+                )}
+                <Link
+                  href={`/archive-2026/${listing.id}`}
+                  className="card group hover:-translate-y-0.5 hover:bg-[#0b1228] transition-all block relative overflow-hidden h-full pb-9"
+                >
                   {/* Header */}
-                  <div className="flex items-start justify-between gap-2 mb-3">
+                  <div className={`flex items-start justify-between gap-2 ${isOwner ? "mb-6" : "mb-3"}`}>
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
                         className={`badge border ${
@@ -92,21 +101,18 @@ export default async function ArchiveSessionPage() {
                         </span>
                       )}
                     </div>
-                    <div className="flex flex-col items-end gap-1.5 shrink-0">
-                      <span
-                        className={`badge shrink-0 ${
-                          bedsAvailable > 0
-                            ? "bg-green-950 text-green-300 border border-transparent"
-                            : "bg-red-950 text-red-300 border border-transparent"
-                        }`}
-                      >
-                        {bedsAvailable > 0 ? `${bedsAvailable} bed(s) free` : "Full"}
-                      </span>
-                      {isOwner && <ArchiveDeleteButton listingId={listing.id} />}
-                    </div>
+                    <span
+                      className={`badge shrink-0 ${
+                        bedsAvailable > 0
+                          ? "bg-green-950 text-green-300 border border-transparent"
+                          : "bg-red-950 text-red-300 border border-transparent"
+                      }`}
+                    >
+                      {bedsAvailable > 0 ? `${bedsAvailable} bed(s) free` : "Full"}
+                    </span>
                   </div>
 
-                  <h2 className="text-white font-semibold text-lg mb-1 line-clamp-2">
+                  <h2 className="text-white font-semibold text-lg mb-1 line-clamp-2 group-hover:text-blue-300 transition-colors">
                     {listing.title}
                   </h2>
 
@@ -172,7 +178,7 @@ export default async function ArchiveSessionPage() {
                   >
                     {isLookingForRoom ? "Needs Room" : "Needs Roommate"}
                   </div>
-                </div>
+                </Link>
               </div>
             );
           })}

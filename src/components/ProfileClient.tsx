@@ -3,7 +3,10 @@
 import { useState } from "react";
 import { signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { Pencil, Check } from "lucide-react";
+import { Pencil, Check, Lock } from "lucide-react";
+
+// Locked until 2027 hostel counselling ranks come out — flip to false to unlock.
+const RANK_LOCKED: boolean = true;
 
 export interface UserProfile {
   alias: string;
@@ -45,14 +48,22 @@ export function ProfileClient({ initialProfile, userEmail }: ProfileClientProps)
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
+    const payload: Record<string, unknown> = {
+      gender: form.gender,
+      yearOfStudy: form.yearOfStudy,
+      branch: form.branch,
+      isNri: form.isNri,
+      bio: form.bio,
+      cgpa: form.cgpa !== "" ? Number(form.cgpa) : null,
+    };
+    if (!RANK_LOCKED) {
+      payload.counsellingRank =
+        form.counsellingRank !== "" ? Number(form.counsellingRank) : null;
+    }
     const res = await fetch("/api/user/profile", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...form,
-        cgpa: form.cgpa !== "" ? Number(form.cgpa) : null,
-        counsellingRank: form.counsellingRank !== "" ? Number(form.counsellingRank) : null,
-      }),
+      body: JSON.stringify(payload),
     });
     setSaving(false);
 
@@ -66,7 +77,7 @@ export function ProfileClient({ initialProfile, userEmail }: ProfileClientProps)
         isNri: data.isNri ?? prev.isNri,
         bio: data.bio ?? null,
         cgpa: data.cgpa ?? null,
-        counsellingRank: data.counsellingRank ?? null,
+        counsellingRank: data.counsellingRank !== undefined ? data.counsellingRank : prev.counsellingRank,
       }));
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
@@ -267,19 +278,32 @@ export function ProfileClient({ initialProfile, userEmail }: ProfileClientProps)
             </div>
 
             <div>
-              <label className="label">2026 Counselling Rank</label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="label mb-0">2026 Counselling Rank</label>
+                {RANK_LOCKED && (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 bg-slate-800 px-2 py-0.5 rounded-full">
+                    <Lock className="w-3 h-3" /> Locked
+                  </span>
+                )}
+              </div>
               <input
                 type="number"
                 min="1"
                 max="7500"
                 step="1"
                 value={form.counsellingRank}
-                onChange={(e) => setForm({ ...form, counsellingRank: e.target.value })}
-                placeholder="e.g. 342 (max 7500)"
-                className="input"
+                disabled={RANK_LOCKED}
+                readOnly={RANK_LOCKED}
+                onChange={(e) => {
+                  if (!RANK_LOCKED) setForm({ ...form, counsellingRank: e.target.value });
+                }}
+                placeholder={RANK_LOCKED ? "Not set" : "e.g. 342 (max 7500)"}
+                className={`input ${RANK_LOCKED ? "opacity-60 cursor-not-allowed" : ""}`}
               />
               <p className="text-xs text-slate-500 mt-1">
-                Required. Must be 7500 or below. Shown as a flair on your listings in the browse page.
+                {RANK_LOCKED
+                  ? "Temporarily locked until 2027 hostel counselling ranks are released."
+                  : "Required. Must be 7500 or below. Shown as a flair on your listings in the browse page."}
               </p>
             </div>
 
@@ -297,24 +321,6 @@ export function ProfileClient({ initialProfile, userEmail }: ProfileClientProps)
         </div>
 
         <div className="space-y-6">
-          <div className="card">
-            <h3 className="font-semibold text-white mb-3">Privacy Guarantees</h3>
-            <ul className="space-y-2 text-sm text-slate-400">
-              {[
-                "Your real email is never shown publicly",
-                "No profile photos are stored or displayed",
-                "Financial information is never discussed on ViTenant",
-                "Your alias is the only public identifier",
-                "All chats are anonymous by default",
-              ].map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <Check className="w-4 h-4 text-green-400 shrink-0 mt-0.5" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-
           <div className="card">
             <h3 className="font-semibold text-white mb-2">Account</h3>
             <p className="text-sm text-slate-400">
@@ -347,7 +353,7 @@ function DangerZone() {
   }
 
   return (
-    <div className="mt-6 card border-transparent">
+    <div className="card border-transparent">
       <h3 className="font-semibold text-red-400 mb-1">Danger Zone</h3>
       <p className="text-sm text-slate-400 mb-4">
         Permanently delete your account, all your listings, requests, and chat history. This cannot be undone.

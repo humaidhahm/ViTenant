@@ -40,14 +40,14 @@ function ProfileIcon({ src }: { src?: string | null }) {
       />
     );
   }
-  return <UserCircle className="w-5 h-5 text-pink-400" />;
+  return <UserCircle className="w-[18px] h-[18px] text-pink-400" />;
 }
 
 /* ── Notification bell rendered inside the dock ── */
 function NotificationBell({ total }: { total: number }) {
   return (
     <div className="relative" onPointerDown={(e) => e.stopPropagation()}>
-      <Bell className="w-5 h-5 text-yellow-400" />
+      <Bell className="w-[18px] h-[18px] text-yellow-400" />
       {total > 0 && (
         <span className="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5 leading-none">
           {total > 99 ? "99+" : total}
@@ -221,18 +221,17 @@ export function Navbar() {
   const authedItems: DockItemData[] = [
     alertsItem,
     {
-      icon: <MessageCircle className="w-5 h-5 text-cyan-400" />,
+      icon: <MessageCircle className="w-[18px] h-[18px] text-cyan-400" />,
       label: "Chat",
       onClick: () => router.push("/chat"),
     },
-    { icon: <></>, label: "", onClick: () => {}, separator: true },
     {
-      icon: <LayoutGrid className="w-5 h-5 text-teal-400" />,
+      icon: <LayoutGrid className="w-[18px] h-[18px] text-teal-400" />,
       label: "Listings",
       onClick: () => router.push("/listings"),
     },
     {
-      icon: <PlusCircle className="w-5 h-5 text-fuchsia-400" />,
+      icon: <PlusCircle className="w-[18px] h-[18px] text-fuchsia-400" />,
       label: "Post",
       onClick: () => router.push("/listings/create"),
     },
@@ -243,14 +242,15 @@ export function Navbar() {
     },
     { icon: <></>, label: "", onClick: () => {}, separator: true },
     {
-      icon: <Wand2 className="w-5 h-5 text-violet-400" />,
-      label: "Predict Room",
-      badge: "New!",
+      icon: <Wand2 className="w-[18px] h-[18px] text-violet-400" />,
+      label: "Predict",
+      title: "Predict Room",
       onClick: () => router.push("/predict"),
     },
     {
-      icon: <GraduationCap className="w-5 h-5 text-yellow-300" />,
-      label: "2026 Archive Session",
+      icon: <GraduationCap className="w-[18px] h-[18px] text-yellow-300" />,
+      label: "2026 Archive",
+      title: "2026 Archive Session",
       onClick: () => router.push("/archive-2026"),
     },
   ];
@@ -258,12 +258,12 @@ export function Navbar() {
   const guestItems: DockItemData[] = [
     alertsItem,
     {
-      icon: <LayoutGrid className="w-5 h-5 text-emerald-400" />,
+      icon: <LayoutGrid className="w-[18px] h-[18px] text-emerald-400" />,
       label: "Listings",
       onClick: () => router.push("/listings"),
     },
     {
-      icon: <HelpCircle className="w-5 h-5 text-cyan-400" />,
+      icon: <HelpCircle className="w-[18px] h-[18px] text-cyan-400" />,
       label: "FAQ",
       onClick: goToFaq,
     },
