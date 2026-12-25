@@ -78,15 +78,9 @@ const SORT_OPTIONS = [
   { value: "beds", label: "Most Beds Free" },
 ];
 
-export function ListingsFilters({ sp }: { sp: SearchParams }) {
+function useFilterActions(sp: SearchParams, basePath: string) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
-  const [sortOpen, setSortOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
   const currentSort = sp.sort === "beds" ? "beds" : "newest";
-  const currentSortLabel =
-    SORT_OPTIONS.find((o) => o.value === currentSort)?.label ?? "Newest";
 
   const activeFilters = FILTER_GROUPS.flatMap((group) => {
     const val = sp[group.key];
@@ -106,7 +100,7 @@ export function ListingsFilters({ sp }: { sp: SearchParams }) {
       else params.set(k, v);
     }
     const qs = params.toString();
-    router.push(`/listings${qs ? `?${qs}` : ""}`);
+    router.push(`${basePath}${qs ? `?${qs}` : ""}`);
   }
 
   function toggleFilter(key: string, value: string) {
@@ -114,25 +108,147 @@ export function ListingsFilters({ sp }: { sp: SearchParams }) {
   }
 
   function clearAll() {
-    const cleared: Record<string, string | undefined> = {};
+    const cleared: Record<string, string | undefined> = { sort: undefined };
     for (const g of FILTER_GROUPS) cleared[g.key] = undefined;
     pushParams(cleared);
-    setOpen(false);
   }
 
+  return { currentSort, activeFilters, pushParams, toggleFilter, clearAll };
+}
+
+function FilterPanelBody({
+  sp,
+  currentSort,
+  activeCount,
+  pushParams,
+  toggleFilter,
+  clearAll,
+}: {
+  sp: SearchParams;
+  currentSort: string;
+  activeCount: number;
+  pushParams: (u: Record<string, string | undefined>) => void;
+  toggleFilter: (key: string, val: string) => void;
+  clearAll: () => void;
+}) {
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <SlidersHorizontal className="w-3.5 h-3.5" />
+          Filters
+        </span>
+        {(activeCount > 0 || currentSort !== "newest") && (
+          <button
+            type="button"
+            onClick={clearAll}
+            className="text-xs text-blue-400 hover:text-blue-300 font-medium"
+          >
+            Clear all
+          </button>
+        )}
+      </div>
+
+      <div>
+        <p className="text-[11px] font-medium text-slate-500 mb-1">Sort</p>
+        <div className="flex flex-wrap gap-1.5">
+          {SORT_OPTIONS.map((opt) => {
+            const isActive = currentSort === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => pushParams({ sort: opt.value === "newest" ? undefined : opt.value })}
+                className={`text-xs px-2.5 py-1 rounded-lg font-medium transition-colors ${
+                  isActive
+                    ? "bg-blue-600 text-white"
+                    : "bg-slate-800/80 hover:bg-slate-700/80 text-slate-300"
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {FILTER_GROUPS.map((group) => (
+        <div key={group.key}>
+          <p className="text-[11px] font-medium text-slate-500 mb-1">{group.label}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {group.options.map((opt) => {
+              const isActive = sp[group.key] === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => toggleFilter(group.key, opt.value)}
+                  className={`text-xs px-2.5 py-1 rounded-lg font-medium transition-colors ${
+                    isActive
+                      ? opt.activeClass ?? "bg-blue-600 text-white"
+                      : "bg-slate-800/80 hover:bg-slate-700/80 text-slate-300"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Permanent right-hand filter sidebar shown on desktop (lg+). */
+export function ListingsFiltersSidebar({
+  sp,
+  basePath = "/listings",
+}: {
+  sp: SearchParams;
+  basePath?: string;
+}) {
+  const { currentSort, activeFilters, pushParams, toggleFilter, clearAll } =
+    useFilterActions(sp, basePath);
+
+  return (
+    <aside className="hidden lg:block w-[256px] shrink-0 lg:sticky lg:top-24 lg:self-start">
+      <div className="rounded-2xl bg-[#060a18] border border-transparent p-4">
+        <FilterPanelBody
+          sp={sp}
+          currentSort={currentSort}
+          activeCount={activeFilters.length}
+          pushParams={pushParams}
+          toggleFilter={toggleFilter}
+          clearAll={clearAll}
+        />
+      </div>
+    </aside>
+  );
+}
+
+/** Collapsible filter dropdown shown on mobile/tablet (< lg). */
+export function ListingsFiltersMobile({
+  sp,
+  basePath = "/listings",
+}: {
+  sp: SearchParams;
+  basePath?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { currentSort, activeFilters, pushParams, toggleFilter, clearAll } =
+    useFilterActions(sp, basePath);
+
   useEffect(() => {
-    if (!open && !sortOpen) return;
+    if (!open) return;
     function onPointerDown(e: PointerEvent) {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false);
-        setSortOpen(false);
       }
     }
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        setOpen(false);
-        setSortOpen(false);
-      }
+      if (e.key === "Escape") setOpen(false);
     }
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -140,137 +256,56 @@ export function ListingsFilters({ sp }: { sp: SearchParams }) {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, sortOpen]);
+  }, [open]);
 
   return (
-    <div ref={containerRef} className="relative flex flex-wrap items-center gap-2">
-      {/* Sort dropdown */}
-      <div className="relative">
+    <div ref={containerRef} className="lg:hidden relative mb-4">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onClick={() => {
-            setSortOpen((v) => !v);
-            setOpen(false);
-          }}
-          className="inline-flex items-center gap-2 text-xs font-medium px-3.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800/90 text-slate-200 border border-transparent transition-colors"
-        >
-          <span className="text-slate-500">Sort:</span>
-          <span>{currentSortLabel}</span>
-          <ChevronDown
-            className={`w-3.5 h-3.5 text-slate-400 transition-transform ${
-              sortOpen ? "rotate-180" : ""
-            }`}
-          />
-        </button>
-
-        {sortOpen && (
-          <div className="absolute right-0 sm:left-0 sm:right-auto mt-2 w-44 rounded-xl bg-slate-900/90 backdrop-blur-xl shadow-2xl border border-transparent p-1.5 z-30">
-            {SORT_OPTIONS.map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => {
-                  pushParams({ sort: opt.value === "newest" ? undefined : opt.value });
-                  setSortOpen(false);
-                }}
-                className={`w-full text-left text-xs px-3 py-2 rounded-lg font-medium transition-colors ${
-                  currentSort === opt.value
-                    ? "bg-blue-600 text-white"
-                    : "text-slate-300 hover:bg-slate-800/80"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Filters dropdown */}
-      <div className="relative">
-        <button
-          type="button"
-          onClick={() => {
-            setOpen((v) => !v);
-            setSortOpen(false);
-          }}
+          onClick={() => setOpen((v) => !v)}
           className={`inline-flex items-center gap-2 text-xs font-medium px-3.5 py-2 rounded-xl border border-transparent transition-colors ${
             open || activeFilters.length > 0
-              ? "bg-blue-600/20 text-blue-300 hover:bg-blue-600/30"
-              : "bg-slate-900/80 hover:bg-slate-800/90 text-slate-200"
+              ? "bg-blue-600/20 text-blue-300"
+              : "bg-slate-900/80 text-slate-200"
           }`}
         >
           <SlidersHorizontal className="w-3.5 h-3.5" />
-          <span>Filters</span>
+          <span>Filters &amp; Sort</span>
           {activeFilters.length > 0 && (
             <span className="bg-blue-600 text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 leading-none">
               {activeFilters.length}
             </span>
           )}
-          <ChevronDown
-            className={`w-3.5 h-3.5 transition-transform ${open ? "rotate-180" : ""}`}
-          />
+          <ChevronDown className={`w-3.5 h-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
 
-        {open && (
-          <div className="absolute right-0 mt-2 w-[300px] sm:w-[340px] rounded-2xl bg-slate-900/90 backdrop-blur-xl shadow-2xl border border-transparent p-4 z-30 space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                Filter Rooms
-              </span>
-              {activeFilters.length > 0 && (
-                <button
-                  type="button"
-                  onClick={clearAll}
-                  className="text-xs text-blue-400 hover:text-blue-300 font-medium"
-                >
-                  Clear all
-                </button>
-              )}
-            </div>
-
-            {FILTER_GROUPS.map((group) => (
-              <div key={group.key}>
-                <p className="text-[11px] font-medium text-slate-500 mb-1.5">{group.label}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {group.options.map((opt) => {
-                    const isActive = sp[group.key] === opt.value;
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onClick={() => toggleFilter(group.key, opt.value)}
-                        className={`text-xs px-3 py-1.5 rounded-lg font-medium transition-colors ${
-                          isActive
-                            ? opt.activeClass ?? "bg-blue-600 text-white"
-                            : "bg-slate-800/80 hover:bg-slate-700/80 text-slate-300"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+        {activeFilters.map((f) => (
+          <button
+            key={f.key}
+            type="button"
+            onClick={() => pushParams({ [f.key]: undefined })}
+            className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-800/90 text-slate-300"
+          >
+            {f.label}
+            <X className="w-3 h-3 text-slate-400" />
+          </button>
+        ))}
       </div>
 
-      {/* Removable active filter chips */}
-      {activeFilters.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto mt-1 sm:mt-0">
-          {activeFilters.map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              onClick={() => pushParams({ [f.key]: undefined })}
-              className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-800/90 hover:bg-slate-700 text-slate-300 transition-colors"
-            >
-              {f.label}
-              <X className="w-3 h-3 text-slate-400" />
-            </button>
-          ))}
+      {open && (
+        <div className="absolute left-0 right-0 mt-2 rounded-2xl bg-slate-900/95 backdrop-blur-xl shadow-2xl border border-transparent p-4 z-30">
+          <FilterPanelBody
+            sp={sp}
+            currentSort={currentSort}
+            activeCount={activeFilters.length}
+            pushParams={pushParams}
+            toggleFilter={toggleFilter}
+            clearAll={() => {
+              clearAll();
+              setOpen(false);
+            }}
+          />
         </div>
       )}
     </div>

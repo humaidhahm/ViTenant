@@ -273,29 +273,30 @@ export function Navbar() {
 
   const mobileCoreItems: DockItemData[] = status === "authenticated"
     ? [
-        { icon: <NotificationBell total={totalAlerts} />, label: "Alerts", onClick: () => router.push("/requests") },
-        { icon: <MessageCircle className="w-5 h-5 text-cyan-400" />, label: "Chat", onClick: () => router.push("/chat") },
-        { icon: <LayoutGrid className="w-5 h-5 text-teal-400" />, label: "Listings", onClick: () => router.push("/listings") },
-        { icon: <Wand2 className="w-5 h-5 text-violet-400" />, label: "Predict", onClick: () => router.push("/predict") },
+        { icon: <MessageCircle className="w-[18px] h-[18px] text-cyan-400" />, label: "Chat", onClick: () => router.push("/chat") },
+        { icon: <LayoutGrid className="w-[18px] h-[18px] text-teal-400" />, label: "Listings", onClick: () => router.push("/listings") },
+        { icon: <PlusCircle className="w-[18px] h-[18px] text-fuchsia-400" />, label: "Post", onClick: () => router.push("/listings/create") },
+        { icon: <Wand2 className="w-[18px] h-[18px] text-violet-400" />, label: "Predict", onClick: () => router.push("/predict") },
+        { icon: <GraduationCap className="w-[18px] h-[18px] text-yellow-300" />, label: "Archive", onClick: () => router.push("/archive-2026") },
         { icon: <ProfileIcon src={profileImg} />, label: "Profile", onClick: () => router.push("/profile") },
       ]
     : [
         { icon: <NotificationBell total={0} />, label: "Alerts", onClick: () => router.push("/login") },
-        { icon: <LayoutGrid className="w-5 h-5 text-emerald-400" />, label: "Listings", onClick: () => router.push("/listings") },
-        { icon: <HelpCircle className="w-5 h-5 text-cyan-400" />, label: "FAQ", onClick: goToFaq },
+        { icon: <LayoutGrid className="w-[18px] h-[18px] text-emerald-400" />, label: "Listings", onClick: () => router.push("/listings") },
+        { icon: <HelpCircle className="w-[18px] h-[18px] text-cyan-400" />, label: "FAQ", onClick: goToFaq },
       ];
 
   return (
     <>
       {/* Top-left logo */}
-      <div className="fixed top-0 left-0 z-50 px-5 py-3">
-        <Link href="/" className="flex items-center gap-3">
+      <div className="fixed top-0 left-0 z-50 px-3.5 sm:px-5 py-3">
+        <Link href="/" className="flex items-center gap-2 sm:gap-3">
           <Image
             src="/logo.png"
             alt="ViTenant"
-            width={38}
-            height={38}
-            className="rounded-lg"
+            width={34}
+            height={34}
+            className="rounded-lg sm:w-[38px] sm:h-[38px]"
           />
           {/* Text collapses to zero-width when scrolled */}
           <span
@@ -303,7 +304,7 @@ export function Navbar() {
               scrolled ? "max-w-0 opacity-0" : "max-w-[160px] opacity-100"
             }`}
           >
-            <span className="text-2xl font-black tracking-tight">
+            <span className="text-xl sm:text-2xl font-black tracking-tight">
               <span className="text-blue-500">Vi</span>
               <span className="text-white">Tenant</span>
             </span>
@@ -313,10 +314,10 @@ export function Navbar() {
 
       {/* Top-right: sign-in button for guests, util group for authenticated users */}
       {status === "unauthenticated" ? (
-        <div className="fixed top-0 right-0 z-50 px-5 py-3">
+        <div className="fixed top-0 right-0 z-50 px-3.5 sm:px-5 py-3">
           <button
             onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
-            className="flex items-center gap-2 bg-white hover:bg-gray-100 text-gray-900 font-semibold text-sm px-4 py-2 rounded-xl transition-colors shadow-md"
+            className="flex items-center gap-2 bg-white hover:bg-gray-100 text-gray-900 font-semibold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-xl transition-colors shadow-md"
           >
             <GoogleIcon />
             <span className="hidden sm:inline">Sign in with VIT Gmail</span>
@@ -324,25 +325,32 @@ export function Navbar() {
           </button>
         </div>
       ) : status === "authenticated" ? (
-        <div className="fixed top-0 right-0 z-50 px-5 py-3 flex items-center gap-2">
+        <div className="fixed top-0 right-0 z-50 px-3.5 sm:px-5 py-3 flex items-center gap-1.5 sm:gap-2">
+          <button
+            onClick={() => router.push("/requests")}
+            title="Alerts"
+            className="sm:hidden flex items-center justify-center w-8 h-8 rounded-xl bg-slate-800/80 text-yellow-400 backdrop-blur-sm border border-transparent"
+          >
+            <NotificationBell total={totalAlerts} />
+          </button>
           <button
             onClick={goToFaq}
             title="FAQ"
-            className="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors backdrop-blur-sm border border-transparent"
+            className="hidden sm:flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors backdrop-blur-sm border border-transparent"
           >
             <HelpCircle className="w-4 h-4" />
           </button>
           <button
             onClick={() => router.push("/feedback")}
             title="Report a Bug"
-            className="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors backdrop-blur-sm border border-transparent"
+            className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors backdrop-blur-sm border border-transparent"
           >
             <Bug className="w-4 h-4" />
           </button>
           <button
             onClick={() => signOut({ callbackUrl: "/" })}
             title="Sign Out"
-            className="flex items-center justify-center w-9 h-9 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-400 hover:text-rose-300 transition-colors backdrop-blur-sm border border-transparent"
+            className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-400 hover:text-rose-300 transition-colors backdrop-blur-sm border border-transparent"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -357,14 +365,14 @@ export function Navbar() {
       </div>
 
       {/* Bottom tab bar — mobile only */}
-      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-slate-800 flex items-stretch safe-area-inset-bottom">
+      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-slate-900/90 backdrop-blur-md flex items-stretch pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(0,0,0,0.4)]">
         {mobileCoreItems.filter(item => !item.separator).map((item, i) => (
           <button
             key={i}
             onClick={item.onClick}
-            className="flex flex-col items-center justify-center flex-1 gap-1.5 py-3 text-slate-400 active:text-white transition-colors min-w-0 px-1"
+            className="flex flex-col items-center justify-center flex-1 gap-1 py-2.5 text-slate-400 active:text-white transition-colors min-w-0 px-0.5"
           >
-            <span className="flex items-center justify-center w-7 h-7">{item.icon}</span>
+            <span className="flex items-center justify-center w-6 h-6">{item.icon}</span>
             <span className="text-[9px] font-medium leading-none truncate w-full text-center">{item.label}</span>
           </button>
         ))}

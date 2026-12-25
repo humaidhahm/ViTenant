@@ -28,7 +28,7 @@ export function HomeContent() {
   return (
     <div className="relative overflow-hidden">
       {/* Hero section */}
-      <div className="relative">
+      <div className="relative min-h-[calc(100svh-4rem)] flex items-center justify-center">
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
           <ColorBends
             colors={["#3b82f6", "#6366f1", "#8b5cf6", "#2563eb", "#60a5fa", "#a78bfa"]}
@@ -44,8 +44,8 @@ export function HomeContent() {
           />
           <div className="absolute inset-0 bg-slate-950/70" />
         </div>
-        <div className="relative max-w-6xl mx-auto px-4 pt-24 pb-32 text-center">
-          <h1 className="text-5xl md:text-7xl font-black text-white mb-6 leading-tight">
+        <div className="relative w-full max-w-6xl mx-auto px-4 py-12 sm:py-16 text-center">
+          <h1 className="text-4xl sm:text-5xl md:text-7xl font-black text-white mb-5 sm:mb-6 leading-tight">
             Find Your{" "}
             <ShinyText
               text="Roommate"
@@ -59,19 +59,19 @@ export function HomeContent() {
             Stay Anonymous
           </h1>
 
-          <p className="text-xl text-slate-400 max-w-2xl mx-auto mb-12 leading-relaxed">
+          <p className="text-base sm:text-xl text-slate-400 max-w-2xl mx-auto mb-8 sm:mb-12 leading-relaxed">
             Browse and post rooms at VIT using only your campus alias.
             No real names. No photos. No financial details — just bedsharing, done securely.
           </p>
 
-          <div className="flex flex-col items-center sm:flex-row gap-4 justify-center">
-            <Link href="/login" className="btn-primary text-lg px-10 py-4">
+          <div className="flex flex-col items-stretch sm:items-center sm:flex-row gap-3 sm:gap-4 justify-center max-w-xs sm:max-w-none mx-auto">
+            <Link href="/login" className="btn-primary text-base sm:text-lg px-6 sm:px-10 py-3.5 sm:py-4 text-center">
               Get Started Free
             </Link>
-            <Link href="/listings" className="btn-secondary text-lg px-10 py-4">
+            <Link href="/listings" className="btn-secondary text-base sm:text-lg px-6 sm:px-10 py-3.5 sm:py-4 text-center">
               Browse Rooms
             </Link>
-            <Link href="/predict" className="text-lg px-10 py-4 rounded-xl font-semibold flex items-center gap-2 bg-violet-600 hover:bg-violet-500 text-white transition-all duration-200">
+            <Link href="/predict" className="text-base sm:text-lg px-6 sm:px-10 py-3.5 sm:py-4 rounded-xl font-semibold flex items-center justify-center gap-2 bg-violet-600 hover:bg-violet-500 text-white transition-all duration-200">
               <Wand2 className="w-5 h-5" /> Predict My Room
             </Link>
           </div>
@@ -79,9 +79,9 @@ export function HomeContent() {
       </div>
 
       {/* Features pills */}
-      <section className="relative bg-slate-900 border-t border-b border-slate-800 py-24 px-6 overflow-visible">
+      <section className="relative bg-slate-900 border-t border-b border-slate-800 py-16 sm:py-24 px-4 sm:px-6 overflow-visible">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-12">
+          <div className="text-center mb-10 sm:mb-12">
             <h2 className="text-3xl md:text-5xl font-black text-blue-400">Features</h2>
             <div className="mt-4 mx-auto w-16 h-1 rounded-full bg-blue-600" />
           </div>
@@ -90,10 +90,10 @@ export function HomeContent() {
       </section>
 
       {/* How it works */}
-      <div className="bg-slate-900/50 border-y border-transparent py-20">
+      <div className="bg-slate-900/50 border-y border-transparent py-14 sm:py-20">
         <div className="max-w-4xl mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center text-white mb-12">How It Works</h2>
-          <div className="grid md:grid-cols-4 gap-8 text-center">
+          <h2 className="text-2xl sm:text-3xl font-bold text-center text-white mb-10 sm:mb-12">How It Works</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 text-center">
             {[
               { step: "1", title: "Sign Up", desc: "Use your @vitstudent.ac.in email" },
               { step: "2", title: "Get Alias", desc: "Receive a random campus alias" },
@@ -156,7 +156,7 @@ const FAQS = [
 function FaqSection() {
   const [open, setOpen] = useState<number | null>(null);
   return (
-    <section className="bg-slate-950 border-t border-transparent py-24 px-4" id="faq">
+    <section className="bg-slate-950 border-t border-transparent py-16 sm:py-24 px-4" id="faq">
       <div className="max-w-3xl mx-auto">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-5xl font-black text-blue-400">FAQs</h2>

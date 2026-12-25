@@ -71,7 +71,7 @@ export default function FeedbackPage() {
         {/* Type selector */}
         <div>
           <label className="block text-sm font-medium text-slate-300 mb-3">Type</label>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             {TYPES.map((t) => (
               <button
                 key={t.value}

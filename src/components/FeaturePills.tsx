@@ -78,14 +78,14 @@ export default function FeaturePills() {
   return (
     <div
       ref={wrapperRef}
-      className="grid grid-cols-3 gap-x-8 gap-y-16 w-full px-4"
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 lg:gap-x-8 gap-y-10 sm:gap-y-12 lg:gap-y-16 w-full px-2 sm:px-4"
     >
       {PILLS.map((item, idx) => (
         <div key={item.label} className="flex flex-col items-center gap-4">
           <Link
             href={item.href}
             ref={el => { pillRefs.current[idx] = el; }}
-            className="w-full flex items-center justify-center rounded-[2.5rem] border-2 text-slate-200 hover:text-white font-semibold transition-[background,border-color,color] duration-300 shadow-xl text-2xl md:text-3xl lg:text-4xl py-12 px-6 text-center leading-tight"
+            className="w-full max-w-sm sm:max-w-none flex items-center justify-center rounded-[2rem] sm:rounded-[2.5rem] border-2 text-slate-200 hover:text-white font-semibold transition-[background,border-color,color] duration-300 shadow-xl text-xl sm:text-2xl lg:text-4xl py-8 sm:py-10 lg:py-12 px-5 sm:px-6 text-center leading-tight"
             style={{
               background: BASE_BG,
               borderColor: BASE_BORDER,

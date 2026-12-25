@@ -70,7 +70,7 @@ export default async function RequestsPage() {
             <div className="space-y-3">
               {received.map((r) => (
                 <div key={r.id} className="card">
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-blue-400 font-mono text-sm">{r.sender.alias}</span>
@@ -148,7 +148,7 @@ export default async function RequestsPage() {
                       </Link>
                     </div>
                   )}
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-slate-300 text-sm">To: </span>

@@ -5,6 +5,7 @@
 @layer base {
   html, body {
     @apply bg-[#020308] text-slate-100;
+    overflow-x: clip;
   }
   body {
     @apply min-h-screen;
