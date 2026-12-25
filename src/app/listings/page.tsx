@@ -59,8 +59,8 @@ export default async function ListingsPage({
   const isEmpty = listings.length === 0;
 
   return (
-    <div className={`max-w-7xl mx-auto px-4 ${isEmpty ? "pt-6 sm:pt-8 pb-2" : "pt-6 sm:pt-10 pb-10"}`}>
-      <div className={`flex items-start justify-between gap-4 ${isEmpty ? "mb-4" : "mb-6"}`}>
+    <div className={`max-w-7xl mx-auto px-4 ${isEmpty ? "pt-4 sm:pt-6 pb-0" : "pt-6 sm:pt-10 pb-10"}`}>
+      <div className={`flex items-start justify-between gap-4 ${isEmpty ? "mb-3" : "mb-6"}`}>
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-white">Browse Rooms</h1>
           <ListingsCount count={listings.length} />
@@ -99,7 +99,7 @@ export default async function ListingsPage({
           )}
 
           {isEmpty ? (
-            <div className="rounded-2xl bg-[#060a18]/60 py-14 sm:py-20 px-6 text-center">
+            <div className="rounded-2xl bg-[#060a18]/60 py-12 sm:py-14 px-6 text-center">
               <Home className="w-12 h-12 text-slate-600 mx-auto mb-3" />
               <p className="text-slate-400 text-lg">No rooms found.</p>
               {session?.user && (
@@ -232,7 +232,7 @@ export default async function ListingsPage({
           )}
 
           {/* Previous year archive link */}
-          <div className={`${isEmpty ? "mt-5" : "mt-10"} flex justify-center`}>
+          <div className={`${isEmpty ? "mt-4" : "mt-10"} flex justify-center`}>
             <Link
               href="/archive-2026"
               className="inline-flex items-center gap-2.5 px-4 sm:px-5 py-3 rounded-xl bg-[#060a18] hover:bg-slate-900 border border-transparent text-xs sm:text-sm text-slate-400 hover:text-slate-200 transition-colors group text-center"

@@ -123,6 +123,7 @@ function FilterPanelBody({
   pushParams,
   toggleFilter,
   clearAll,
+  compact = false,
 }: {
   sp: SearchParams;
   currentSort: string;
@@ -130,9 +131,10 @@ function FilterPanelBody({
   pushParams: (u: Record<string, string | undefined>) => void;
   toggleFilter: (key: string, val: string) => void;
   clearAll: () => void;
+  compact?: boolean;
 }) {
   return (
-    <div className="space-y-3">
+    <div className={compact ? "space-y-2" : "space-y-3"}>
       <div className="flex items-center justify-between">
         <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
           <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -150,8 +152,8 @@ function FilterPanelBody({
       </div>
 
       <div>
-        <p className="text-[11px] font-medium text-slate-500 mb-1">Sort</p>
-        <div className="flex flex-wrap gap-1.5">
+        <p className="text-[11px] font-medium text-slate-500 mb-0.5">Sort</p>
+        <div className="flex flex-wrap gap-1">
           {SORT_OPTIONS.map((opt) => {
             const isActive = currentSort === opt.value;
             return (
@@ -159,7 +161,7 @@ function FilterPanelBody({
                 key={opt.value}
                 type="button"
                 onClick={() => pushParams({ sort: opt.value === "newest" ? undefined : opt.value })}
-                className={`text-xs px-2.5 py-1 rounded-lg font-medium transition-colors ${
+                className={`text-xs px-2.5 ${compact ? "py-0.5" : "py-1"} rounded-lg font-medium transition-colors ${
                   isActive
                     ? "bg-blue-600 text-white"
                     : "bg-slate-800/80 hover:bg-slate-700/80 text-slate-300"
@@ -174,8 +176,8 @@ function FilterPanelBody({
 
       {FILTER_GROUPS.map((group) => (
         <div key={group.key}>
-          <p className="text-[11px] font-medium text-slate-500 mb-1">{group.label}</p>
-          <div className="flex flex-wrap gap-1.5">
+          <p className="text-[11px] font-medium text-slate-500 mb-0.5">{group.label}</p>
+          <div className="flex flex-wrap gap-1">
             {group.options.map((opt) => {
               const isActive = sp[group.key] === opt.value;
               return (
@@ -183,7 +185,7 @@ function FilterPanelBody({
                   key={opt.value}
                   type="button"
                   onClick={() => toggleFilter(group.key, opt.value)}
-                  className={`text-xs px-2.5 py-1 rounded-lg font-medium transition-colors ${
+                  className={`text-xs px-2.5 ${compact ? "py-0.5" : "py-1"} rounded-lg font-medium transition-colors ${
                     isActive
                       ? opt.activeClass ?? "bg-blue-600 text-white"
                       : "bg-slate-800/80 hover:bg-slate-700/80 text-slate-300"
@@ -213,7 +215,7 @@ export function ListingsFiltersSidebar({
 
   return (
     <aside className="hidden lg:block w-[256px] shrink-0 lg:sticky lg:top-24 lg:self-start">
-      <div className="rounded-2xl bg-[#060a18] border border-transparent p-4">
+      <div className="rounded-2xl bg-[#060a18] border border-transparent p-3.5">
         <FilterPanelBody
           sp={sp}
           currentSort={currentSort}
@@ -221,6 +223,7 @@ export function ListingsFiltersSidebar({
           pushParams={pushParams}
           toggleFilter={toggleFilter}
           clearAll={clearAll}
+          compact
         />
       </div>
     </aside>
