@@ -67,6 +67,18 @@ const GROUP_ACCESS: Record<string, string[]> = {
 const SENIOR_MH_BLOCKS = new Set(["A", "B", "BX", "C", "D", "DX", "E", "F", "G", "H", "J", "K", "L", "M", "MX", "R", "T"]);
 const SENIOR_LH_BLOCKS = new Set(["A", "B", "C", "D", "E", "F", "H", "J", "S"]);
 
+function normalizeSourceUrls(urls: string[] | undefined): string[] {
+  const out: string[] = [];
+  for (const raw of urls ?? []) {
+    let url = String(raw || "").trim();
+    const md = url.match(/^\[[^\]]*\]\((https?:\/\/[^)\s]+)\)$/);
+    if (md) url = md[1];
+    if (!/^https?:\/\//i.test(url)) continue; // hide internal db:/helper: ids
+    if (!out.includes(url)) out.push(url);
+  }
+  return out;
+}
+
 function getProbAtRank(points: [number, number][], rank: number): number {
   if (!points || points.length === 0) return 0;
   // Points are every 10 ranks from 1–9500
@@ -427,7 +439,7 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
                                 const { color } = confidenceLabel(info.prob);
                                 const pct = (info.prob * 100).toFixed(1);
                                 const roomKey = `${activeBed}_${acKey}`;
-                                const srcUrls = sources?.[gender]?.[block]?.[roomKey] ?? [];
+                                const srcUrls = normalizeSourceUrls(sources?.[gender]?.[block]?.[roomKey]);
                                 const sourceKey = `${block}__${roomKey}`;
                                 const isOpen = openSource === sourceKey;
                                 return (
@@ -471,7 +483,7 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
                                       })()}
                                     </div>
                                     {isOpen && (
-                                      <div className="absolute top-full mt-1.5 left-0 z-50 w-[min(18rem,calc(100vw-2rem))] bg-slate-900 border border-transparent rounded-xl shadow-xl p-2.5 space-y-1">
+                                      <div className="absolute top-full mt-1.5 left-0 z-50 w-[min(18rem,calc(100vw-2rem))] max-h-72 overflow-y-auto bg-slate-900 border border-transparent rounded-xl shadow-xl p-2.5 space-y-1">
                                         <p className="text-[10px] text-slate-500 px-1 pb-1.5 border-b border-transparent">
                                           Sources · {block} {activeBed}b {acKey}
                                         </p>
@@ -479,7 +491,7 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
                                           <a key={j} href={url} target="_blank" rel="noopener noreferrer"
                                             className="flex items-center gap-1.5 text-[11px] text-indigo-400 hover:text-indigo-300 px-1 py-1 rounded-lg hover:bg-slate-800 truncate transition-colors">
                                             <ExternalLink className="w-2.5 h-2.5 shrink-0" />
-                                            <span className="truncate">{url.replace("https://www.reddit.com", "").replace("https://reddit.com", "")}</span>
+                                            <span className="truncate">{url.replace(/^https?:\/\/(www\.)?reddit\.com/i, "")}</span>
                                           </a>
                                         ))}
                                       </div>

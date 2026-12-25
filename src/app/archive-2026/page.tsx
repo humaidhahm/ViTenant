@@ -93,7 +93,7 @@ export default async function ArchiveSessionPage({
               <p className="text-slate-400 text-lg">No archived listings match these filters.</p>
             </div>
           ) : (
-            <div className="grid sm:grid-cols-2 gap-5">
+            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-5">
               {listings.map((listing) => {
                 const bedsAvailable = listing.bedsTotal - listing.bedsFilled;
                 const ownerIsNri = listing.owner.isNri;
@@ -111,7 +111,7 @@ export default async function ArchiveSessionPage({
                       href={`/archive-2026/${listing.id}`}
                       className="card group hover:-translate-y-0.5 hover:bg-[#0b1228] transition-all block relative overflow-hidden h-full pb-9"
                     >
-                      <div className={`flex items-start justify-between gap-2 ${isOwner ? "mb-6" : "mb-3"}`}>
+                      <div className={`flex items-start justify-between gap-2 flex-wrap ${isOwner ? "mb-6" : "mb-3"}`}>
                         <div className="flex items-center gap-2 flex-wrap">
                           <span
                             className={`badge border ${

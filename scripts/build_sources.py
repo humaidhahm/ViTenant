@@ -3,7 +3,8 @@ Build public/sources.json — maps gender → block → roomKey → list of sour
 Used by RoomPredictor to show "show sources" per result row.
 """
 import pandas as pd
-import json, pathlib
+import json, pathlib, re
+from urllib.parse import urlparse
 
 csv_path = pathlib.Path(__file__).parent / "vit_dataset.csv"
 out_path  = pathlib.Path(__file__).parent.parent / "public" / "sources.json"
@@ -31,6 +32,23 @@ MH_AC_ONLY  = {"K", "M", "MX", "R", "T"}
 LH_NAC_ONLY = {"C", "E", "F"}
 LH_AC_ONLY  = {"H", "J", "S"}
 
+def normalize_source_url(raw: str):
+    """Return a public Reddit URL, or None for internal IDs / malformed values."""
+    url = str(raw).strip()
+    if not url or url.startswith(("db:", "helper:")):
+        return None
+    # Gemini sometimes saved markdown links: [https://...](https://...)
+    md = re.match(r"^\[[^\]]*\]\((https?://[^)\s]+)\)$", url)
+    if md:
+        url = md.group(1).strip()
+    if not re.match(r"^https?://", url, re.I):
+        return None
+    host = (urlparse(url).hostname or "").lower()
+    if host != "reddit.com" and not host.endswith(".reddit.com"):
+        return None
+    return url
+
+
 def impute_ac(gender, block, ac_raw):
     """Return inferred ac (0 or 1) or None if genuinely ambiguous."""
     if pd.notna(ac_raw) and int(ac_raw) in (0, 1):
@@ -52,7 +70,9 @@ sources: dict = {}
 for _, row in df.iterrows():
     gender = str(row["gender"])
     block  = str(row["block"]).upper().strip()
-    url    = str(row["url"]).strip()
+    url    = normalize_source_url(row["url"])
+    if not url:
+        continue
 
     beds_raw = row.get("beds", None)
     ac_raw   = row.get("ac", None)
