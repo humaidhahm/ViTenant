@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { Home, Lock, MapPin, Calendar, PlusCircle, Archive, ArrowRight } from "lucide-react";
 import ListingsCount from "@/components/ListingsCount";
+import { ListingsFilters } from "@/components/ListingsFilters";
 import type { Metadata } from "next";
 import type { Prisma } from "@prisma/client";
 
@@ -22,21 +23,6 @@ interface SearchParams {
   year?: string;   // "1" | "2" | "3" | "4"
   kind?: string;   // "lfr" | "lfrm"
   [key: string]: string | undefined;
-}
-
-// Build a URL that toggles a single filter param (click same = remove it)
-function pill(
-  sp: Record<string, string | undefined>,
-  key: string,
-  value: string,
-): string {
-  const params = new URLSearchParams();
-  for (const [k, v] of Object.entries(sp)) {
-    if (v && k !== key) params.set(k, v);
-  }
-  if (sp[key] !== value) params.set(key, value);
-  const qs = params.toString();
-  return `/listings${qs ? `?${qs}` : ""}`;
 }
 
 export default async function ListingsPage({
@@ -134,112 +120,32 @@ export default async function ListingsPage({
   }
 
   const now = Date.now();
-
-  // Sort pill helper
-  const sortPillClass = (val: string) =>
-    `text-xs px-3 py-1.5 rounded-lg font-medium border transition-all ${
-      sort === val
-        ? "bg-blue-600 border-transparent text-white"
-        : "bg-slate-800 border-transparent text-slate-300"
-    }`;
-  const filterPillClass = (key: string, val: string, activeColor = "bg-blue-600 border-transparent") =>
-    `text-xs px-3 py-1.5 rounded-lg font-medium border transition-all ${
-      sp[key as keyof typeof sp] === val
-        ? `${activeColor} text-white`
-        : "bg-slate-800 border-transparent text-slate-300"
-    }`;
-
   const isEmpty = listings.length === 0;
 
   return (
-    <div className={`max-w-6xl mx-auto px-4 ${isEmpty ? "pt-4 sm:pt-7 pb-0" : "pt-8 sm:pt-12 pb-10"}`}>
-      <div className={`flex items-center justify-between ${isEmpty ? "mb-3" : "mb-8"}`}>
-        <div>
-          <h1 className="text-3xl font-bold text-white">Browse Rooms</h1>
-          <ListingsCount count={listings.length} />
+    <div className={`max-w-6xl mx-auto px-4 ${isEmpty ? "pt-6 sm:pt-12 pb-2" : "pt-8 sm:pt-12 pb-10"}`}>
+      <div className={`flex flex-col sm:flex-row sm:items-end justify-between gap-4 ${isEmpty ? "mb-8" : "mb-7"}`}>
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold text-white">Browse Rooms</h1>
+            <ListingsCount count={listings.length} />
+          </div>
+          {session && (
+            <Link
+              href="/listings/create"
+              className="sm:hidden flex items-center gap-1.5 bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-sm font-semibold px-3.5 py-2 rounded-xl transition-colors shadow-md shrink-0"
+            >
+              <PlusCircle className="w-4 h-4" />
+              Post
+            </Link>
+          )}
         </div>
-        {session && (
-          <Link
-            href="/listings/create"
-            className="sm:hidden flex items-center gap-1.5 bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-sm font-semibold px-3.5 py-2 rounded-xl transition-colors shadow-md"
-          >
-            <PlusCircle className="w-4 h-4" />
-            Post
-          </Link>
-        )}
+        <ListingsFilters sp={sp} />
       </div>
 
-
-
-      {/* Sort + Filter bar */}
-      <div className={`flex flex-wrap items-center ${isEmpty ? "gap-2.5 mb-2" : "gap-3 mb-7"}`}>
-        {/* Sort */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Sort</span>
-          <Link href={pill(sp, "sort", "newest")} className={sortPillClass("newest")}>Newest</Link>
-          <Link href={pill(sp, "sort", "beds")}   className={sortPillClass("beds")}>Most Beds Free</Link>
-        </div>
-
-        <div className="w-px h-5 bg-slate-700 hidden sm:block" />
-
-        {/* AC filter */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Type</span>
-          <Link href={pill(sp, "ac", "ac")}    className={filterPillClass("ac", "ac")}>AC</Link>
-          <Link href={pill(sp, "ac", "nonac")} className={filterPillClass("ac", "nonac")}>Non-AC</Link>
-        </div>
-
-        <div className="w-px h-5 bg-slate-700 hidden sm:block" />
-
-        {/* Hostel gender filter */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Hostel</span>
-          <Link href={pill(sp, "gender", "ladies")} className={filterPillClass("gender", "ladies", "bg-pink-600 border-transparent")}>Ladies</Link>
-          <Link href={pill(sp, "gender", "mens")}   className={filterPillClass("gender", "mens",   "bg-blue-600 border-transparent")}>Men&apos;s</Link>
-        </div>
-
-        <div className="w-px h-5 bg-slate-700 hidden sm:block" />
-
-        {/* Beds filter */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Beds free</span>
-          <Link href={pill(sp, "beds", "1")} className={filterPillClass("beds", "1")}>1+</Link>
-          <Link href={pill(sp, "beds", "2")} className={filterPillClass("beds", "2")}>2+</Link>
-          <Link href={pill(sp, "beds", "3")} className={filterPillClass("beds", "3")}>3+</Link>
-        </div>
-
-        <div className="w-px h-5 bg-slate-700 hidden sm:block" />
-
-        {/* NRI filter */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Category</span>
-          <Link href={pill(sp, "nri", "nri")} className={filterPillClass("nri", "nri", "bg-amber-600 border-transparent")}>NRI Only</Link>
-        </div>
-
-        <div className="w-px h-5 bg-slate-700 hidden sm:block" />
-
-        {/* Listing kind filter */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Intent</span>
-          <Link href={pill(sp, "kind", "lfrm")} className={filterPillClass("kind", "lfrm", "bg-teal-600 border-transparent")}>Needs Roommate</Link>
-          <Link href={pill(sp, "kind", "lfr")} className={filterPillClass("kind", "lfr", "bg-orange-600 border-transparent")}>Needs Room</Link>
-        </div>
-
-        <div className="w-px h-5 bg-slate-700 hidden sm:block" />
-
-        {/* Year filter */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Year</span>
-          <Link href={pill(sp, "year", "1")} className={filterPillClass("year", "1")}>1st</Link>
-          <Link href={pill(sp, "year", "2")} className={filterPillClass("year", "2")}>2nd</Link>
-          <Link href={pill(sp, "year", "3")} className={filterPillClass("year", "3")}>3rd</Link>
-          <Link href={pill(sp, "year", "4")} className={filterPillClass("year", "4")}>4th</Link>
-        </div>
-      </div>
-
-      {/* NRI legend if user is logged in */}
-      {session?.user && (
-        <div className={`flex items-center gap-4 text-xs text-slate-500 ${isEmpty ? "mb-2" : "mb-6"}`}>
+      {/* NRI legend — only shown when listings exist */}
+      {!isEmpty && session?.user && (
+        <div className="flex items-center gap-4 text-xs text-slate-500 mb-6">
           {currentUserIsNri && (
             <span className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-sm bg-slate-700 border border-transparent inline-block" />
@@ -254,11 +160,11 @@ export default async function ListingsPage({
       )}
 
       {isEmpty ? (
-        <div className="text-center py-4 sm:py-5">
-          <Home className="w-11 h-11 text-slate-600 mx-auto mb-2" />
-          <p className="text-slate-400 text-base">No rooms found.</p>
+        <div className="text-center py-14 sm:py-16">
+          <Home className="w-12 h-12 text-slate-600 mx-auto mb-3" />
+          <p className="text-slate-400 text-lg">No rooms found.</p>
           {session?.user && (
-            <Link href="/listings/create" className="btn-primary mt-2.5 inline-block text-sm px-4 py-2">
+            <Link href="/listings/create" className="btn-primary mt-4 inline-block text-sm px-5 py-2.5">
               Be the first to post!
             </Link>
           )}

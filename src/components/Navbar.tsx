@@ -342,7 +342,7 @@ export function Navbar() {
           <button
             onClick={() => signOut({ callbackUrl: "/" })}
             title="Sign Out"
-            className="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-rose-950 text-slate-300 hover:text-rose-400 transition-colors backdrop-blur-sm border border-transparent"
+            className="flex items-center justify-center w-9 h-9 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-400 hover:text-rose-300 transition-colors backdrop-blur-sm border border-transparent"
           >
             <LogOut className="w-4 h-4" />
           </button>
