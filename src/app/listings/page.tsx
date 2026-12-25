@@ -152,8 +152,8 @@ export default async function ListingsPage({
   const isEmpty = listings.length === 0;
 
   return (
-    <div className={`max-w-6xl mx-auto px-4 ${isEmpty ? "pt-6 sm:pt-10 pb-2" : "pt-8 sm:pt-12 pb-10"}`}>
-      <div className={`flex items-center justify-between ${isEmpty ? "mb-4" : "mb-8"}`}>
+    <div className={`max-w-6xl mx-auto px-4 ${isEmpty ? "pt-4 sm:pt-7 pb-0" : "pt-8 sm:pt-12 pb-10"}`}>
+      <div className={`flex items-center justify-between ${isEmpty ? "mb-3" : "mb-8"}`}>
         <div>
           <h1 className="text-3xl font-bold text-white">Browse Rooms</h1>
           <ListingsCount count={listings.length} />
@@ -172,7 +172,7 @@ export default async function ListingsPage({
 
 
       {/* Sort + Filter bar */}
-      <div className={`flex flex-wrap items-center gap-3 ${isEmpty ? "mb-3" : "mb-7"}`}>
+      <div className={`flex flex-wrap items-center ${isEmpty ? "gap-2.5 mb-2" : "gap-3 mb-7"}`}>
         {/* Sort */}
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mr-1">Sort</span>
@@ -254,11 +254,11 @@ export default async function ListingsPage({
       )}
 
       {isEmpty ? (
-        <div className="text-center py-8 sm:py-12">
-          <Home className="w-12 h-12 text-slate-600 mx-auto mb-3" />
-          <p className="text-slate-400 text-lg">No rooms found.</p>
+        <div className="text-center py-4 sm:py-5">
+          <Home className="w-11 h-11 text-slate-600 mx-auto mb-2" />
+          <p className="text-slate-400 text-base">No rooms found.</p>
           {session?.user && (
-            <Link href="/listings/create" className="btn-primary mt-3 inline-block">
+            <Link href="/listings/create" className="btn-primary mt-2.5 inline-block text-sm px-4 py-2">
               Be the first to post!
             </Link>
           )}
@@ -392,7 +392,7 @@ export default async function ListingsPage({
       )}
 
       {/* Previous year archive link */}
-      <div className={`${isEmpty ? "mt-4" : "mt-12"} flex justify-center`}>
+      <div className={`${isEmpty ? "mt-2" : "mt-12"} flex justify-center`}>
         <Link
           href="/archive-2026"
           className="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-[#060a18] hover:bg-slate-900 border border-transparent text-sm text-slate-400 hover:text-slate-200 transition-colors group"
