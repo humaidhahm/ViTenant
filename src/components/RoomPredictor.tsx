@@ -263,7 +263,7 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
           <div className="flex-1 min-w-0">
             <p className="text-white text-xs font-semibold leading-snug">AI estimates — not guarantees</p>
             <p className="text-slate-400 text-xs leading-relaxed mt-0.5">
-              Trained on r/VIT crowd data. Always verify with official VIT sources. ViTenant is not affiliated with VIT.
+              Trained on r/VIT &amp; 2026 counselling feedback. Always verify with official VIT sources. ViTenant is not affiliated with VIT.
             </p>
           </div>
           <button onClick={() => setGeneralWarning(false)} className="text-slate-500 hover:text-slate-300 transition-colors shrink-0 mt-0.5">
@@ -279,7 +279,7 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
             <span className="badge bg-indigo-950 border border-transparent text-indigo-300">beta</span>
           </h3>
           <span className="text-[10px] text-slate-500">
-            Trained on r/VIT data{data?._meta?.trainedAt && (
+            Trained on r/VIT &amp; counselling feedback{data?._meta?.trainedAt && (
               <> · updated {new Date(data._meta.trainedAt).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}</>
             )}
           </span>

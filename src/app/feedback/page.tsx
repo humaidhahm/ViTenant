@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState } from "react";
 import Link from "next/link";
 import { Bug, Lightbulb, MessageCircle, CheckCircle2 } from "lucide-react";

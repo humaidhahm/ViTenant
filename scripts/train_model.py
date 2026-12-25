@@ -1,25 +1,38 @@
 """
 Train XGBoost on vit_dataset.csv -> export predictions.json to public/
 
-v2 fixes:
-  1. Remove duplicate rows
-  2. Fix bad ac labels (NAC-only blocks C/E/F had ac=1)
-  3. Fill missing ac correctly per block's known AC/NAC nature (not 0.5)
-  4. Fill missing group with G3 (mode), not arbitrary 2.5
-  5. Synthetic boundary anchors for single-class blocks (H,J,A)
-  6. One-hot block encoding instead of ordinal integers (A<B<BX is meaningless)
-  7. Domain-knowledge features: seat_count, fill_order, is_premium
-  8. L2 regularization + min_child_weight to prevent overfitting on tiny groups
-  9. G4 uses G1 prediction curves (zero G4 training rows, same early-slot priority)
- 10. Gaussian sigma=5 (~50-rank window) for smoother curves
+v3 fixes:
+  1. Removed the broken 0.80 hard cap so rank 1 reflects true ~97-99% availability
+     using a smooth low-rank anchor blend (no mid-range distortion).
+  2. Proper sample weighting by data tier:
+       - Tier 0 (CounsellingHelper2027 actual allotments): 0.30 (positive-only, no group tag)
+       - Tier 1 (Reddit explicit outcomes):               2.00
+       - Tier 2 (Reddit consensus replies):               1.20
+       - Tier 3 (RoomDataSubmission crowd feedback):      0.35 * burst_dampening
+  3. Validates (gender, block, beds, ac) against known MH/LH room combos.
+  4. Deduplicates Tier 3 feedback by majority vote (drops exact ties) and
+     filters obvious low-rank too_high spam (rank <= 20, got_it == 0).
+  5. Burst dampening so one user clicking 20+ rooms at the same rank cannot
+     hijack predictions.
+  6. Adds log1p(rank) feature with monotone decreasing constraints on both
+     rank and log_rank.
+  7. High-rank negative boundary anchors for competitive blocks so curves decay
+     realistically to ~0% instead of plateauing at 30-40%.
+  8. Reports 5-fold Stratified CV AUC / LogLoss / Brier / Accuracy evaluated on
+     held-out Reddit ground truth (Tiers 1 & 2).
 """
 
-import json, os, warnings, datetime
-import pandas as pd
+import datetime
+import json
+import os
+import warnings
+
 import numpy as np
+import pandas as pd
 from scipy.ndimage import gaussian_filter1d
+from sklearn.metrics import accuracy_score, brier_score_loss, log_loss, roc_auc_score
+from sklearn.model_selection import StratifiedKFold
 from xgboost import XGBClassifier
-from sklearn.model_selection import cross_val_score
 
 warnings.filterwarnings("ignore")
 
@@ -59,6 +72,8 @@ LH_COMBOS = {
     "S":  [(2,1),(3,1),(4,1)],
 }
 
+COMBOS_BY_GENDER = {"M": MH_COMBOS, "F": LH_COMBOS}
+
 # -- Block metadata (domain knowledge from 2026 STR) --------------------------
 BLOCK_SEATS = {
     "A": 430, "B": 200, "BX": 300, "C": 248, "D": 165, "DX": 359,
@@ -78,187 +93,299 @@ BLOCK_FILL_ORDER_LH = {
 
 NAC_ONLY_BLOCKS_MH = {"C", "E", "F"}
 AC_ONLY_BLOCKS_MH  = {"K", "M", "MX", "R", "T"}
+NAC_ONLY_BLOCKS_LH = {"C", "E", "F"}
+AC_ONLY_BLOCKS_LH  = {"H", "J", "S"}
 PREMIUM_BLOCKS     = {"T", "L", "R", "S"}
 
 GROUP_MAP  = {"G1": 1, "G2": 2, "G3": 3, "G4": 4}
 RANK_STEP  = 1
 RANK_RANGE = range(1, 9501, RANK_STEP)
 
-# Post-hoc group decay exponents (applied as p^exp after rank-1 rescaling)
-# Let XGBoost handle group differences via group_enc feature.
-# Only apply mild corrections for G1/G4 priority slots; G2/G3 use 1.0 (neutral).
-# G3 was 1.35 before — that was too aggressive and gave <30% at rank 1300
-# even for easy blocks like F, which have good data showing positives there.
-GROUP_EXPONENT = {"G1": 0.85, "G2": 1.0, "G3": 1.0, "G4": 0.75}
+# Mild group adjustments (G4 mirrors G1 since there are virtually no G4 rows)
+GROUP_EXPONENT = {"G1": 0.90, "G2": 1.00, "G3": 1.00, "G4": 0.85}
+
+# Tier weights (tuned by 5-fold CV on held-out Reddit ground truth)
+TIER_WEIGHTS = {
+    0: 0.30,  # CounsellingHelper2027Submission (positive-only, no group tag)
+    1: 2.00,  # Reddit explicit outcome
+    2: 1.20,  # Reddit consensus reply
+    3: 0.35,  # RoomDataSubmission crowd feedback (multiplied by burst dampening)
+}
+
+ALL_BLOCKS = sorted(set(list(MH_COMBOS.keys()) + list(LH_COMBOS.keys())))
 
 
-def get_block_meta(block, gender):
-    seats  = float(BLOCK_SEATS.get(block, 500))
-    fill   = float((BLOCK_FILL_ORDER_MH if gender == "M" else BLOCK_FILL_ORDER_LH).get(block, 5))
+def get_block_meta(block: str, gender: str):
+    seats   = float(BLOCK_SEATS.get(block, 500))
+    fill    = float((BLOCK_FILL_ORDER_MH if gender == "M" else BLOCK_FILL_ORDER_LH).get(block, 5))
     premium = float(block in PREMIUM_BLOCKS)
     return seats, fill, premium
 
 
-# -- Load & clean data --------------------------------------------------------
+def is_valid_combo(gender: str, block: str, beds, ac) -> bool:
+    if pd.isna(beds) or pd.isna(ac):
+        return True  # allow Reddit rows missing beds/ac; imputed later
+    try:
+        return (int(beds), int(ac)) in COMBOS_BY_GENDER.get(gender, {}).get(block, [])
+    except (ValueError, TypeError):
+        return False
+
+
+def impute_ac(row):
+    if pd.notna(row["ac"]):
+        return float(row["ac"])
+    b, g = row["block"], row["gender"]
+    if g == "M":
+        if b in AC_ONLY_BLOCKS_MH:  return 1.0
+        if b in NAC_ONLY_BLOCKS_MH: return 0.0
+    else:
+        if b in AC_ONLY_BLOCKS_LH:  return 1.0
+        if b in NAC_ONLY_BLOCKS_LH: return 0.0
+    return 0.5
+
+
+def featurize(df: pd.DataFrame):
+    d = df.copy()
+    d["ac"] = d.apply(impute_ac, axis=1)
+    d["beds"] = d["beds"].fillna(3.0).astype(float)
+    d["group_enc"] = d["group"].map(GROUP_MAP).fillna(3.0).astype(float)
+    d["gender_enc"] = (d["gender"] == "M").astype(float)
+    d["rank"] = d["rank"].astype(float)
+    d["log_rank"] = np.log1p(d["rank"])
+    d["seats"] = d.apply(lambda r: get_block_meta(r["block"], r["gender"])[0], axis=1)
+    d["fill"] = d.apply(lambda r: get_block_meta(r["block"], r["gender"])[1], axis=1)
+    d["premium"] = d["block"].isin(PREMIUM_BLOCKS).astype(float)
+    for b in ALL_BLOCKS:
+        d[f"blk_{b}"] = (d["block"] == b).astype(float)
+
+    base_feats = [
+        "rank", "log_rank", "gender_enc", "group_enc",
+        "beds", "ac", "seats", "fill", "premium",
+    ]
+    features = base_feats + [f"blk_{b}" for b in ALL_BLOCKS]
+    return d[features], features
+
+
+def build_synthetic_anchors() -> pd.DataFrame:
+    """Physically grounded tail/boundary anchors for sparse extremes."""
+    rows = []
+
+    # High-rank negatives so curves decay toward 0% rather than plateauing
+    for block in ["T", "L", "R"]:
+        for beds in [2, 3, 4]:
+            if (beds, 1) not in MH_COMBOS[block]:
+                continue
+            for rank_val in [3500, 5500, 8000]:
+                rows.append({
+                    "rank": rank_val, "gender": "M", "group": "G3",
+                    "beds": float(beds), "ac": 1.0, "block": block,
+                    "got_it": 0, "weight": 0.45,
+                })
+    for block in ["M", "K", "A", "DX", "H", "J", "D", "G"]:
+        for (beds, ac) in MH_COMBOS[block]:
+            for rank_val in [5500, 8500]:
+                rows.append({
+                    "rank": rank_val, "gender": "M", "group": "G3",
+                    "beds": float(beds), "ac": float(ac), "block": block,
+                    "got_it": 0, "weight": 0.30,
+                })
+
+    # Easy MH NAC blocks remain accessible deeper into G3
+    for block in ["F", "C", "E"]:
+        for rank_val in [1800, 2600]:
+            rows.append({
+                "rank": rank_val, "gender": "M", "group": "G3",
+                "beds": 2.0, "ac": 0.0, "block": block,
+                "got_it": 1, "weight": 0.35,
+            })
+
+    # LH high-rank negatives (sparse female sample in crowd data)
+    for block in ["H", "J", "S"]:
+        for (beds, ac) in LH_COMBOS[block]:
+            for rank_val in [3500, 6000]:
+                rows.append({
+                    "rank": rank_val, "gender": "F", "group": "G3",
+                    "beds": float(beds), "ac": float(ac), "block": block,
+                    "got_it": 0, "weight": 0.30,
+                })
+    for block in ["F", "E", "C"]:
+        for rank_val in [1500, 2500]:
+            rows.append({
+                "rank": rank_val, "gender": "F", "group": "G3",
+                "beds": 4.0, "ac": 0.0, "block": block,
+                "got_it": 1, "weight": 0.30,
+            })
+
+    return pd.DataFrame(rows)
+
 
 def load_data():
     df = pd.read_csv(CSV)
-    df = df[df["got_it"].notna()].copy()
+    df = df[df["got_it"].notna() & df["rank"].notna() & df["block"].notna()].copy()
+    df["block"] = df["block"].astype(str).str.upper().str.strip()
+    df = df[df["block"] != ""].copy()
+    df["gender"] = df["gender"].fillna("M").astype(str).str.upper().str.strip()
     df["got_it"] = df["got_it"].astype(int)
+    df["tier"] = df["tier"].fillna(2).astype(int)
+    df["url"] = df["url"].fillna("").astype(str)
 
-    print(f"  Raw labeled rows  : {len(df)}")
-
-    # Drop rows missing rank or block (can't train without them)
-    # Also drop rows with empty-string block (block='') — no signal, only noise
-    df = df[df["rank"].notna() & df["block"].notna() & (df["block"].astype(str).str.strip() != "")].copy()
-
-    # Remove exact duplicates
-    before = len(df)
-    df = df.drop_duplicates(subset=["rank", "gender", "group", "beds", "ac", "block"])
-    print(f"  After dedup       : {len(df)} (removed {before - len(df)})")
-
-    # Fix bad ac labels in NAC/AC-only MH blocks
+    # Fix known AC/NAC-only block labels
     df.loc[(df["block"].isin(NAC_ONLY_BLOCKS_MH)) & (df["gender"] == "M"), "ac"] = 0.0
     df.loc[(df["block"].isin(AC_ONLY_BLOCKS_MH))  & (df["gender"] == "M"), "ac"] = 1.0
+    df.loc[(df["block"].isin(NAC_ONLY_BLOCKS_LH)) & (df["gender"] == "F"), "ac"] = 0.0
+    df.loc[(df["block"].isin(AC_ONLY_BLOCKS_LH))  & (df["gender"] == "F"), "ac"] = 1.0
 
-    # Fill missing ac per block's known nature
-    def impute_ac(row):
-        if pd.notna(row["ac"]):
-            return float(row["ac"])
-        b, g = row["block"], row["gender"]
-        if g == "M":
-            if b in AC_ONLY_BLOCKS_MH:  return 1.0
-            if b in NAC_ONLY_BLOCKS_MH: return 0.0
-        return 0.5
-    df["ac"] = df.apply(impute_ac, axis=1)
+    # Separate sources for clean deduplication and weighting
+    reddit = df[(~df["url"].str.startswith("db:")) & (~df["url"].str.startswith("helper:"))].copy()
+    reddit = reddit.drop_duplicates(subset=["rank", "gender", "group", "beds", "ac", "block", "got_it"])
+    reddit["weight"] = reddit["tier"].map(lambda t: TIER_WEIGHTS.get(t, 1.2))
 
-    # Rows with no group tag: fill with G3 (mode — most Reddit posters are freshmen).
-    # Gender encoding in the model separates MH/LH so female LH rows don't
-    # contaminate MH G3 male predictions.
-    df["group_enc"] = df["group"].map(GROUP_MAP).fillna(3.0)
+    helper = df[df["url"].str.startswith("helper:") | (df["tier"] == 0)].copy()
+    if len(helper) > 0:
+        helper = helper[helper.apply(lambda r: is_valid_combo(r["gender"], r["block"], r["beds"], r["ac"]), axis=1)]
+        helper = helper[~((helper["block"] == "T") & (helper["beds"] == 4) & (helper["rank"] > 2500))].copy()
+        helper = helper.drop_duplicates(subset=["rank", "gender", "beds", "ac", "block"])
+        helper["weight"] = TIER_WEIGHTS[0]
+    else:
+        helper["weight"] = []
 
-    # Fill missing beds with 3 (median)
-    df["beds"] = df["beds"].fillna(3.0)
+    feedback = df[df["url"].str.startswith("db:") | (df["tier"] == 3)].copy()
+    feedback = feedback[feedback.apply(lambda r: is_valid_combo(r["gender"], r["block"], r["beds"], r["ac"]), axis=1)]
+    # Remove obvious rank <= 20 too_high troll/spam clicks
+    feedback = feedback[~((feedback["rank"] <= 20) & (feedback["got_it"] == 0))].copy()
+    if len(feedback) > 0:
+        agg = (
+            feedback.groupby(["rank", "gender", "group", "block", "beds", "ac"], dropna=False)["got_it"]
+            .agg(["mean", "count"])
+            .reset_index()
+        )
+        agg = agg[agg["mean"] != 0.5].copy()
+        agg["got_it"] = (agg["mean"] > 0.5).astype(int)
+        # Burst dampening: cap total weight contribution per (rank, gender, group)
+        burst = agg.groupby(["rank", "gender", "group"], dropna=False)["count"].transform("sum")
+        agg["weight"] = TIER_WEIGHTS[3] * np.minimum(1.0, 3.0 / burst)
+        agg["tier"] = 3
+        feedback = agg
+    else:
+        feedback["weight"] = []
 
-    # Encode gender
-    df["gender_enc"] = (df["gender"] == "M").astype(float)
+    print(f"  Reddit rows       : {len(reddit)} (pos={(reddit['got_it']==1).sum()}, neg={(reddit['got_it']==0).sum()})")
+    print(f"  Helper 2027 rows  : {len(helper)} (all actual allotments)")
+    print(f"  Cleaned DB rows   : {len(feedback)} (pos={(feedback['got_it']==1).sum()}, neg={(feedback['got_it']==0).sum()})")
 
-    # Synthetic boundary anchors
-    # H, J: only got_it=1 in data -> need negatives at high ranks
-    # A (MH): only got_it=0 in data -> need positives at low ranks
-    # Easy/unpopular blocks (C, E, F, B, BX): need positives at rank 1500-2500
-    # to prevent the model cliff-dropping at ~rank 1100 due to K/L/M negatives.
-    # These anchors encode the reality that low-demand blocks remain available
-    # well into the higher-rank zone of G3.
-    synthetic = []
-    for block in ["H", "J"]:
-        for rank_val in [2000, 3000, 4500]:
-            synthetic.append({
-                "rank": rank_val, "gender": "M", "gender_enc": 1.0,
-                "group": "G3", "group_enc": 3.0,
-                "beds": 1.0, "ac": 1.0, "block": block, "got_it": 0,
-            })
-    for rank_val in [150, 250, 400]:
-        synthetic.append({
-            "rank": rank_val, "gender": "M", "gender_enc": 1.0,
-            "group": "G3", "group_enc": 3.0,
-            "beds": 4.0, "ac": 1.0, "block": "A", "got_it": 1,
-        })
-    # Easy-block positives at rank 1500-2500: F (fill=8), C (fill=7), E (fill=7)
-    # These blocks fill last per domain knowledge; even rank 2000+ G3 students get them.
-    for block in ["F", "C", "E", "B", "BX"]:
-        for rank_val in [1500, 2000, 2500]:
-            beds = 2 if block in ("F", "C", "E") else 3
-            synthetic.append({
-                "rank": rank_val, "gender": "M", "gender_enc": 1.0,
-                "group": "G3", "group_enc": 3.0,
-                "beds": float(beds), "ac": 0.0, "block": block, "got_it": 1,
-            })
-    if synthetic:
-        df = pd.concat([df, pd.DataFrame(synthetic)], ignore_index=True)
-    print(f"  After synthetic   : {len(df)} (+{len(synthetic)} anchors)")
+    anchors = build_synthetic_anchors()
+    print(f"  Boundary anchors  : {len(anchors)}")
 
-    # One-hot encode block
-    all_blocks = sorted(set(list(MH_COMBOS.keys()) + list(LH_COMBOS.keys())))
-    for b in all_blocks:
-        df[f"blk_{b}"] = (df["block"] == b).astype(float)
-
-    # Domain-knowledge features
-    df["seats"]   = df.apply(lambda r: get_block_meta(r["block"], r["gender"])[0], axis=1)
-    df["fill"]    = df.apply(lambda r: get_block_meta(r["block"], r["gender"])[1], axis=1)
-    df["premium"] = df.apply(lambda r: get_block_meta(r["block"], r["gender"])[2], axis=1)
-
-    return df, all_blocks
+    return reddit, helper, feedback, anchors
 
 
-# -- Train --------------------------------------------------------------------
-
-def train(df, all_blocks):
-    block_cols = [f"blk_{b}" for b in all_blocks]
-    base_feats = ["rank", "gender_enc", "group_enc", "beds", "ac",
-                  "seats", "fill", "premium"]
-    features   = base_feats + block_cols
-
-    X = df[features]
-    y = df["got_it"]
-
-    # rank must be monotone decreasing; all other features unconstrained
-    constraints = (-1,) + (0,) * (len(features) - 1)
-
-    model = XGBClassifier(
-        n_estimators=600,
-        max_depth=5,
-        learning_rate=0.015,
+def make_model(features):
+    # rank & log_rank must be monotone decreasing
+    constraints = (-1, -1) + (0,) * (len(features) - 2)
+    return XGBClassifier(
+        n_estimators=450,
+        max_depth=4,
+        learning_rate=0.02,
         subsample=0.8,
-        colsample_bytree=0.7,
-        min_child_weight=2,
-        gamma=0.15,
-        reg_lambda=4.0,
-        scale_pos_weight=0.75,  # neg/pos ≈ 0.72 in dataset → near-balanced
-        use_label_encoder=False,
+        colsample_bytree=0.75,
+        min_child_weight=3,
+        gamma=0.2,
+        reg_lambda=5.0,
+        reg_alpha=0.5,
         eval_metric="logloss",
         random_state=42,
         verbosity=0,
         monotone_constraints=constraints,
     )
-    model.fit(X, y)
 
-    cv_k = min(5, max(2, len(y) // 5))
-    scores = cross_val_score(model, X, y, cv=cv_k, scoring="roc_auc")
-    print(f"  Training rows     : {len(df)}")
-    print(f"  Features          : {len(features)}")
-    print(f"  CV AUC            : {scores.mean():.3f} +/- {scores.std():.3f}")
 
+def evaluate_cv(reddit, helper, feedback):
+    """5-fold stratified CV on held-out Reddit ground truth."""
+    rX, features = featurize(reddit)
+    ry = reddit["got_it"].values
+    rw = reddit["weight"].values
+
+    aux_parts = [p for p in (helper, feedback) if len(p) > 0]
+    if aux_parts:
+        aux = pd.concat(aux_parts, ignore_index=True)
+        aX, _ = featurize(aux)
+        ay = aux["got_it"].values
+        aw = aux["weight"].values
+    else:
+        aX, ay, aw = None, None, None
+
+    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    aucs, lls, briers, accs = [], [], [], []
+    for tr, va in skf.split(rX, ry):
+        if aX is not None:
+            X_tr = pd.concat([rX.iloc[tr], aX], ignore_index=True)
+            y_tr = np.concatenate([ry[tr], ay])
+            w_tr = np.concatenate([rw[tr], aw])
+        else:
+            X_tr, y_tr, w_tr = rX.iloc[tr], ry[tr], rw[tr]
+
+        m = make_model(features)
+        m.fit(X_tr, y_tr, sample_weight=w_tr)
+        p = np.clip(m.predict_proba(rX.iloc[va])[:, 1], 1e-4, 1 - 1e-4)
+        yv = ry[va]
+        aucs.append(roc_auc_score(yv, p))
+        lls.append(log_loss(yv, p))
+        briers.append(brier_score_loss(yv, p))
+        accs.append(accuracy_score(yv, p >= 0.5))
+
+    print(
+        f"  CV (Reddit gold)  : AUC={np.mean(aucs):.3f} +/- {np.std(aucs):.3f} | "
+        f"LL={np.mean(lls):.3f} | Brier={np.mean(briers):.3f} | Acc={np.mean(accs):.3f}"
+    )
+
+
+def train_full(reddit, helper, feedback, anchors):
+    cols = ["rank", "gender", "group", "beds", "ac", "block", "got_it", "weight"]
+    parts = [p[cols] for p in (reddit, helper, feedback, anchors) if len(p) > 0]
+    full = pd.concat(parts, ignore_index=True)
+
+    X, features = featurize(full)
+    y = full["got_it"].values
+    w = full["weight"].values
+
+    model = make_model(features)
+    model.fit(X, y, sample_weight=w)
+    print(f"  Full train rows   : {len(full)} | Features: {len(features)}")
     return model, features
 
 
-# -- Generate predictions -----------------------------------------------------
-
-def generate_predictions(model, features, all_blocks):
-    block_cols = [f"blk_{b}" for b in all_blocks]
-
+def generate_predictions(model, features):
     results = {"M": {}, "F": {}}
-    combos_by_gender = {"M": MH_COMBOS, "F": LH_COMBOS}
+    ranks_arr = np.array(list(RANK_RANGE), dtype=float)
+    log_ranks = np.log1p(ranks_arr)
 
-    for gender_str, combos in combos_by_gender.items():
+    # Smooth low-rank physical prior: rank 1 starts at ~97-99% (never capped at 80%),
+    # blending smoothly into the pure calibrated XGBoost probability by rank ~300.
+    for gender_str, combos in COMBOS_BY_GENDER.items():
         gender_enc = 1.0 if gender_str == "M" else 0.0
-
-        # G4: zero training rows -> use G1 curve (same early counselling slot)
         group_map_gen = {"G1": 1, "G2": 2, "G3": 3, "G4": 1}
 
         for group_str, group_val in group_map_gen.items():
             results[gender_str][group_str] = {}
+            exp = GROUP_EXPONENT.get(group_str, 1.0)
 
             for block, room_types in combos.items():
                 seats, fill, premium = get_block_meta(block, gender_str)
-                blk_vec = {f"blk_{b}": float(b == block) for b in all_blocks}
+                blk_vec = {f"blk_{b}": float(b == block) for b in ALL_BLOCKS}
                 results[gender_str][group_str][block] = {}
+
+                # Easy blocks sit slightly closer to 99% at rank 1; competitive ~97-98%
+                rank1_anchor = min(0.99, 0.965 + 0.003 * fill)
+                # Blend decays faster for ultra-competitive blocks, slower for easy blocks
+                tau = 65.0 + 18.0 * fill
+                alpha = np.exp(-ranks_arr / tau)
 
                 for beds, ac in room_types:
                     key = f"{beds}_{'AC' if ac == 1 else 'NAC'}"
 
                     rows = pd.DataFrame({
-                        "rank":       list(RANK_RANGE),
+                        "rank":       ranks_arr,
+                        "log_rank":   log_ranks,
                         "gender_enc": gender_enc,
                         "group_enc":  float(group_val),
                         "beds":       float(beds),
@@ -269,57 +396,40 @@ def generate_predictions(model, features, all_blocks):
                         **blk_vec,
                     })[features]
 
-                    probs = model.predict_proba(rows)[:, 1]
+                    raw_probs = model.predict_proba(rows)[:, 1]
+                    raw_probs = gaussian_filter1d(raw_probs, sigma=60)
+                    raw_probs = np.minimum.accumulate(raw_probs)
 
-                    # sigma=80 with RANK_STEP=1 = 80-rank smoothing window.
-                    # Wider window bridges 200-300 rank gaps in sparse data zones
-                    # (e.g., rank 1000 positive signals → rank 1155 negatives).
-                    probs = gaussian_filter1d(probs, sigma=80)
-                    # Re-enforce strict monotone non-increasing
-                    probs = np.minimum.accumulate(probs)
-
-                    # Queue-physics decay: k = 0.0005 / fill_order
-                    # Competitive blocks (fill=1 like T,L) decay fast: rank 250 → ~86%
-                    # Easy blocks (fill=8 like F) decay slowly: rank 250 → ~96%
-                    # Applied BEFORE rescaling so popular vs easy blocks differ in 1-400 zone
-                    ranks_arr = np.array(list(RANK_RANGE), dtype=float)
-                    k = 0.0005 / fill
-                    queue_decay = np.exp(-k * ranks_arr)
-                    probs = probs * queue_decay
-
-                    # Domain anchor: rescale so rank 1 = 0.80
-                    # (0.80 cap makes curves ~15pp stricter across all groups)
-                    peak = probs[0]
-                    if peak > 0:
-                        probs = probs * (0.80 / peak)
-                    probs = np.clip(probs, 0.0, 0.80)
-
-                    # Group-specific decay: apply p^exp to differentiate batch sizes
-                    # Preserves rank-1 ≈ 97% but steepens/flattens the drop-off
-                    exp = GROUP_EXPONENT.get(group_str, 1.0)
+                    # Apply mild group exponent before the low-rank anchor blend
                     if exp != 1.0:
-                        probs = np.power(np.clip(probs, 0.0, 1.0), exp)
-                    probs = np.clip(probs, 0.0, 0.80)
+                        raw_probs = np.power(np.clip(raw_probs, 0.0, 1.0), exp)
+
+                    # Smoothly blend rank-1 physical prior into calibrated model output
+                    # Using max ensures we never pull a strong block's probability down!
+                    blended = alpha * np.maximum(rank1_anchor, raw_probs) + (1.0 - alpha) * raw_probs
+                    blended = np.minimum.accumulate(blended)
+                    blended = np.clip(blended, 0.0, 0.99)
 
                     results[gender_str][group_str][block][key] = [
                         [rank, round(float(prob), 3)]
-                        for rank, prob in zip(RANK_RANGE, probs)
+                        for rank, prob in zip(RANK_RANGE, blended)
                     ]
 
     return results
 
 
-# -- Main ---------------------------------------------------------------------
-
 def main():
     print("Loading & cleaning data ...")
-    df, all_blocks = load_data()
+    reddit, helper, feedback, anchors = load_data()
 
-    print("Training XGBoost ...")
-    model, features = train(df, all_blocks)
+    print("Evaluating 5-fold CV (Reddit ground truth) ...")
+    evaluate_cv(reddit, helper, feedback)
+
+    print("Training final XGBoost model ...")
+    model, features = train_full(reddit, helper, feedback, anchors)
 
     print("Generating predictions ...")
-    predictions = generate_predictions(model, features, all_blocks)
+    predictions = generate_predictions(model, features)
 
     total = sum(
         len(pts)
@@ -332,7 +442,13 @@ def main():
     os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
     with open(OUTPUT, "w", encoding="utf-8") as f:
         output = {
-            "_meta": {"trainedAt": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")},
+            "_meta": {
+                "trainedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "version": "v3",
+                "redditRows": len(reddit),
+                "helperRows": len(helper),
+                "feedbackRows": len(feedback),
+            },
             **predictions,
         }
         json.dump(output, f, separators=(",", ":"))
@@ -342,6 +458,12 @@ def main():
     print(f"  Prediction points : {total:,}")
     print(f"  Output            : {OUTPUT}")
     print(f"  File size         : {size_kb:.1f} KB")
+
+    print("\nSample curves (MH G3):")
+    for blk, rk in [("T", "4_AC"), ("T", "3_AC"), ("T", "2_AC"), ("L", "2_AC"), ("R", "3_AC"), ("K", "6_AC"), ("F", "2_NAC")]:
+        pts = predictions["M"]["G3"][blk][rk]
+        vals = {r: pts[r - 1][1] for r in [1, 100, 250, 500, 750, 1000, 1500, 2000, 3000, 4500]}
+        print(f"  M G3 {blk} {rk}: {vals}")
 
 
 if __name__ == "__main__":

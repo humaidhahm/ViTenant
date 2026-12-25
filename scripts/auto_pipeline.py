@@ -2,189 +2,489 @@
 auto_pipeline.py  —  STEP 1/4: Scrape Reddit
 =============================================
 
-NOTE: The Gemini API is NOT used here. All AI extraction is done manually.
-See the workflow below.
+Modes (auto-selected, in order):
+  1. OFFICIAL OAUTH2 API (recommended — highest rate limit, works everywhere):
+     Set REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET in your environment or .env.local
+     (create a free "script" app at https://www.reddit.com/prefs/apps).
+  2. RSS ATOM FEEDS (no credentials needed):
+     Uses Reddit's public Atom RSS feeds (/r/Vit/new.rss and /comments/<id>.rss)
+     with Retry-After / exponential backoff when rate-limited (429).
+  3. PULLPUSH ARCHIVE API (no credentials, works when Reddit blocks this IP):
+     Used automatically if the RSS feeds fail. Note: PullPush's index can lag
+     behind live Reddit, so add Reddit API credentials for fresh scraping.
 
-  STEP 1  python scripts/auto_pipeline.py [--hours 72]
-            → Scrapes r/VIT for the last N hours (default 72)
-            → Updates scripts/vit_posts.json  (resumable checkpoint)
+Unauthenticated old.reddit.com / www.reddit.com .json scraping is no longer
+used because Reddit returns 403 HTML block pages for it.
 
-  STEP 2  python scripts/generate_batches.py
-            → Reads vit_posts.json, splits posts into batches
-            → Writes scripts/batches/gemini_prompt.txt  (single prompt file)
-            → Writes scripts/batches/gemini_ids.json      (post IDs)
-
-  STEP 3  [MANUAL — do this in your browser]
-            → Open https://gemini.google.com
-            → Paste the full contents of  scripts/batches/gemini_prompt.txt
-            → Copy Gemini's JSON array response
-            → Save it as  scripts/batches/gemini_resp.json
-
-  STEP 4  python scripts/apply_batches.py [--push]
-            → Reads gemini_resp.json
-            → Validates + deduplicates rows
-            → Appends new rows to scripts/vit_dataset.csv
-            → Retrains the model (train_model.py)
-            → Optionally git commits and pushes (--push flag)
+Usage:
+  python scripts/auto_pipeline.py [--hours 72] [--all] [--limit 100]
 """
 
 import argparse
 import datetime
+import html
 import json
 import os
+import re
 import time
+import xml.etree.ElementTree as ET
 
 import requests
 
-# ── Paths ──────────────────────────────────────────────────────────────────────
+ROOT       = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPTS    = os.path.dirname(os.path.abspath(__file__))
+POSTS_FILE = os.path.join(SCRIPTS, "vit_posts.json")
 
-ROOT         = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCRIPTS      = os.path.dirname(os.path.abspath(__file__))
-POSTS_FILE   = os.path.join(SCRIPTS, "vit_posts.json")
-DONE_FILE    = os.path.join(SCRIPTS, "vit_pipeline_done.json")
-DATASET_CSV  = os.path.join(SCRIPTS, "vit_dataset.csv")
-TRAIN_SCRIPT = os.path.join(SCRIPTS, "train_model.py")
-PREDICTIONS  = os.path.join(ROOT, "public", "predictions.json")
+SUBREDDIT = "Vit"
+USER_AGENT = "python:vitenant-counselling-scraper:v2.0 (by /u/vitenant)"
+ATOM_NS = {"a": "http://www.w3.org/2005/Atom"}
 
-SUBREDDIT = "VIT"
-BASE      = "https://old.reddit.com"
-HEADERS   = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/122.0.0.0 Safari/537.36"
-    ),
-    "Accept": "application/json",
-}
+COUNSELLING_KEYWORDS = re.compile(
+    r"\b("
+    r"hostel|counsell\w*|councill\w*|allot\w*|ncgpa|rank\w*|"
+    r"block|room|bed|beds|sharing|roommate|nac|non[- ]?ac|"
+    r"mh|lh|g1|g2|g3|g4|group\s*[1-4]|"
+    r"[a-z]{1,2}\s*block|block\s*[a-z]{1,2}|"
+    r"[12346]\s*(?:bed|b|sharing)?\s*(?:ac|nac)"
+    r")\b",
+    re.IGNORECASE,
+)
 
 
-# ── Reddit helpers ────────────────────────────────────────────────────────────
+def read_env_var(key: str) -> str | None:
+    if key in os.environ and os.environ[key].strip():
+        return os.environ[key].strip()
+    for fname in (".env.local", ".env"):
+        fpath = os.path.join(ROOT, fname)
+        if os.path.exists(fpath):
+            with open(fpath, encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if line.startswith("#") or "=" not in line:
+                        continue
+                    k, _, v = line.partition("=")
+                    if k.strip() == key:
+                        val = v.strip().strip('"').strip("'")
+                        if val:
+                            return val
+    return None
 
-def reddit_get(url: str, retries: int = 8) -> dict:
+
+def strip_html(raw: str) -> str:
+    if not raw:
+        return ""
+    text = html.unescape(raw)
+    text = re.sub(r"<br\s*/?>", "\n", text, flags=re.I)
+    text = re.sub(r"</p>", "\n", text, flags=re.I)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    # Strip Reddit RSS footer noise like "submitted by /u/..."
+    text = re.sub(r"\s*submitted by\s+/u/\S+.*$", "", text, flags=re.I | re.S)
+    return text.strip()
+
+
+def is_relevant(title: str, content: str) -> bool:
+    return bool(COUNSELLING_KEYWORDS.search(f"{title}\n{content}"))
+
+
+def get_oauth_token() -> str | None:
+    cid = read_env_var("REDDIT_CLIENT_ID")
+    secret = read_env_var("REDDIT_CLIENT_SECRET")
+    if not cid or not secret:
+        return None
+    r = requests.post(
+        "https://www.reddit.com/api/v1/access_token",
+        auth=(cid, secret),
+        data={"grant_type": "client_credentials"},
+        headers={"User-Agent": USER_AGENT},
+        timeout=20,
+    )
+    if r.status_code != 200:
+        raise RuntimeError(
+            f"Reddit OAuth failed (HTTP {r.status_code}): {r.text[:200]}\n"
+            "Check REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET in .env.local."
+        )
+    return r.json()["access_token"]
+
+
+def http_get_with_backoff(url: str, headers: dict, retries: int = 4) -> requests.Response:
     for attempt in range(retries):
-        time.sleep(2)
         try:
-            r = requests.get(url, headers=HEADERS, timeout=25)
+            r = requests.get(url, headers=headers, timeout=25)
         except requests.RequestException as e:
-            print(f"  Network error: {e}. Retrying in 10s …")
-            time.sleep(10)
-            continue
-
-        if r.status_code == 429:
-            wait = 15 * (attempt + 1)
-            print(f"  ⚠ Rate limited — waiting {wait}s …")
+            wait = 5 * (attempt + 1)
+            print(f"  Network error: {e}. Retrying in {wait}s …")
             time.sleep(wait)
             continue
 
-        if r.status_code != 200:
-            print(f"  HTTP {r.status_code} — retrying in 10s …")
-            time.sleep(10)
+        if r.status_code == 200:
+            # Respect Reddit rate-limit headers when present
+            remaining = r.headers.get("X-Ratelimit-Remaining")
+            reset = r.headers.get("X-Ratelimit-Reset")
+            if remaining is not None:
+                try:
+                    if float(remaining) < 2 and reset:
+                        sleep_s = min(60, max(2, int(float(reset)) + 1))
+                        print(f"  Rate limit almost exhausted — sleeping {sleep_s}s …")
+                        time.sleep(sleep_s)
+                except ValueError:
+                    pass
+            return r
+
+        if r.status_code == 429:
+            retry_after = r.headers.get("Retry-After")
+            wait = int(retry_after) + 2 if retry_after and retry_after.isdigit() else 10 * (attempt + 1)
+            wait = min(wait, 30)
+            print(f"  ⚠ Rate limited (429) — waiting {wait}s (attempt {attempt + 1}/{retries}) …")
+            time.sleep(wait)
             continue
 
-        return r.json()
+        if r.status_code in (401, 403, 404):
+            raise RuntimeError(
+                f"Reddit returned HTTP {r.status_code} for {url}.\n"
+                "Unauthenticated requests are blocked/throttled by Reddit.\n"
+                "Fix: create a free 'script' app at https://www.reddit.com/prefs/apps "
+                "and add REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET to .env.local."
+            )
+
+        wait = 6 * (attempt + 1)
+        print(f"  HTTP {r.status_code} — retrying in {wait}s …")
+        time.sleep(wait)
 
     raise RuntimeError(f"Failed after {retries} retries: {url}")
 
 
-def get_cutoff(hours: int) -> datetime.datetime:
-    return datetime.datetime.now(datetime.UTC) - datetime.timedelta(hours=hours)
+# ── OAuth2 mode ───────────────────────────────────────────────────────────────
 
-
-def fetch_comments(permalink: str) -> list[str]:
-    url  = f"{BASE}{permalink}.json?limit=500&depth=3"
-    data = reddit_get(url)
-    comments = []
-
-    def walk(children):
-        for item in children:
-            d    = item.get("data", {})
-            body = d.get("body", "").strip()
-            if body and body not in ("[deleted]", "[removed]"):
-                comments.append(body)
-            replies = d.get("replies", "")
-            if isinstance(replies, dict):
-                walk(replies["data"]["children"])
-
-    walk(data[1]["data"]["children"])
-    return comments
-
-
-def scrape(hours: int) -> list[dict]:
-    """Returns ALL posts in checkpoint (existing + newly scraped)."""
-    cutoff = get_cutoff(hours)
-
-    posts        = json.load(open(POSTS_FILE, encoding="utf-8")) if os.path.exists(POSTS_FILE) else []
-    existing_ids = {p["id"] for p in posts}
-
-    print(f"  Cutoff     : {cutoff.strftime('%Y-%m-%d %H:%M UTC')}")
-    print(f"  Checkpoint : {len(posts)} posts existing")
-
-    # Phase 1 — discover new posts
-    new_posts = []
-    after     = None
-    page      = 0
-
-    while True:
-        url = f"{BASE}/r/{SUBREDDIT}/new.json?limit=100"
+def fetch_posts_oauth(token: str, cutoff: datetime.datetime, max_posts: int) -> list[dict]:
+    headers = {"Authorization": f"bearer {token}", "User-Agent": USER_AGENT}
+    out = []
+    after = None
+    page = 0
+    while len(out) < max_posts:
+        page += 1
+        url = f"https://oauth.reddit.com/r/{SUBREDDIT}/new?limit=100"
         if after:
             url += f"&after={after}"
-
-        page += 1
-        print(f"  Listing page {page} …")
-        data     = reddit_get(url)["data"]
+        print(f"  [OAuth] Listing page {page} …")
+        data = http_get_with_backoff(url, headers).json()["data"]
         children = data.get("children", [])
-
         if not children:
             break
-
         stop = False
         for child in children:
-            p       = child["data"]
+            p = child["data"]
             created = datetime.datetime.fromtimestamp(p["created_utc"], tz=datetime.UTC)
-
             if created < cutoff:
                 stop = True
                 break
-
-            if p["id"] in existing_ids:
-                continue
-
-            new_posts.append({
-                "id":        p["id"],
-                "url":       f"https://reddit.com{p['permalink']}",
+            out.append({
+                "id": p["id"],
+                "url": f"https://www.reddit.com{p['permalink']}",
                 "permalink": p["permalink"],
-                "created":   created.isoformat(),
-                "title":     p["title"].strip(),
-                "content":   p.get("selftext", "").strip(),
-                "comments":  [],
-                "status":    "pending",
+                "created": created.isoformat(),
+                "title": p.get("title", "").strip(),
+                "content": p.get("selftext", "").strip(),
+                "comments": [],
+                "status": "pending",
             })
-
         if stop or not data.get("after"):
             break
-
         after = data["after"]
+        time.sleep(1)
+    return out
 
-    print(f"  {len(new_posts)} new posts found.")
+
+def fetch_comments_oauth(token: str, permalink: str) -> list[str]:
+    headers = {"Authorization": f"bearer {token}", "User-Agent": USER_AGENT}
+    url = f"https://oauth.reddit.com{permalink}?limit=500&depth=4&sort=top"
+    data = http_get_with_backoff(url, headers).json()
+    comments: list[str] = []
+
+    def walk(children):
+        for item in children:
+            if item.get("kind") != "t1":
+                continue
+            d = item.get("data", {})
+            body = (d.get("body") or "").strip()
+            if body and body not in ("[deleted]", "[removed]"):
+                comments.append(body)
+            replies = d.get("replies")
+            if isinstance(replies, dict):
+                walk(replies.get("data", {}).get("children", []))
+
+    if len(data) > 1:
+        walk(data[1].get("data", {}).get("children", []))
+    return comments
+
+
+# ── RSS Atom fallback mode ────────────────────────────────────────────────────
+
+def fetch_posts_rss(cutoff: datetime.datetime, max_posts: int) -> list[dict]:
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/atom+xml, application/xml"}
+    out = []
+    seen_ids = set()
+    after = None
+    page = 0
+    while len(out) < max_posts:
+        page += 1
+        url = f"https://www.reddit.com/r/{SUBREDDIT}/new.rss?limit=25"
+        if after:
+            url += f"&after={after}"
+        print(f"  [RSS] Listing page {page} …")
+        r = http_get_with_backoff(url, headers, retries=2)
+        root = ET.fromstring(r.text)
+        entries = root.findall("a:entry", ATOM_NS)
+        if not entries:
+            break
+        last_fullname = None
+        new_in_page = 0
+        stop = False
+        for entry in entries:
+            raw_id = (entry.findtext("a:id", "", ATOM_NS) or "").strip()
+            if not raw_id.startswith("t3_"):
+                continue
+            last_fullname = raw_id
+            pid = raw_id[3:]
+            if pid in seen_ids:
+                continue
+            seen_ids.add(pid)
+            new_in_page += 1
+            published = (entry.findtext("a:published", "", ATOM_NS) or entry.findtext("a:updated", "", ATOM_NS)).strip()
+            try:
+                created = datetime.datetime.fromisoformat(published.replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if created < cutoff:
+                stop = True
+                break
+            link_el = entry.find("a:link", ATOM_NS)
+            href = link_el.attrib.get("href", "") if link_el is not None else ""
+            permalink = re.sub(r"^https?://[^/]+", "", href)
+            title = (entry.findtext("a:title", "", ATOM_NS) or "").strip()
+            content_html = entry.findtext("a:content", "", ATOM_NS) or ""
+            out.append({
+                "id": pid,
+                "url": href or f"https://www.reddit.com{permalink}",
+                "permalink": permalink,
+                "created": created.isoformat(),
+                "title": title,
+                "content": strip_html(content_html),
+                "comments": [],
+                "status": "pending",
+            })
+        # Reddit's RSS feeds don't reliably paginate with `after`; stop if a
+        # page repeats already-seen posts or is short.
+        if stop or not last_fullname or len(entries) < 25 or new_in_page == 0:
+            break
+        after = last_fullname
+        time.sleep(6)
+    return out
+
+
+def fetch_comments_rss(post_id: str) -> list[str]:
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/atom+xml, application/xml"}
+    url = f"https://www.reddit.com/r/{SUBREDDIT}/comments/{post_id}.rss?limit=200&depth=4"
+    time.sleep(5)
+    r = http_get_with_backoff(url, headers, retries=2)
+    root = ET.fromstring(r.text)
+    comments: list[str] = []
+    for entry in root.findall("a:entry", ATOM_NS):
+        raw_id = (entry.findtext("a:id", "", ATOM_NS) or "").strip()
+        if not raw_id.startswith("t1_"):
+            continue
+        body = strip_html(entry.findtext("a:content", "", ATOM_NS) or "")
+        if body and body not in ("[deleted]", "[removed]"):
+            comments.append(body)
+    return comments
+
+
+# ── PullPush archive fallback mode ────────────────────────────────────────────
+
+PULLPUSH_BASE = "https://api.pullpush.io/reddit/search"
+PULLPUSH_HEADERS = {"User-Agent": USER_AGENT}
+
+
+def pullpush_get(endpoint: str, params: dict, retries: int = 3) -> list[dict]:
+    url = f"{PULLPUSH_BASE}/{endpoint}/"
+    last_err = None
+    for attempt in range(retries):
+        try:
+            r = requests.get(url, params=params, headers=PULLPUSH_HEADERS, timeout=60)
+        except requests.RequestException as e:
+            last_err = e
+            wait = 3 * (attempt + 1)
+            print(f"  [PullPush] Network error: {str(e)[:120]}. Retrying in {wait}s …")
+            time.sleep(wait)
+            continue
+        if r.status_code == 200:
+            return r.json().get("data", []) or []
+        if r.status_code == 429:
+            wait = 10 * (attempt + 1)
+            print(f"  [PullPush] Rate limited — waiting {wait}s …")
+            time.sleep(wait)
+            continue
+        last_err = RuntimeError(f"PullPush HTTP {r.status_code}: {r.text[:160]}")
+        time.sleep(2 * (attempt + 1))
+    raise RuntimeError(f"PullPush request failed: {last_err}")
+
+
+def fetch_posts_pullpush(cutoff: datetime.datetime, max_posts: int) -> list[dict]:
+    out: list[dict] = []
+    before = None
+    page = 0
+    while len(out) < max_posts:
+        page += 1
+        size = min(100, max_posts - len(out))
+        params = {
+            "subreddit": SUBREDDIT,
+            "size": size,
+            "sort": "desc",
+            "sort_type": "created_utc",
+            "after": int(cutoff.timestamp()),
+        }
+        if before:
+            params["before"] = before
+        print(f"  [PullPush] Listing page {page} …")
+        data = pullpush_get("submission", params)
+        if not data:
+            break
+        added = 0
+        oldest = None
+        for p in data:
+            created_utc = p.get("created_utc")
+            if created_utc is None:
+                continue
+            created = datetime.datetime.fromtimestamp(int(created_utc), tz=datetime.UTC)
+            oldest = int(created_utc) if oldest is None else min(oldest, int(created_utc))
+            if created < cutoff:
+                continue
+            pid = p.get("id", "")
+            if not pid:
+                continue
+            permalink = p.get("permalink") or f"/r/{SUBREDDIT}/comments/{pid}/"
+            out.append({
+                "id": pid,
+                "url": f"https://www.reddit.com{permalink}",
+                "permalink": permalink,
+                "created": created.isoformat(),
+                "title": (p.get("title") or "").strip(),
+                "content": (p.get("selftext") or "").strip(),
+                "comments": [],
+                "status": "pending",
+            })
+            added += 1
+            if len(out) >= max_posts:
+                break
+        if added == 0 or len(data) < size or not oldest:
+            break
+        before = oldest
+        time.sleep(1)
+    return out
+
+
+def fetch_comments_pullpush(post_id: str) -> list[str]:
+    data = pullpush_get("comment", {
+        "link_id": post_id,
+        "size": 100,
+        "sort": "asc",
+        "sort_type": "created_utc",
+    })
+    comments: list[str] = []
+    for c in data:
+        body = (c.get("body") or "").strip()
+        if body and body not in ("[deleted]", "[removed]"):
+            comments.append(body)
+    return comments
+
+
+# ── Main scrape flow ──────────────────────────────────────────────────────────
+
+def scrape(hours: int, filter_relevant: bool, max_posts: int) -> list[dict]:
+    cutoff = datetime.datetime.now(datetime.UTC) - datetime.timedelta(hours=hours)
+    posts = json.load(open(POSTS_FILE, encoding="utf-8")) if os.path.exists(POSTS_FILE) else []
+    existing_ids = {p["id"] for p in posts}
+
+    token = None
+    try:
+        token = get_oauth_token()
+    except Exception as e:
+        print(f"  [OAuth] unavailable: {str(e).splitlines()[0]}")
+
+    print(f"  Cutoff     : {cutoff.strftime('%Y-%m-%d %H:%M UTC')}")
+    print(f"  Filter     : {'counselling keywords' if filter_relevant else 'disabled (--all)'}")
+    print(f"  Checkpoint : {len(posts)} posts existing\n")
+
+    if token:
+        mode = "OAuth2"
+        print(f"  Mode       : {mode}")
+        discovered = fetch_posts_oauth(token, cutoff, max_posts)
+    elif read_env_var("REDDIT_CLIENT_ID") and read_env_var("REDDIT_CLIENT_SECRET"):
+        # Credentials were present but OAuth failed — try public feeds next.
+        mode = "rss"
+        print("  Mode       : RSS fallback (OAuth failed)")
+        try:
+            discovered = fetch_posts_rss(cutoff, max_posts)
+        except Exception as e:
+            print(f"  RSS feed failed ({str(e).splitlines()[0]}). Falling back to PullPush archive API …")
+            mode = "pullpush"
+            discovered = fetch_posts_pullpush(cutoff, max_posts)
+    else:
+        print("  Mode       : RSS fallback")
+        print("  Tip        : Add REDDIT_CLIENT_ID + REDDIT_CLIENT_SECRET to .env.local for fast reliable OAuth2 scraping.")
+        try:
+            discovered = fetch_posts_rss(cutoff, max_posts)
+        except Exception as e:
+            print(f"  RSS feed failed ({str(e).splitlines()[0]}). Falling back to PullPush archive API …")
+            mode = "pullpush"
+            discovered = fetch_posts_pullpush(cutoff, max_posts)
+
+    if mode == "pullpush":
+        print("  Note       : PullPush is an archival mirror and may lag behind live Reddit.")
+    print()
+
+    new_posts = []
+    skipped_irrelevant = 0
+    for p in discovered:
+        if p["id"] in existing_ids:
+            continue
+        if filter_relevant and not is_relevant(p["title"], p["content"]):
+            skipped_irrelevant += 1
+            continue
+        existing_ids.add(p["id"])
+        new_posts.append(p)
+
+    print(f"  Discovered {len(discovered)} posts → {len(new_posts)} new relevant ({skipped_irrelevant} filtered out).")
 
     if new_posts:
         posts = new_posts + posts
         with open(POSTS_FILE, "w", encoding="utf-8") as f:
             json.dump(posts, f, ensure_ascii=False, indent=2)
 
-    # Phase 2 — fetch comments for pending posts
-    pending = [p for p in posts if p["status"] == "pending"]
-
+    pending = [p for p in posts if p.get("status") == "pending"]
     if pending:
         print(f"  Fetching comments for {len(pending)} pending posts …")
         for i, post in enumerate(pending, 1):
             print(f"    [{i}/{len(pending)}] {post['title'][:60]}")
             try:
-                post["comments"] = fetch_comments(post["permalink"])
-                post["status"]   = "done"
+                if mode == "OAuth2":
+                    post["comments"] = fetch_comments_oauth(token, post["permalink"])
+                elif mode == "rss":
+                    try:
+                        post["comments"] = fetch_comments_rss(post["id"])
+                    except Exception as ce:
+                        print(f"           RSS comments failed ({str(ce).splitlines()[0]}); trying PullPush …")
+                        post["comments"] = fetch_comments_pullpush(post["id"])
+                        mode = "pullpush"
+                else:
+                    post["comments"] = fetch_comments_pullpush(post["id"])
+                post["status"] = "done"
                 print(f"           → {len(post['comments'])} comments ✓")
             except Exception as e:
-                print(f"           → ERROR: {e}")
+                print(f"           → ERROR: {str(e).splitlines()[0]}")
+                if "HTTP 401" in str(e) or "HTTP 403" in str(e):
+                    break
 
             with open(POSTS_FILE, "w", encoding="utf-8") as f:
                 json.dump(posts, f, ensure_ascii=False, indent=2)
@@ -192,51 +492,27 @@ def scrape(hours: int) -> list[dict]:
     return posts
 
 
-# ── Main ──────────────────────────────────────────────────────────────────────
-
 def main():
     parser = argparse.ArgumentParser(
-        description="STEP 1/4 — Scrape r/VIT and update vit_posts.json"
+        description="STEP 1/4 — Scrape r/Vit (OAuth2 → RSS → PullPush fallback) and update vit_posts.json"
     )
-    parser.add_argument(
-        "--hours", type=int, default=72,
-        help="Scrape posts from the last N hours (default: 72)"
-    )
+    parser.add_argument("--hours", type=int, default=72, help="Look back N hours (default: 72)")
+    parser.add_argument("--limit", type=int, default=150, help="Max posts to scan (default: 150)")
+    parser.add_argument("--all", dest="all_posts", action="store_true", help="Disable counselling keyword filter")
     args = parser.parse_args()
 
     print("=" * 65)
-    print(f"  VITenant  •  Step 1/4: Reddit Scrape  •  last {args.hours}h  •  r/{SUBREDDIT}")
+    print(f"  ViTenant  •  Step 1/4: Reddit Scrape  •  last {args.hours}h  •  r/{SUBREDDIT}")
     print("=" * 65 + "\n")
 
-    all_posts  = scrape(args.hours)
-    done_posts = [p for p in all_posts if p["status"] == "done"]
+    all_posts = scrape(args.hours, filter_relevant=not args.all_posts, max_posts=args.limit)
+    done_posts = [p for p in all_posts if p.get("status") == "done"]
 
     print(f"\n  ✓ Scrape complete.")
     print(f"    Total posts in checkpoint : {len(all_posts)}")
     print(f"    Posts with comments done  : {len(done_posts)}")
     print(f"    Checkpoint saved to       : scripts/vit_posts.json")
 
-    print("\n" + "=" * 65)
-    print("  NEXT STEPS")
-    print("=" * 65)
-    print("""
-  STEP 2  python scripts/generate_batches.py
-            Writes scripts/batches/gemini_prompt.txt  (all pending posts)
-            and   scripts/batches/gemini_ids.json
-
-  STEP 3  [MANUAL — in your browser]
-            1. Open https://gemini.google.com
-            2. Paste the full contents of  scripts/batches/gemini_prompt.txt
-            3. Copy Gemini's JSON array response
-            4. Save it as  scripts/batches/gemini_resp.json
-
-  STEP 4  python scripts/apply_batches.py [--push]
-            Reads gemini_resp.json, validates rows,
-            appends to vit_dataset.csv, retrains the model.
-            Add --push to git commit + push when done.
-""")
-
 
 if __name__ == "__main__":
     main()
-

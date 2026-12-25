@@ -80,20 +80,22 @@ def _read_env_var(key: str) -> str | None:
     return None
 
 
+# FIXED: too_high ("↓ % is too high") means LOWER chance -> got_it = 0
+#        too_low  ("↑ % is too low")  means HIGHER chance -> got_it = 1
 SIGNAL_TO_GOT_IT = {
-    "too_high": 1,   # model overestimated min rank → easier → user CAN get it
-    "too_low":  0,   # model underestimated   min rank → harder → user CANNOT
-    "correct":  None,# ambiguous without prediction direction
+    "too_high": 0,
+    "too_low":  1,
+    "correct":  None,
 }
 
 
 def fetch_db_submissions(done_ids_set: set) -> tuple[list[dict], list[str]]:
     """
-    Connect to PostgreSQL, fetch all RoomDataSubmission rows whose id
-    is not already in done_ids_set, and return:
-      - list of CSV row dicts ready to append
-      - list of new submission IDs that were processed
+    Connect to PostgreSQL, fetch RoomDataSubmission (tier 3) AND
+    CounsellingHelper2027Submission (tier 0 actual allotments) rows whose id
+    is not already in done_ids_set.
     """
+    import re
     db_url = _read_env_var("DIRECT_URL") or _read_env_var("DATABASE_URL")
     if not db_url:
         print("  [DB] DATABASE_URL/DIRECT_URL not found — skipping DB feedback.")
@@ -107,7 +109,7 @@ def fetch_db_submissions(done_ids_set: set) -> tuple[list[dict], list[str]]:
         return [], []
 
     try:
-        conn = psycopg2.connect(db_url)
+        conn = psycopg2.connect(db_url, connect_timeout=10)
     except Exception as e:
         print(f"  [DB] Could not connect to database: {e}")
         return [], []
@@ -121,6 +123,13 @@ def fetch_db_submissions(done_ids_set: set) -> tuple[list[dict], list[str]]:
                 ' ORDER BY "createdAt" ASC'
             )
             records = cur.fetchall()
+
+            cur.execute(
+                'SELECT id, rank, "nriStatus", "genderSplit", "allottedBlock", "roomConfiguration", "createdAt"'
+                ' FROM "CounsellingHelper2027Submission"'
+                ' ORDER BY "createdAt" ASC'
+            )
+            helper_records = cur.fetchall()
     except Exception as e:
         print(f"  [DB] Query failed: {e}")
         conn.close()
@@ -133,7 +142,9 @@ def fetch_db_submissions(done_ids_set: set) -> tuple[list[dict], list[str]]:
         if sid in done_ids_set:
             continue
         got_it = SIGNAL_TO_GOT_IT.get(rec["signal"])
-        row = {
+        if got_it is None:
+            continue
+        rows_out.append({
             "rank":   rec["rank"],
             "gender": rec["gender"].upper() if rec["gender"] else None,
             "group":  rec["group"],
@@ -141,10 +152,34 @@ def fetch_db_submissions(done_ids_set: set) -> tuple[list[dict], list[str]]:
             "ac":     1 if rec["ac"] else 0,
             "block":  rec["block"].upper(),
             "got_it": got_it,
-            "tier":   3,   # tier 3 = user-submitted feedback
+            "tier":   3,
             "url":    f"db:{sid}",
-        }
-        rows_out.append(row)
+        })
+        new_ids.append(sid)
+
+    for rec in helper_records:
+        sid = f"helper:{rec['id']}"
+        if sid in done_ids_set:
+            continue
+        if rec["nriStatus"] == "NRI" or not (1 <= rec["rank"] <= 7500):
+            continue
+        m = re.match(r"^\s*(\d+)\s*Bed\s*(Non[\s-]*AC|AC)\s*$", str(rec["roomConfiguration"]), re.I)
+        if not m:
+            continue
+        beds = int(m.group(1))
+        ac = 0 if "non" in m.group(2).lower() else 1
+        gender = "M" if rec["genderSplit"] == "Male" else "F"
+        rows_out.append({
+            "rank":   rec["rank"],
+            "gender": gender,
+            "group":  None,
+            "beds":   beds,
+            "ac":     ac,
+            "block":  rec["allottedBlock"].upper().strip(),
+            "got_it": 1,
+            "tier":   0,
+            "url":    sid,
+        })
         new_ids.append(sid)
 
     return rows_out, new_ids
@@ -180,6 +215,7 @@ def gemini_to_csv_rows(extracted_rows, tier=2):
 
 parser = argparse.ArgumentParser(description="STEP 4/4 — Apply Gemini responses to CSV, retrain, optionally push")
 parser.add_argument("--no-retrain", action="store_true", help="Skip retraining after merging")
+parser.add_argument("--db-only",    action="store_true", help="Sync DB submissions and retrain without gemini_resp.json")
 parser.add_argument("--push",       action="store_true", help="Git commit + push after successful retrain")
 parser.add_argument("--yes",        action="store_true", help="Skip confirmation prompt (used by run_pipeline.py)")
 args = parser.parse_args()
@@ -197,68 +233,69 @@ new_done_ids = []
 resp_path = os.path.join(BATCH_DIR, "gemini_resp.json")
 ids_path  = os.path.join(BATCH_DIR, "gemini_ids.json")
 
-if not os.path.exists(resp_path):
-    print(f"ERROR: {resp_path} not found.")
-    print("Paste gemini_prompt.txt into https://gemini.google.com and save the response as batches/gemini_resp.json")
-    sys.exit(1)
+if not args.db_only:
+    if not os.path.exists(resp_path):
+        print(f"ERROR: {resp_path} not found.")
+        print("Paste gemini_prompt.txt into https://gemini.google.com and save the response as batches/gemini_resp.json (or pass --db-only)")
+        sys.exit(1)
 
-# --- Confirmation prompt ---
-ids_preview = []
-if os.path.exists(ids_path):
-    ids_preview = json.load(open(ids_path, encoding="utf-8"))
-print(f"\nReady to apply:")
-print(f"  gemini_resp.json  ({os.path.getsize(resp_path):,} bytes)")
-print(f"  {len(ids_preview)} post IDs will be marked done")
-print(f"  CSV currently has {len(existing_rows)} rows")
-print(f"  Retrain: {'no (--no-retrain)' if args.no_retrain else 'yes'}")
-print(f"  Push:    {'yes (--push)' if args.push else 'no'}")
-if not args.yes:
-    ans = input("\nProceed? [y/N] ").strip().lower()
-    if ans != "y":
-        print("Aborted.")
-        sys.exit(0)
-
-for resp_file, resp_path, ids_path in [("gemini_resp.json", resp_path, ids_path)]:
-    print(f"\nProcessing {resp_file} …")
-
-    # Load response
-    with open(resp_path, encoding="utf-8") as f:
-        raw = f.read().strip()
-    # Strip markdown fences if any
-    if raw.startswith("```"):
-        raw = raw.split("```")[1]
-        if raw.lstrip().startswith("json"):
-            raw = raw.lstrip()[4:]
-        raw = raw.strip()
-    try:
-        extracted = json.loads(raw)
-        if isinstance(extracted, dict):
-            extracted = [extracted]
-    except json.JSONDecodeError as e:
-        print(f"  ERROR: could not parse JSON — {e}")
-        continue
-
-    csv_rows = gemini_to_csv_rows(extracted)
-    added = 0
-    for r in csv_rows:
-        if not is_valid(r):
-            continue
-        k = dedup_key(r)
-        if k not in existing_keys:
-            existing_rows.append(r)
-            existing_keys.add(k)
-            added += 1
-
-    print(f"  Extracted {len(extracted)} objects → {len(csv_rows)} rows → {added} new unique added")
-    added_total += added
-
-    # Mark IDs as done
+    # --- Confirmation prompt ---
+    ids_preview = []
     if os.path.exists(ids_path):
-        batch_ids = json.load(open(ids_path, encoding="utf-8"))
-        for bid in batch_ids:
-            if bid not in done_ids:
-                done_ids.add(bid)
-                new_done_ids.append(bid)
+        ids_preview = json.load(open(ids_path, encoding="utf-8"))
+    print(f"\nReady to apply:")
+    print(f"  gemini_resp.json  ({os.path.getsize(resp_path):,} bytes)")
+    print(f"  {len(ids_preview)} post IDs will be marked done")
+    print(f"  CSV currently has {len(existing_rows)} rows")
+    print(f"  Retrain: {'no (--no-retrain)' if args.no_retrain else 'yes'}")
+    print(f"  Push:    {'yes (--push)' if args.push else 'no'}")
+    if not args.yes:
+        ans = input("\nProceed? [y/N] ").strip().lower()
+        if ans != "y":
+            print("Aborted.")
+            sys.exit(0)
+
+    for resp_file, resp_path, ids_path in [("gemini_resp.json", resp_path, ids_path)]:
+        print(f"\nProcessing {resp_file} …")
+
+        # Load response
+        with open(resp_path, encoding="utf-8") as f:
+            raw = f.read().strip()
+        # Strip markdown fences if any
+        if raw.startswith("```"):
+            raw = raw.split("```")[1]
+            if raw.lstrip().startswith("json"):
+                raw = raw.lstrip()[4:]
+            raw = raw.strip()
+        try:
+            extracted = json.loads(raw)
+            if isinstance(extracted, dict):
+                extracted = [extracted]
+        except json.JSONDecodeError as e:
+            print(f"  ERROR: could not parse JSON — {e}")
+            continue
+
+        csv_rows = gemini_to_csv_rows(extracted)
+        added = 0
+        for r in csv_rows:
+            if not is_valid(r):
+                continue
+            k = dedup_key(r)
+            if k not in existing_keys:
+                existing_rows.append(r)
+                existing_keys.add(k)
+                added += 1
+
+        print(f"  Extracted {len(extracted)} objects → {len(csv_rows)} rows → {added} new unique added")
+        added_total += added
+
+        # Mark IDs as done
+        if os.path.exists(ids_path):
+            batch_ids = json.load(open(ids_path, encoding="utf-8"))
+            for bid in batch_ids:
+                if bid not in done_ids:
+                    done_ids.add(bid)
+                    new_done_ids.append(bid)
 
 # --- Merge DB user-feedback submissions ---
 print("\nFetching user-submitted feedback from DB …")
@@ -272,7 +309,8 @@ for r in db_rows:
         existing_rows.append(r)
         existing_keys.add(k)
         db_added += 1
-    feedback_done.add(r["url"].removeprefix("db:"))  # always mark even if deduped
+    key = r["url"] if r["url"].startswith("helper:") else r["url"].removeprefix("db:")
+    feedback_done.add(key)  # always mark even if deduped
 
 if new_feedback_ids:
     print(f"  {len(new_feedback_ids)} new DB records → {db_added} unique rows added (tier 3)")
@@ -296,8 +334,9 @@ with open(FEEDBACK_DONE_F, "w", encoding="utf-8") as f:
 print(f"DB feedback checkpoint: {len(feedback_done)} total processed")
 
 # --- Delete gemini_resp.json so it can't be re-applied accidentally ---
-os.remove(resp_path)
-print(f"\nDeleted {resp_path} (paste a fresh Gemini response next run)")
+if not args.db_only and os.path.exists(resp_path):
+    os.remove(resp_path)
+    print(f"\nDeleted {resp_path} (paste a fresh Gemini response next run)")
 
 # --- Retrain ---
 retrain_ok = False
