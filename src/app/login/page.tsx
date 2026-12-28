@@ -52,7 +52,7 @@ function LoginContent() {
     <div className="min-h-screen flex items-center justify-center px-4">
       <div className="card max-w-md w-full text-center">
         <div className="text-5xl mb-4"></div>
-        <h1 className="text-3xl font-bold text-white mb-2">Welcome to ViTenant</h1>
+        <h1 className="text-3xl font-bold text-white mb-2">Welcome to ViTenant 2.0</h1>
         <p className="text-slate-400 mb-8">VIT&apos;s anonymous roommate finder</p>
 
         {error && (

@@ -176,7 +176,7 @@ export function HomeContent() {
 
 const FAQS = [
   {
-    q: "Is ViTenant only for VIT students?",
+    q: "Is ViTenant 2.0 only for VIT students?",
     a: "Yes. You need a valid @vitstudent.ac.in email address to create an account. This keeps the platform trusted and VIT-exclusive.",
   },
   {

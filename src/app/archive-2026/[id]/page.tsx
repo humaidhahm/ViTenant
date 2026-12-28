@@ -19,9 +19,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     where: { id },
     select: { title: true, description: true, locationDescription: true },
   });
-  if (!listing) return { title: "Archived Room Not Found — ViTenant" };
+  if (!listing) return { title: "Archived Room Not Found — ViTenant 2.0" };
   return {
-    title: `${listing.title} (2026 Archive) — ViTenant`,
+    title: `${listing.title} (2026 Archive) — ViTenant 2.0`,
     description: listing.description || `Archived room at ${listing.locationDescription}`,
   };
 }

@@ -17,7 +17,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "ViTenant – VIT Roommate Finder",
+  title: "ViTenant 2.0 – VIT Roommate Finder",
   description:
     "Find roommates at VIT anonymously and securely. Only for @vitstudent.ac.in students.",
   metadataBase: new URL("https://vitenant.vercel.app"),
@@ -26,24 +26,24 @@ export const metadata: Metadata = {
     apple: "/logo.png",
   },
   openGraph: {
-    title: "ViTenant – VIT Roommate Finder",
+    title: "ViTenant 2.0 – VIT Roommate Finder",
     description:
       "Find roommates at VIT anonymously. No real names, no phone numbers — just your campus alias. VIT students only.",
     url: "https://vitenant.vercel.app",
-    siteName: "ViTenant",
+    siteName: "ViTenant 2.0",
     images: [
       {
         url: "/og-homepage.jpg",
         width: 1200,
         height: 630,
-        alt: "ViTenant homepage preview",
+        alt: "ViTenant 2.0 homepage preview",
       },
     ],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "ViTenant – VIT Roommate Finder",
+    title: "ViTenant 2.0 – VIT Roommate Finder",
     description:
       "Find roommates at VIT anonymously. Only @vitstudent.ac.in emails allowed.",
     images: ["/og-homepage.jpg"],

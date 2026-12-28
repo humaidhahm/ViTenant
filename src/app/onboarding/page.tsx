@@ -77,7 +77,7 @@ export default function OnboardingPage() {
       {/* Header */}
       <div className="text-center mb-8">
         <Home className="w-11 h-11 text-blue-400 mx-auto mb-3" />
-        <h1 className="text-3xl font-bold text-white">Welcome to ViTenant</h1>
+        <h1 className="text-3xl font-bold text-white">Welcome to ViTenant 2.0</h1>
         <p className="text-slate-400 mt-2 text-sm">A few quick questions before you dive in.</p>
       </div>
 

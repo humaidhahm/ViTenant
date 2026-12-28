@@ -6,7 +6,7 @@ import type { ListingSearchParams } from "@/lib/listingFilters";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Browse Rooms — ViTenant",
+  title: "Browse Rooms — ViTenant 2.0",
   description: "Find available rooms and roommates at VIT.",
 };
 

@@ -31,7 +31,7 @@ interface Conversation {
 const SESSION_2027_START = new Date("2026-12-24T17:00:00.000Z");
 
 export const metadata: Metadata = {
-  title: "Messages - ViTenant",
+  title: "Messages - ViTenant 2.0",
   description: "View your anonymous roommate conversations.",
 };
 

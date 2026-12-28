@@ -275,7 +275,7 @@ export default function RoomPredictor({ initialRank, isNri }: { initialRank?: nu
           <div className="flex-1 min-w-0">
             <p className="text-white text-xs font-semibold leading-snug">AI estimates — not guarantees</p>
             <p className="text-slate-400 text-xs leading-relaxed mt-0.5">
-              Trained on r/VIT &amp; 2026 counselling feedback. Always verify with official VIT sources. ViTenant is not affiliated with VIT.
+              Trained on r/VIT &amp; 2026 counselling feedback. Always verify with official VIT sources. ViTenant 2.0 is not affiliated with VIT.
             </p>
           </div>
           <button onClick={() => setGeneralWarning(false)} className="text-slate-500 hover:text-slate-300 transition-colors shrink-0 mt-0.5">

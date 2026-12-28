@@ -129,7 +129,7 @@ export function ProfileClient({ initialProfile, userEmail }: ProfileClientProps)
                 >
                   {profile.alias}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">This is your public identity on ViTenant</p>
+                <p className="text-xs text-slate-500 mt-1">This is your public identity on ViTenant 2.0</p>
               </div>
               {!editingAlias && (
                 <button

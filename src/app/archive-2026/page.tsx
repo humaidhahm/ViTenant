@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "2026 Archive Session — ViTenant",
+  title: "2026 Archive Session — ViTenant 2.0",
   description: "Archive of rooms posted during the 2026 VIT hostel counselling session.",
 };
 

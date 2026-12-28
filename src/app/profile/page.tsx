@@ -6,7 +6,7 @@ import { ProfileClient } from "@/components/ProfileClient";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Profile - ViTenant",
+  title: "Profile - ViTenant 2.0",
   description: "Manage your anonymous profile and account settings.",
 };
 

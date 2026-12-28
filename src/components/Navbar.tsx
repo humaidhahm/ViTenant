@@ -291,13 +291,18 @@ export function Navbar() {
       {/* Top-left logo */}
       <div className="fixed top-0 left-0 z-50 px-3.5 sm:px-5 py-3">
         <Link href="/" className="flex items-center gap-2 sm:gap-3">
-          <Image
-            src="/logo.png"
-            alt="ViTenant"
-            width={34}
-            height={34}
-            className="rounded-lg sm:w-[38px] sm:h-[38px]"
-          />
+          <span className="relative inline-flex shrink-0">
+            <Image
+              src="/logo.png"
+              alt="ViTenant 2.0"
+              width={34}
+              height={34}
+              className="rounded-lg sm:w-[38px] sm:h-[38px]"
+            />
+            <span className="absolute -top-1.5 -right-2 rounded-full bg-blue-500 px-1.5 py-0.5 text-[9px] font-extrabold leading-none tracking-tight text-white ring-2 ring-[#020308]">
+              2.0
+            </span>
+          </span>
           {/* Text collapses to zero-width when scrolled */}
           <span
             className={`overflow-hidden whitespace-nowrap transition-all duration-300 ease-in-out ${

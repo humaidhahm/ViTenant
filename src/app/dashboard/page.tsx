@@ -8,8 +8,8 @@ import { CloseListing } from "@/components/CloseListing";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Dashboard — ViTenant",
-  description: "Manage your rooms, requests and conversations on ViTenant.",
+  title: "Dashboard — ViTenant 2.0",
+  description: "Manage your rooms, requests and conversations on ViTenant 2.0.",
 };
 
 export default async function DashboardPage() {
@@ -111,7 +111,7 @@ export default async function DashboardPage() {
       {/* Getting started — only for genuinely new users */}
       {isNewUser && (
         <div className="mb-8 card border-transparent bg-blue-950/20">
-          <h2 className="text-lg font-semibold text-white mb-1">Welcome to ViTenant</h2>
+          <h2 className="text-lg font-semibold text-white mb-1">Welcome to ViTenant 2.0</h2>
           <p className="text-slate-400 text-sm mb-5">Here is how to get started:</p>
           <div className="grid sm:grid-cols-3 gap-4">
             {[

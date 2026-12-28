@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "Terms & Privacy — ViTenant",
+  title: "Terms & Privacy — ViTenant 2.0",
 };
 
 export default function TermsPage() {
@@ -11,9 +11,9 @@ export default function TermsPage() {
       <div className="space-y-10 text-slate-300 text-sm leading-relaxed">
         {/* Section 1 */}
         <section>
-          <h2 className="text-lg font-semibold text-white mb-3">1. What is ViTenant?</h2>
+          <h2 className="text-lg font-semibold text-white mb-3">1. What is ViTenant 2.0?</h2>
           <p>
-            ViTenant is a student-run platform designed exclusively for VIT students to find
+            ViTenant 2.0 is a student-run platform designed exclusively for VIT students to find
             roommates and off-campus accommodation anonymously. We are not affiliated with or
             endorsed by Vellore Institute of Technology.
           </p>
@@ -69,7 +69,7 @@ export default function TermsPage() {
         {/* Section 5 */}
         <section>
           <h2 className="text-lg font-semibold text-white mb-3">5. User Responsibilities</h2>
-          <p>By using ViTenant you agree to:</p>
+          <p>By using ViTenant 2.0 you agree to:</p>
           <ul className="list-disc list-inside space-y-1.5 text-slate-400 mt-2">
             <li>Only post listings for real, legitimate accommodation.</li>
             <li>Not impersonate another student or create fake accounts.</li>
@@ -82,7 +82,7 @@ export default function TermsPage() {
         <section>
           <h2 className="text-lg font-semibold text-white mb-3">6. No Endorsement or Verification</h2>
           <p>
-            ViTenant does <span className="text-white font-medium">not</span> verify, endorse, or
+            ViTenant 2.0 does <span className="text-white font-medium">not</span> verify, endorse, or
             guarantee any room listing, roommate, or accommodation arrangement made through the
             platform. All transactions, agreements, and arrangements are strictly between the
             individual users involved.
@@ -110,7 +110,7 @@ export default function TermsPage() {
         <section>
           <h2 className="text-lg font-semibold text-white mb-3">8. Disclaimer of Warranty</h2>
           <p>
-            ViTenant is provided &ldquo;as is&rdquo; without any warranty of any kind. We make
+            ViTenant 2.0 is provided &ldquo;as is&rdquo; without any warranty of any kind. We make
             no guarantees about uptime, data loss, or the accuracy of any listing. Use the
             platform at your own risk.
           </p>
@@ -120,7 +120,7 @@ export default function TermsPage() {
         <section>
           <h2 className="text-lg font-semibold text-white mb-3">9. Changes to This Policy</h2>
           <p>
-            We may update this policy occasionally. Continued use of ViTenant after any changes
+            We may update this policy occasionally. Continued use of ViTenant 2.0 after any changes
             constitutes your acceptance of the new terms.
           </p>
         </section>

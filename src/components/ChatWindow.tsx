@@ -333,7 +333,7 @@ export function ChatWindow({
               <p className="font-semibold mb-1 flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5" /> Disclaimer</p>
               <p>
                 Sharing your phone number is <strong>entirely voluntary</strong>. Once sent, it is
-                visible to the other person and cannot be unsent. ViTenant is not responsible for
+                visible to the other person and cannot be unsent. ViTenant 2.0 is not responsible for
                 any misuse of personal contact information shared between users.
               </p>
             </div>

@@ -6,7 +6,7 @@ export function Footer() {
     <footer className="w-full bg-transparent mt-auto pt-3 pb-24 sm:pb-4">
       <div className="w-full border-t border-transparent mb-3" />
       <p className="text-center text-xs text-slate-600 leading-relaxed px-6 max-w-3xl mx-auto">
-        ViTenant is an independent student project and is{" "}
+        ViTenant 2.0 is an independent student project and is{" "}
         <strong className="text-slate-500">
           not affiliated with, endorsed by, or officially associated with VIT (Vellore Institute of Technology)
         </strong>{" "}

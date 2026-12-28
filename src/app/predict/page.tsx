@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import RoomPredictor from "@/components/RoomPredictor";
 
 export const metadata: Metadata = {
-  title: "Room Predictor — ViTenant",
+  title: "Room Predictor — ViTenant 2.0",
   description: "Predict which VIT Vellore hostel rooms and blocks you can get based on your NCGPA rank, group, and preferences.",
 };
 

@@ -10,7 +10,7 @@ import { CheckCircle2, ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Join Requests — ViTenant",
+  title: "Join Requests — ViTenant 2.0",
   description: "Review incoming and sent roommate join requests.",
 };
 
