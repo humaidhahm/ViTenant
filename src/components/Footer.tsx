@@ -12,14 +12,7 @@ export function Footer() {
         </strong>{" "}
         in any way. All trademarks belong to their respective owners.
       </p>
-      <p className="text-center text-sm text-slate-500 mt-3">
-        <span className="font-semibold">
-          <span className="text-blue-500">Vi</span>
-          <span className="text-slate-300">Tenant</span>
-        </span>{" "}
-        &mdash; VIT&apos;s anonymous roommate finder
-      </p>
-      <div className="flex items-center justify-center gap-5 mt-2.5 text-sm text-slate-500">
+      <div className="flex items-center justify-center gap-5 mt-3 text-sm text-slate-500">
         <Link href="/feedback" className="hover:text-red-400 transition-colors flex items-center gap-1.5">
           <Bug className="w-3.5 h-3.5" /> Report a Bug
         </Link>
