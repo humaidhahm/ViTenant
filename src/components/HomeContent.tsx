@@ -3,18 +3,8 @@
 import Link from "next/link";
 import React, { useState } from "react";
 import dynamic from "next/dynamic";
-import { ChevronDown, Wand2 } from "lucide-react";
+import { ArrowRight, Calendar, ChevronDown, MapPin } from "lucide-react";
 
-const ColorBends = dynamic(() => import("@/components/ColorBends"), {
-  ssr: false,
-  loading: () => (
-    <div className="absolute inset-0 bg-gradient-to-br from-blue-950/60 via-indigo-950/50 to-slate-950" />
-  ),
-});
-const ShinyText = dynamic(() => import("@/components/ShinyText"), {
-  ssr: false,
-  loading: () => <span className="text-blue-400">Roommate</span>,
-});
 const FeaturePills = dynamic(() => import("@/components/FeaturePills"), {
   ssr: false,
   loading: () => (
@@ -28,55 +18,138 @@ export function HomeContent() {
   return (
     <div className="relative overflow-hidden">
       {/* Hero section */}
-      <div className="relative min-h-[calc(100svh-4rem)] flex items-center justify-center">
+      <section className="relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-          <ColorBends
-            colors={["#3b82f6", "#6366f1", "#8b5cf6", "#2563eb", "#60a5fa", "#a78bfa"]}
-            rotation={30}
-            speed={0.2}
-            scale={1.4}
-            frequency={0.9}
-            warpStrength={1.2}
-            mouseInfluence={0.4}
-            parallax={0.2}
-            noise={0.04}
-            transparent
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, rgba(148,163,184,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.07) 1px, transparent 1px)",
+              backgroundSize: "64px 64px",
+              maskImage: "radial-gradient(ellipse 75% 65% at 50% 35%, black 20%, transparent 75%)",
+              WebkitMaskImage: "radial-gradient(ellipse 75% 65% at 50% 35%, black 20%, transparent 75%)",
+            }}
           />
-          <div className="absolute inset-0 bg-slate-950/70" />
+          <div className="absolute left-1/2 top-[-20rem] h-[38rem] w-[64rem] -translate-x-1/2 rounded-full bg-blue-600/[0.08] blur-[140px]" />
         </div>
-        <div className="relative w-full max-w-6xl mx-auto px-4 py-12 sm:py-16 text-center">
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-black text-white mb-5 sm:mb-6 leading-tight">
-            Find Your{" "}
-            <ShinyText
-              text="Roommate"
-              color="#3b82f6"
-              shineColor="#ffffff"
-              speed={3}
-              spread={120}
-              pauseOnHover
-            />
-            <br />
-            Stay Anonymous
-          </h1>
 
-          <p className="text-base sm:text-xl text-slate-400 max-w-2xl mx-auto mb-8 sm:mb-12 leading-relaxed">
-            Browse and post rooms at VIT using only your campus alias.
-            No real names. No photos. No financial details — just bedsharing, done securely.
-          </p>
+        <div className="relative mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl items-center px-4 py-14 sm:px-6 sm:py-16">
+          <div className="grid w-full items-center gap-12 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-14">
+            {/* Left: headline + actions */}
+            <div>
+              <p className="text-xs font-medium uppercase tracking-[0.16em] text-slate-500">
+                For @vitstudent.ac.in students
+              </p>
 
-          <div className="flex flex-col items-stretch sm:items-center sm:flex-row gap-3 sm:gap-4 justify-center max-w-xs sm:max-w-none mx-auto">
-            <Link href="/login" className="btn-primary text-base sm:text-lg px-6 sm:px-10 py-3.5 sm:py-4 text-center">
-              Get Started Free
-            </Link>
-            <Link href="/listings" className="btn-secondary text-base sm:text-lg px-6 sm:px-10 py-3.5 sm:py-4 text-center">
-              Browse Rooms
-            </Link>
-            <Link href="/predict" className="text-base sm:text-lg px-6 sm:px-10 py-3.5 sm:py-4 rounded-xl font-semibold flex items-center justify-center gap-2 bg-violet-600 hover:bg-violet-500 text-white transition-all duration-200">
-              <Wand2 className="w-5 h-5" /> Predict My Room
-            </Link>
+              <h1 className="mt-5 text-[2.5rem] font-semibold leading-[1.06] tracking-[-0.035em] text-white sm:text-5xl lg:text-[3.9rem]">
+                Find your roommate.
+                <br />
+                <span className="text-blue-400">Stay anonymous.</span>
+              </h1>
+
+              <p className="mt-6 max-w-lg text-base leading-relaxed text-slate-400 sm:text-lg">
+                Browse and post rooms at VIT using only your campus alias — no real names,
+                no photos, no financial details.
+              </p>
+
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                <Link
+                  href="/login"
+                  className="inline-flex h-11 items-center justify-center rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-500"
+                >
+                  Sign in with VIT email
+                </Link>
+                <Link
+                  href="/listings"
+                  className="inline-flex h-11 items-center justify-center rounded-lg border border-slate-700 bg-slate-900/60 px-5 text-sm font-semibold text-slate-200 transition-colors hover:border-slate-600 hover:bg-slate-800/80"
+                >
+                  Browse rooms
+                </Link>
+                <Link
+                  href="/predict"
+                  className="group inline-flex h-11 items-center justify-center gap-1.5 px-2 text-sm font-medium text-slate-300 transition-colors hover:text-white"
+                >
+                  Predict your room
+                  <ArrowRight className="h-4 w-4 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-400" />
+                </Link>
+              </div>
+
+              <div className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-slate-800/80 pt-5 text-xs text-slate-500">
+                <span>Verified VIT accounts only</span>
+                <span className="text-slate-700">·</span>
+                <span>No names or photos</span>
+                <span className="text-slate-700">·</span>
+                <span>Free to use</span>
+              </div>
+            </div>
+
+            {/* Right: product preview */}
+            <div className="relative hidden lg:block" aria-hidden="true">
+              <div className="rounded-2xl border border-slate-800 bg-[#060a18] p-5 shadow-[0_28px_70px_-28px_rgba(0,0,0,0.95)]">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
+                    Room listing
+                  </span>
+                  <span className="rounded-full bg-teal-950/70 px-2.5 py-0.5 text-[10px] font-semibold text-teal-300">
+                    Needs roommate
+                  </span>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-blue-950 px-2.5 py-0.5 text-xs font-medium text-blue-300">
+                    AC · Men&apos;s Hostel
+                  </span>
+                  <span className="rounded-full bg-emerald-950 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
+                    2 beds free
+                  </span>
+                </div>
+
+                <h2 className="mt-3 text-lg font-semibold text-white">
+                  3-bed AC room · T Block
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-400">
+                  One of three beds filled. Quiet floor, close to the mess and classes.
+                </p>
+
+                <div className="mt-4 space-y-1.5 text-sm text-slate-400">
+                  <div className="flex items-center gap-2">
+                    <MapPin className="h-3.5 w-3.5 text-slate-500" /> T Block · Men&apos;s Hostel
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Calendar className="h-3.5 w-3.5 text-slate-500" /> Available from 7 Mar 2026
+                  </div>
+                </div>
+
+                <div className="mt-4 flex items-center gap-2 border-t border-slate-800/80 pt-4">
+                  <span className="font-mono text-sm text-blue-400">Anon-4821</span>
+                  <span className="rounded-full bg-blue-950/70 px-2 py-0.5 text-[10px] font-medium text-blue-300">
+                    2nd Year
+                  </span>
+                  <span className="rounded-full bg-fuchsia-950/70 px-2 py-0.5 text-[10px] font-medium text-fuchsia-300">
+                    Rank 1,240
+                  </span>
+                </div>
+              </div>
+
+              <div className="ml-auto mt-3 w-[78%] rounded-xl border border-slate-800 bg-[#080d1c] p-4 shadow-[0_18px_45px_-22px_rgba(0,0,0,0.95)]">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
+                    Room predictor
+                  </span>
+                  <span className="truncate text-[11px] text-slate-500">T Block · 3-bed AC</span>
+                </div>
+                <div className="mt-2 flex items-end justify-between gap-3">
+                  <span className="text-2xl font-semibold tracking-tight text-white">96.6%</span>
+                  <span className="pb-1 text-xs text-slate-500">predicted chance</span>
+                </div>
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-800">
+                  <div className="h-full w-[96.6%] rounded-full bg-blue-500" />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Features pills */}
       <section className="relative bg-slate-900 border-t border-b border-slate-800 py-16 sm:py-24 px-4 sm:px-6 overflow-visible">
