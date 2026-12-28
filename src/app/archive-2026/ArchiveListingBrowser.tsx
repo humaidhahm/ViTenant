@@ -55,7 +55,6 @@ export function ArchiveListingBrowser({
           {isFiltered
             ? `Showing ${filtered.length} of ${totalCount} rooms from the 2026 counselling session.`
             : `Snapshot of the ${totalCount} rooms posted during the 2026 counselling session.`}
-          {myId ? " You can delete your own listings — no other changes are possible here." : ""}
         </p>
       </div>
 
