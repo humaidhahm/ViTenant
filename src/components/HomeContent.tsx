@@ -3,7 +3,7 @@
 import Link from "next/link";
 import React, { useState } from "react";
 import dynamic from "next/dynamic";
-import { ArrowRight, Calendar, ChevronDown, MapPin } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 
 const FeaturePills = dynamic(() => import("@/components/FeaturePills"), {
   ssr: false,
@@ -37,20 +37,11 @@ export function HomeContent() {
           <div className="grid w-full items-center gap-12 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-14">
             {/* Left: headline + actions */}
             <div>
-              <p className="text-xs font-medium uppercase tracking-[0.16em] text-slate-500">
-                For @vitstudent.ac.in students
-              </p>
-
-              <h1 className="mt-5 text-[2.5rem] font-semibold leading-[1.06] tracking-[-0.035em] text-white sm:text-5xl lg:text-[3.9rem]">
+              <h1 className="text-[2.5rem] font-semibold leading-[1.06] tracking-[-0.035em] text-white sm:text-5xl lg:text-[3.9rem]">
                 Find your roommate.
                 <br />
                 <span className="text-blue-400">Stay anonymous.</span>
               </h1>
-
-              <p className="mt-6 max-w-lg text-base leading-relaxed text-slate-400 sm:text-lg">
-                Browse and post rooms at VIT using only your campus alias — no real names,
-                no photos, no financial details.
-              </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
@@ -73,76 +64,34 @@ export function HomeContent() {
                   <ArrowRight className="h-4 w-4 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-400" />
                 </Link>
               </div>
-
-              <div className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-slate-800/80 pt-5 text-xs text-slate-500">
-                <span>Verified VIT accounts only</span>
-                <span className="text-slate-700">·</span>
-                <span>No names or photos</span>
-                <span className="text-slate-700">·</span>
-                <span>Free to use</span>
-              </div>
             </div>
 
             {/* Right: product preview */}
             <div className="relative hidden lg:block" aria-hidden="true">
-              <div className="rounded-2xl border border-slate-800 bg-[#060a18] p-5 shadow-[0_28px_70px_-28px_rgba(0,0,0,0.95)]">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
+              <div className="rounded-xl border border-slate-800 bg-[#060a18] p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs font-medium uppercase tracking-[0.14em] text-slate-500">
                     Room listing
                   </span>
-                  <span className="rounded-full bg-teal-950/70 px-2.5 py-0.5 text-[10px] font-semibold text-teal-300">
-                    Needs roommate
-                  </span>
+                  <span className="text-xs font-medium text-emerald-300">2 beds free</span>
                 </div>
-
-                <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-blue-950 px-2.5 py-0.5 text-xs font-medium text-blue-300">
-                    AC · Men&apos;s Hostel
-                  </span>
-                  <span className="rounded-full bg-emerald-950 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
-                    2 beds free
-                  </span>
-                </div>
-
-                <h2 className="mt-3 text-lg font-semibold text-white">
+                <p className="mt-6 text-2xl font-semibold tracking-[-0.02em] text-white">
                   3-bed AC room · T Block
-                </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-400">
-                  One of three beds filled. Quiet floor, close to the mess and classes.
                 </p>
-
-                <div className="mt-4 space-y-1.5 text-sm text-slate-400">
-                  <div className="flex items-center gap-2">
-                    <MapPin className="h-3.5 w-3.5 text-slate-500" /> T Block · Men&apos;s Hostel
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Calendar className="h-3.5 w-3.5 text-slate-500" /> Available from 7 Mar 2026
-                  </div>
-                </div>
-
-                <div className="mt-4 flex items-center gap-2 border-t border-slate-800/80 pt-4">
-                  <span className="font-mono text-sm text-blue-400">Anon-4821</span>
-                  <span className="rounded-full bg-blue-950/70 px-2 py-0.5 text-[10px] font-medium text-blue-300">
-                    2nd Year
-                  </span>
-                  <span className="rounded-full bg-fuchsia-950/70 px-2 py-0.5 text-[10px] font-medium text-fuchsia-300">
-                    Rank 1,240
-                  </span>
+                <div className="mt-6 flex items-center justify-between border-t border-slate-800/80 pt-4 text-sm">
+                  <span className="font-mono text-blue-400">Anon-4821</span>
+                  <span className="text-slate-500">Men&apos;s Hostel</span>
                 </div>
               </div>
 
-              <div className="ml-auto mt-3 w-[78%] rounded-xl border border-slate-800 bg-[#080d1c] p-4 shadow-[0_18px_45px_-22px_rgba(0,0,0,0.95)]">
+              <div className="ml-auto mt-3 w-[72%] rounded-xl border border-slate-800 bg-[#080d1c] p-5">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
+                  <span className="text-xs font-medium uppercase tracking-[0.14em] text-slate-500">
                     Room predictor
                   </span>
-                  <span className="truncate text-[11px] text-slate-500">T Block · 3-bed AC</span>
+                  <span className="text-sm font-semibold text-white">96.6%</span>
                 </div>
-                <div className="mt-2 flex items-end justify-between gap-3">
-                  <span className="text-2xl font-semibold tracking-tight text-white">96.6%</span>
-                  <span className="pb-1 text-xs text-slate-500">predicted chance</span>
-                </div>
-                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-800">
+                <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-slate-800">
                   <div className="h-full w-[96.6%] rounded-full bg-blue-500" />
                 </div>
               </div>
