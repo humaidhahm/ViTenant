@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { SlidersHorizontal, ChevronDown, X } from "lucide-react";
+import { mergeSearchParams } from "@/lib/listingFilters";
 
 interface SearchParams {
   q?: string;
@@ -78,8 +78,10 @@ const SORT_OPTIONS = [
   { value: "beds", label: "Most Beds Free" },
 ];
 
-function useFilterActions(sp: SearchParams, basePath: string) {
-  const router = useRouter();
+function useFilterActions(
+  sp: SearchParams,
+  onChange: (next: SearchParams) => void
+) {
   const currentSort = sp.sort === "beds" ? "beds" : "newest";
 
   const activeFilters = FILTER_GROUPS.flatMap((group) => {
@@ -91,16 +93,7 @@ function useFilterActions(sp: SearchParams, basePath: string) {
   });
 
   function pushParams(updates: Record<string, string | undefined>) {
-    const params = new URLSearchParams();
-    for (const [k, v] of Object.entries(sp)) {
-      if (v) params.set(k, v);
-    }
-    for (const [k, v] of Object.entries(updates)) {
-      if (!v) params.delete(k);
-      else params.set(k, v);
-    }
-    const qs = params.toString();
-    router.push(`${basePath}${qs ? `?${qs}` : ""}`);
+    onChange(mergeSearchParams(sp, updates));
   }
 
   function toggleFilter(key: string, value: string) {
@@ -205,13 +198,13 @@ function FilterPanelBody({
 /** Permanent right-hand filter sidebar shown on desktop (lg+). */
 export function ListingsFiltersSidebar({
   sp,
-  basePath = "/listings",
+  onChange,
 }: {
   sp: SearchParams;
-  basePath?: string;
+  onChange: (next: SearchParams) => void;
 }) {
   const { currentSort, activeFilters, pushParams, toggleFilter, clearAll } =
-    useFilterActions(sp, basePath);
+    useFilterActions(sp, onChange);
 
   return (
     <aside className="hidden lg:block w-[256px] shrink-0 lg:sticky lg:top-24 lg:self-start">
@@ -233,15 +226,15 @@ export function ListingsFiltersSidebar({
 /** Collapsible filter dropdown shown on mobile/tablet (< lg). */
 export function ListingsFiltersMobile({
   sp,
-  basePath = "/listings",
+  onChange,
 }: {
   sp: SearchParams;
-  basePath?: string;
+  onChange: (next: SearchParams) => void;
 }) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const { currentSort, activeFilters, pushParams, toggleFilter, clearAll } =
-    useFilterActions(sp, basePath);
+    useFilterActions(sp, onChange);
 
   useEffect(() => {
     if (!open) return;
