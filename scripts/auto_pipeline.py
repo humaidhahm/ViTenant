@@ -39,12 +39,13 @@ SUBREDDIT = "Vit"
 USER_AGENT = "python:vitenant-counselling-scraper:v2.0 (by /u/vitenant)"
 ATOM_NS = {"a": "http://www.w3.org/2005/Atom"}
 
+VIT_BLOCK_CODES = r"(?:BX|DX|MX|A|B|C|D|E|F|G|H|J|K|L|M|R|S|T)"
 COUNSELLING_KEYWORDS = re.compile(
     r"\b("
     r"hostel|counsell\w*|councill\w*|allot\w*|ncgpa|rank\w*|"
-    r"block|room|bed|beds|sharing|roommate|nac|non[- ]?ac|"
+    r"room\w*|bed|beds|sharing|roommate|nac|non[- ]?ac|"
     r"mh|lh|g1|g2|g3|g4|group\s*[1-4]|"
-    r"[a-z]{1,2}\s*block|block\s*[a-z]{1,2}|"
+    rf"{VIT_BLOCK_CODES}\s*block|block\s*{VIT_BLOCK_CODES}|"
     r"[12346]\s*(?:bed|b|sharing)?\s*(?:ac|nac)"
     r")\b",
     re.IGNORECASE,
@@ -140,12 +141,17 @@ def http_get_with_backoff(url: str, headers: dict, retries: int = 4) -> requests
             time.sleep(wait)
             continue
 
-        if r.status_code in (401, 403, 404):
+        if r.status_code in (401, 403):
             raise RuntimeError(
                 f"Reddit returned HTTP {r.status_code} for {url}.\n"
                 "Unauthenticated requests are blocked/throttled by Reddit.\n"
                 "Fix: create a free 'script' app at https://www.reddit.com/prefs/apps "
                 "and add REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET to .env.local."
+            )
+
+        if r.status_code == 404:
+            raise RuntimeError(
+                f"Reddit returned HTTP 404 for {url} (feed unavailable or endpoint changed)."
             )
 
         wait = 6 * (attempt + 1)
@@ -306,82 +312,164 @@ PULLPUSH_BASE = "https://api.pullpush.io/reddit/search"
 PULLPUSH_HEADERS = {"User-Agent": USER_AGENT}
 
 
-def pullpush_get(endpoint: str, params: dict, retries: int = 3) -> list[dict]:
+def pullpush_get(endpoint: str, params: dict, retries: int = 2, timeout: int = 20) -> list[dict]:
     url = f"{PULLPUSH_BASE}/{endpoint}/"
     last_err = None
     for attempt in range(retries):
         try:
-            r = requests.get(url, params=params, headers=PULLPUSH_HEADERS, timeout=60)
+            r = requests.get(url, params=params, headers=PULLPUSH_HEADERS, timeout=timeout)
         except requests.RequestException as e:
             last_err = e
-            wait = 3 * (attempt + 1)
-            print(f"  [PullPush] Network error: {str(e)[:120]}. Retrying in {wait}s …")
+            wait = 2 * (attempt + 1)
+            print(f"  [PullPush] Network error on {endpoint}: {str(e)[:120]}. Retrying in {wait}s …")
             time.sleep(wait)
             continue
         if r.status_code == 200:
             return r.json().get("data", []) or []
         if r.status_code == 429:
-            wait = 10 * (attempt + 1)
+            wait = 8 * (attempt + 1)
             print(f"  [PullPush] Rate limited — waiting {wait}s …")
             time.sleep(wait)
             continue
         last_err = RuntimeError(f"PullPush HTTP {r.status_code}: {r.text[:160]}")
         time.sleep(2 * (attempt + 1))
-    raise RuntimeError(f"PullPush request failed: {last_err}")
+    raise RuntimeError(f"PullPush request failed ({endpoint}): {last_err}")
 
 
-def fetch_posts_pullpush(cutoff: datetime.datetime, max_posts: int) -> list[dict]:
-    out: list[dict] = []
+def fetch_threads_from_pullpush_comments(cutoff: datetime.datetime, max_posts: int) -> list[dict]:
+    """
+    Fallback when PullPush's /submission endpoint times out:
+    Pull recent comments from r/Vit, group them by link_id, and build thread
+    records for counselling-related discussions.
+    """
+    threads: dict[str, dict] = {}
     before = None
-    page = 0
-    while len(out) < max_posts:
-        page += 1
-        size = min(100, max_posts - len(out))
+    latest_ts = None
+    for page in range(1, 5):
         params = {
             "subreddit": SUBREDDIT,
-            "size": size,
+            "size": 100,
             "sort": "desc",
             "sort_type": "created_utc",
-            "after": int(cutoff.timestamp()),
         }
         if before:
             params["before"] = before
-        print(f"  [PullPush] Listing page {page} …")
-        data = pullpush_get("submission", params)
+        print(f"  [PullPush comments] Scanning page {page} …")
+        data = pullpush_get("comment", params, retries=2, timeout=20)
         if not data:
             break
-        added = 0
         oldest = None
-        for p in data:
-            created_utc = p.get("created_utc")
-            if created_utc is None:
+        for c in data:
+            ts_raw = c.get("created_utc")
+            if ts_raw is None:
                 continue
-            created = datetime.datetime.fromtimestamp(int(created_utc), tz=datetime.UTC)
-            oldest = int(created_utc) if oldest is None else min(oldest, int(created_utc))
+            ts = int(ts_raw)
+            oldest = ts if oldest is None else min(oldest, ts)
+            latest_ts = ts if latest_ts is None else max(latest_ts, ts)
+            created = datetime.datetime.fromtimestamp(ts, tz=datetime.UTC)
             if created < cutoff:
                 continue
-            pid = p.get("id", "")
+            body = (c.get("body") or "").strip()
+            if not body or body in ("[deleted]", "[removed]"):
+                continue
+            raw_link = str(c.get("link_id") or "")
+            pid = raw_link.removeprefix("t3_")
             if not pid:
                 continue
-            permalink = p.get("permalink") or f"/r/{SUBREDDIT}/comments/{pid}/"
-            out.append({
-                "id": pid,
-                "url": f"https://www.reddit.com{permalink}",
-                "permalink": permalink,
-                "created": created.isoformat(),
-                "title": (p.get("title") or "").strip(),
-                "content": (p.get("selftext") or "").strip(),
-                "comments": [],
-                "status": "pending",
-            })
-            added += 1
-            if len(out) >= max_posts:
-                break
-        if added == 0 or len(data) < size or not oldest:
+            permalink = str(c.get("permalink") or "")
+            # Convert comment permalink -> post permalink
+            post_perm = re.sub(r"/[^/]+/?$", "/", permalink) if permalink else f"/r/{SUBREDDIT}/comments/{pid}/"
+            slug = ""
+            m_slug = re.search(r"/comments/[^/]+/([^/]+)/", post_perm)
+            if m_slug:
+                slug = m_slug.group(1).replace("_", " ").strip().capitalize()
+            if pid not in threads:
+                threads[pid] = {
+                    "id": pid,
+                    "url": f"https://www.reddit.com{post_perm}",
+                    "permalink": post_perm,
+                    "created": created.isoformat(),
+                    "title": slug or f"r/{SUBREDDIT} thread {pid}",
+                    "content": "(reconstructed from PullPush comments)",
+                    "comments": [],
+                    "status": "done",
+                }
+            if body not in threads[pid]["comments"]:
+                threads[pid]["comments"].append(body)
+        if not oldest or (datetime.datetime.fromtimestamp(oldest, tz=datetime.UTC) < cutoff):
+            break
+        if len(threads) >= max_posts:
             break
         before = oldest
-        time.sleep(1)
-    return out
+        time.sleep(0.5)
+
+    if latest_ts is not None:
+        latest_str = datetime.datetime.fromtimestamp(latest_ts, tz=datetime.UTC).strftime("%Y-%m-%d %H:%M UTC")
+        print(f"  [PullPush] Latest indexed comment in r/{SUBREDDIT}: {latest_str}")
+        if latest_ts < int(cutoff.timestamp()):
+            print("  [PullPush] Archive lags behind your --hours cutoff; re-run with a larger --hours or add Reddit OAuth2 creds.")
+
+    return list(threads.values())[:max_posts]
+
+
+def fetch_posts_pullpush(cutoff: datetime.datetime, max_posts: int) -> list[dict]:
+    try:
+        out: list[dict] = []
+        before = None
+        page = 0
+        while len(out) < max_posts:
+            page += 1
+            size = min(100, max_posts - len(out))
+            params = {
+                "subreddit": SUBREDDIT,
+                "size": size,
+                "sort": "desc",
+                "sort_type": "created_utc",
+                "after": int(cutoff.timestamp()),
+            }
+            if before:
+                params["before"] = before
+            print(f"  [PullPush] Listing page {page} …")
+            data = pullpush_get("submission", params, retries=1, timeout=20)
+            if not data:
+                break
+            added = 0
+            oldest = None
+            for p in data:
+                created_utc = p.get("created_utc")
+                if created_utc is None:
+                    continue
+                created = datetime.datetime.fromtimestamp(int(created_utc), tz=datetime.UTC)
+                oldest = int(created_utc) if oldest is None else min(oldest, int(created_utc))
+                if created < cutoff:
+                    continue
+                pid = p.get("id", "")
+                if not pid:
+                    continue
+                permalink = p.get("permalink") or f"/r/{SUBREDDIT}/comments/{pid}/"
+                out.append({
+                    "id": pid,
+                    "url": f"https://www.reddit.com{permalink}",
+                    "permalink": permalink,
+                    "created": created.isoformat(),
+                    "title": (p.get("title") or "").strip(),
+                    "content": (p.get("selftext") or "").strip(),
+                    "comments": [],
+                    "status": "pending",
+                })
+                added += 1
+                if len(out) >= max_posts:
+                    break
+            if added == 0 or len(data) < size or not oldest:
+                break
+            before = oldest
+            time.sleep(1)
+        if out:
+            return out
+    except Exception as e:
+        print(f"  [PullPush] Submission search unavailable ({str(e).splitlines()[0]}); trying comment index …")
+
+    return fetch_threads_from_pullpush_comments(cutoff, max_posts)
 
 
 def fetch_comments_pullpush(post_id: str) -> list[str]:
@@ -401,27 +489,44 @@ def fetch_comments_pullpush(post_id: str) -> list[str]:
 
 # ── Main scrape flow ──────────────────────────────────────────────────────────
 
-def scrape(hours: int, filter_relevant: bool, max_posts: int) -> list[dict]:
+def scrape(
+    hours: int,
+    filter_relevant: bool,
+    max_posts: int,
+    forced_mode: str = "auto",
+    dry_run: bool = False,
+) -> list[dict]:
     cutoff = datetime.datetime.now(datetime.UTC) - datetime.timedelta(hours=hours)
     posts = json.load(open(POSTS_FILE, encoding="utf-8")) if os.path.exists(POSTS_FILE) else []
     existing_ids = {p["id"] for p in posts}
 
     token = None
-    try:
-        token = get_oauth_token()
-    except Exception as e:
-        print(f"  [OAuth] unavailable: {str(e).splitlines()[0]}")
+    if forced_mode in ("auto", "oauth"):
+        try:
+            token = get_oauth_token()
+        except Exception as e:
+            print(f"  [OAuth] unavailable: {str(e).splitlines()[0]}")
+            if forced_mode == "oauth":
+                raise
 
     print(f"  Cutoff     : {cutoff.strftime('%Y-%m-%d %H:%M UTC')}")
     print(f"  Filter     : {'counselling keywords' if filter_relevant else 'disabled (--all)'}")
+    print(f"  Dry run    : {'yes (no file writes)' if dry_run else 'no'}")
     print(f"  Checkpoint : {len(posts)} posts existing\n")
 
-    if token:
+    if forced_mode == "pullpush":
+        mode = "pullpush"
+        print("  Mode       : PullPush archive")
+        discovered = fetch_posts_pullpush(cutoff, max_posts)
+    elif forced_mode == "rss":
+        mode = "rss"
+        print("  Mode       : RSS")
+        discovered = fetch_posts_rss(cutoff, max_posts)
+    elif token:
         mode = "OAuth2"
         print(f"  Mode       : {mode}")
         discovered = fetch_posts_oauth(token, cutoff, max_posts)
     elif read_env_var("REDDIT_CLIENT_ID") and read_env_var("REDDIT_CLIENT_SECRET"):
-        # Credentials were present but OAuth failed — try public feeds next.
         mode = "rss"
         print("  Mode       : RSS fallback (OAuth failed)")
         try:
@@ -449,13 +554,19 @@ def scrape(hours: int, filter_relevant: bool, max_posts: int) -> list[dict]:
     for p in discovered:
         if p["id"] in existing_ids:
             continue
-        if filter_relevant and not is_relevant(p["title"], p["content"]):
+        blob = f"{p['title']}\n{p['content']}\n" + "\n".join(p.get("comments", [])[:10])
+        if filter_relevant and not COUNSELLING_KEYWORDS.search(blob):
             skipped_irrelevant += 1
             continue
         existing_ids.add(p["id"])
         new_posts.append(p)
 
-    print(f"  Discovered {len(discovered)} posts → {len(new_posts)} new relevant ({skipped_irrelevant} filtered out).")
+    print(f"  Discovered {len(discovered)} posts/threads → {len(new_posts)} new relevant ({skipped_irrelevant} filtered out).")
+
+    if dry_run:
+        for p in new_posts[:5]:
+            print(f"    [sample] {p['created'][:10]} | {p['title'][:65]} ({len(p.get('comments', []))} comments)")
+        return posts
 
     if new_posts:
         posts = new_posts + posts
@@ -499,19 +610,28 @@ def main():
     parser.add_argument("--hours", type=int, default=72, help="Look back N hours (default: 72)")
     parser.add_argument("--limit", type=int, default=150, help="Max posts to scan (default: 150)")
     parser.add_argument("--all", dest="all_posts", action="store_true", help="Disable counselling keyword filter")
+    parser.add_argument("--mode", choices=["auto", "oauth", "rss", "pullpush"], default="auto", help="Force scraping backend")
+    parser.add_argument("--dry-run", action="store_true", help="Preview results without modifying vit_posts.json")
     args = parser.parse_args()
 
     print("=" * 65)
     print(f"  ViTenant  •  Step 1/4: Reddit Scrape  •  last {args.hours}h  •  r/{SUBREDDIT}")
     print("=" * 65 + "\n")
 
-    all_posts = scrape(args.hours, filter_relevant=not args.all_posts, max_posts=args.limit)
+    all_posts = scrape(
+        args.hours,
+        filter_relevant=not args.all_posts,
+        max_posts=args.limit,
+        forced_mode=args.mode,
+        dry_run=args.dry_run,
+    )
     done_posts = [p for p in all_posts if p.get("status") == "done"]
 
     print(f"\n  ✓ Scrape complete.")
     print(f"    Total posts in checkpoint : {len(all_posts)}")
     print(f"    Posts with comments done  : {len(done_posts)}")
-    print(f"    Checkpoint saved to       : scripts/vit_posts.json")
+    if not args.dry_run:
+        print(f"    Checkpoint saved to       : scripts/vit_posts.json")
 
 
 if __name__ == "__main__":

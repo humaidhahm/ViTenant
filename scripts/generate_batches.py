@@ -14,11 +14,13 @@ DONE_F    = os.path.join(SCRIPTS, "vit_pipeline_done.json")
 PROMPT_F  = os.path.join(SCRIPTS, "gemini_prompt.txt")
 BATCH_DIR = os.path.join(SCRIPTS, "batches")
 
+VIT_BLOCK_CODES = r"(?:BX|DX|MX|A|B|C|D|E|F|G|H|J|K|L|M|R|S|T)"
 COUNSELLING_RE = re.compile(
     r"\b("
     r"hostel|counsell\w*|councill\w*|allot\w*|ncgpa|rank\w*|"
-    r"block|room|bed|beds|sharing|roommate|nac|non[- ]?ac|"
+    r"room\w*|bed|beds|sharing|roommate|nac|non[- ]?ac|"
     r"mh|lh|g1|g2|g3|g4|group\s*[1-4]|"
+    rf"{VIT_BLOCK_CODES}\s*block|block\s*{VIT_BLOCK_CODES}|"
     r"[12346]\s*(?:bed|b|sharing)?\s*(?:ac|nac)"
     r")\b",
     re.IGNORECASE,

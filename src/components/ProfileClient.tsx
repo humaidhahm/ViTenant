@@ -39,6 +39,7 @@ export function ProfileClient({ initialProfile, userEmail }: ProfileClientProps)
   });
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const [editingAlias, setEditingAlias] = useState(false);
   const [aliasInput, setAliasInput] = useState(initialProfile.alias);
   const [aliasSaving, setAliasSaving] = useState(false);
@@ -48,6 +49,7 @@ export function ProfileClient({ initialProfile, userEmail }: ProfileClientProps)
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
+    setSaveError("");
     const payload: Record<string, unknown> = {
       gender: form.gender,
       yearOfStudy: form.yearOfStudy,
@@ -82,6 +84,13 @@ export function ProfileClient({ initialProfile, userEmail }: ProfileClientProps)
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
       router.refresh();
+    } else {
+      try {
+        const data = await res.json();
+        setSaveError(data.error ?? "Could not save changes.");
+      } catch {
+        setSaveError("Could not save changes.");
+      }
     }
   }
 
@@ -256,8 +265,9 @@ export function ProfileClient({ initialProfile, userEmail }: ProfileClientProps)
                 onChange={(e) => setForm({ ...form, bio: e.target.value })}
                 placeholder="A brief intro about your living preferences..."
                 className="input min-h-[80px] resize-none"
-                maxLength={500}
+                maxLength={300}
               />
+              <p className="text-xs text-slate-500 mt-1 text-right">{form.bio.length}/300</p>
             </div>
 
             <div>
@@ -315,6 +325,9 @@ export function ProfileClient({ initialProfile, userEmail }: ProfileClientProps)
                 <p className="text-green-400 text-sm flex items-center gap-1">
                   <Check className="w-4 h-4" /> Saved!
                 </p>
+              )}
+              {saveError && (
+                <p className="text-red-400 text-sm">{saveError}</p>
               )}
             </div>
           </form>

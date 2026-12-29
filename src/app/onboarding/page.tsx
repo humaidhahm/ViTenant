@@ -6,6 +6,10 @@ import { useSession } from "next-auth/react";
 import { Home } from "lucide-react";
 import Stepper, { Step } from "@/components/Stepper";
 
+// Locked until 2027 hostel counselling ranks come out — flip to false (along with
+// ProfileClient.tsx, api/user/profile/route.ts, and ClientShell.tsx) to re-enable.
+const RANK_LOCKED: boolean = true;
+
 const YEARS: { value: number; label: string; note?: string }[] = [
   { value: 1, label: "1st Year" },
   { value: 2, label: "2nd Year" },
@@ -34,29 +38,39 @@ export default function OnboardingPage() {
   const [loading, setLoading]         = useState(false);
   const [error, setError]             = useState("");
 
+  const stepLabel = (n: number) =>
+    `Step ${n} of ${RANK_LOCKED ? 4 : 5}`;
+
   // Gate "Continue" per step
-  const canAdvance =
-    currentStep === 1 ? yearOfStudy !== null :
-    currentStep === 2 ? gender !== ""        :
-    currentStep === 3 ? isNri !== null       :
-    currentStep === 4 ? rank !== "" && rankError === "" :
-    currentStep === 5 ? cgpa !== "" && cgpaError === "" : false;
+  const canAdvance = RANK_LOCKED
+    ? currentStep === 1 ? yearOfStudy !== null :
+      currentStep === 2 ? gender !== ""        :
+      currentStep === 3 ? isNri !== null       :
+      currentStep === 4 ? cgpa !== "" && cgpaError === "" : false
+    : currentStep === 1 ? yearOfStudy !== null :
+      currentStep === 2 ? gender !== ""        :
+      currentStep === 3 ? isNri !== null       :
+      currentStep === 4 ? rank !== "" && rankError === "" :
+      currentStep === 5 ? cgpa !== "" && cgpaError === "" : false;
 
   async function handleFinish() {
     if (!yearOfStudy || !gender || isNri === null) return;
     setLoading(true);
     setError("");
     try {
+      const payload: Record<string, unknown> = {
+        yearOfStudy,
+        gender,
+        isNri,
+        cgpa: Number(cgpa),
+      };
+      if (!RANK_LOCKED) {
+        payload.counsellingRank = Number(rank);
+      }
       const res = await fetch("/api/user/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          yearOfStudy,
-          gender,
-          isNri,
-          cgpa: Number(cgpa),
-          counsellingRank: Number(rank),
-        }),
+        body: JSON.stringify(payload),
       });
       if (!res.ok) {
         const data = await res.json();
@@ -92,7 +106,7 @@ export default function OnboardingPage() {
         >
           {/* ── Step 1: Year of Study ──────────────────── */}
           <Step>
-            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 1 of 5</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">{stepLabel(1)}</p>
             <h2 className="text-xl font-bold text-white mb-1">Year of Study</h2>
             <p className="text-sm text-slate-400 mb-5">Which year are you currently in?</p>
             <div className="grid grid-cols-3 gap-2">
@@ -134,7 +148,7 @@ export default function OnboardingPage() {
 
           {/* ── Step 2: Gender ────────────────────────── */}
           <Step>
-            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 2 of 5</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">{stepLabel(2)}</p>
             <h2 className="text-xl font-bold text-white mb-1">Your Gender</h2>
             <p className="text-sm text-slate-400 mb-5">This helps us match compatible roommates.</p>
             <div className="grid grid-cols-2 gap-3">
@@ -157,7 +171,7 @@ export default function OnboardingPage() {
 
           {/* ── Step 3: NRI Status ───────────────────── */}
           <Step>
-            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 3 of 5</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">{stepLabel(3)}</p>
             <h2 className="text-xl font-bold text-white mb-1">NRI Status</h2>
             <p className="text-sm text-slate-400 mb-1">Are you an NRI student?</p>
             <p className="text-xs text-slate-500 mb-5">
@@ -189,9 +203,10 @@ export default function OnboardingPage() {
             </div>
           </Step>
 
-          {/* ── Step 4: Counselling Rank ─────────────── */}
+          {/* ── Step 4: Counselling Rank (skipped while locked) ── */}
+          {!RANK_LOCKED && (
           <Step>
-            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 4 of 5</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">{stepLabel(4)}</p>
             <h2 className="text-xl font-bold text-white mb-1">Counselling Rank</h2>
             <p className="text-sm text-slate-400 mb-1">Required — your VIT all-India counselling rank.</p>
             <p className="text-xs text-slate-500 mb-5">
@@ -218,10 +233,11 @@ export default function OnboardingPage() {
             />
             {rankError && <p className="text-red-400 text-xs mt-2">{rankError}</p>}
           </Step>
+          )}
 
-          {/* ── Step 5: CGPA (required) ──────────────── */}
+          {/* ── Step 4/5: CGPA (required) ──────────────── */}
           <Step>
-            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Step 5 of 5</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">{stepLabel(RANK_LOCKED ? 4 : 5)}</p>
             <h2 className="text-xl font-bold text-white mb-1">Your CGPA</h2>
             <p className="text-sm text-slate-400 mb-1">Required — this helps others know your academic standing.</p>
             <p className="text-xs text-slate-500 mb-5">
