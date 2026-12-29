@@ -45,7 +45,7 @@ export function ArchiveListingBrowser({
   const isFiltered = filtered.length !== totalCount;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 pt-6 sm:pt-10 pb-10">
+    <div className="max-w-7xl mx-auto px-4 pt-6 sm:pt-10">
       <div className="mb-6">
         <div className="flex items-center gap-3">
           <Archive className="w-6 h-6 sm:w-7 sm:h-7 text-teal-400 shrink-0" />

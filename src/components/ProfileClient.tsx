@@ -113,7 +113,7 @@ export function ProfileClient({ initialProfile, userEmail }: ProfileClientProps)
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-10">
+    <div className="max-w-5xl mx-auto px-4 pt-10">
       <h1 className="text-3xl font-bold text-white mb-2">Profile</h1>
       <p className="text-slate-400 text-sm mb-8">Manage your anonymous profile</p>
 

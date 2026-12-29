@@ -3,7 +3,7 @@ import { Bug } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="w-full bg-transparent mt-auto pt-3 pb-24 sm:pb-4">
+    <footer className="w-full bg-transparent pt-8 pb-24 sm:pb-8">
       <div className="w-full border-t border-transparent mb-3" />
       <p className="text-center text-xs text-slate-600 leading-relaxed px-6 max-w-3xl mx-auto">
         ViTenant 2.0 is an independent student project and is{" "}

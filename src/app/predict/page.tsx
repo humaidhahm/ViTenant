@@ -20,8 +20,8 @@ export default async function PredictPage() {
   });
 
   return (
-    <div className="min-h-screen">
-      <div className="max-w-4xl mx-auto px-4 pt-2 pb-4 sm:pt-6">
+    <div>
+      <div className="max-w-4xl mx-auto px-4 pt-2 sm:pt-6">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-white">Hostel Room Predictor</h1>
           <p className="text-slate-400 mt-1">

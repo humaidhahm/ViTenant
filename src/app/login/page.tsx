@@ -31,7 +31,7 @@ function LoginContent() {
 
   if (status === "loading" || status === "authenticated") {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="flex items-center justify-center pt-24">
         <div className="w-7 h-7 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -49,7 +49,7 @@ function LoginContent() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
+    <div className="flex items-center justify-center px-4 pt-12 sm:pt-20">
       <div className="card max-w-md w-full text-center">
         <div className="text-5xl mb-4"></div>
         <h1 className="text-3xl font-bold text-white mb-2">Welcome to ViTenant 2.0</h1>
@@ -96,7 +96,7 @@ function LoginContent() {
 // Suspense wrapper required because LoginContent uses useSearchParams()
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-7 h-7 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" /></div>}>
+    <Suspense fallback={<div className="flex items-center justify-center pt-24"><div className="w-7 h-7 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" /></div>}>
       <LoginContent />
     </Suspense>
   );

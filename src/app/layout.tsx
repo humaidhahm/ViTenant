@@ -67,7 +67,7 @@ export default function RootLayout({
         <Providers>
           <ClientShell>
             <Navbar />
-            <main className="flex-1 pt-16 pb-20 sm:pt-16 sm:pb-4">{children}</main>
+            <main className="pt-16">{children}</main>
           </ClientShell>
           <Footer />
           <SpeedInsights />

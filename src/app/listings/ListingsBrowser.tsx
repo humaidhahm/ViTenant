@@ -45,7 +45,7 @@ export function ListingsBrowser({
   const isEmpty = listings.length === 0;
 
   return (
-    <div className={`max-w-7xl mx-auto px-4 ${isEmpty ? "pt-4 sm:pt-6 pb-0" : "pt-6 sm:pt-10 pb-10"}`}>
+    <div className={`max-w-7xl mx-auto px-4 ${isEmpty ? "pt-4 sm:pt-6" : "pt-6 sm:pt-10"}`}>
       <div className={`flex items-start justify-between gap-4 ${isEmpty ? "mb-3" : "mb-6"}`}>
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-white">Browse Rooms</h1>

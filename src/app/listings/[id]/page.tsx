@@ -73,7 +73,7 @@ export default async function ListingDetailPage({ params }: Props) {
     : [];
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-10">
+    <div className="max-w-4xl mx-auto px-4 pt-10">
       {/* Breadcrumb */}
       <div className="text-sm text-slate-500 mb-6">
         <Link href="/listings" className="hover:text-slate-300">Rooms</Link>

@@ -40,7 +40,7 @@ export default function FeedbackPage() {
 
   if (done) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4">
+      <div className="flex items-center justify-center px-4 pt-16 sm:pt-24">
         <div className="text-center max-w-sm">
           <CheckCircle2 className="w-16 h-16 text-green-400 mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-white mb-2">Thanks for the feedback!</h1>
@@ -56,7 +56,7 @@ export default function FeedbackPage() {
   }
 
   return (
-    <div className="max-w-xl mx-auto px-4 py-12">
+    <div className="max-w-xl mx-auto px-4 pt-12">
       <div className="mb-8">
         <Link href="/" className="text-slate-500 hover:text-slate-300 text-sm">
           &larr; Back

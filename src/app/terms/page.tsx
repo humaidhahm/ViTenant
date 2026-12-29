@@ -4,7 +4,7 @@ export const metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="max-w-3xl mx-auto px-4 py-12">
+    <div className="max-w-3xl mx-auto px-4 pt-12">
       <h1 className="text-3xl font-bold text-white mb-2">Terms &amp; Privacy Policy</h1>
       <p className="text-slate-500 text-sm mb-10">Last updated: February 2026</p>
 

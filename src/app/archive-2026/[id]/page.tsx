@@ -56,7 +56,7 @@ export default async function ArchivedListingDetailPage({ params }: Props) {
   const isOwner = !!session?.user?.id && session.user.id === listing.owner.id;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 pt-8 sm:pt-12 pb-10">
+    <div className="max-w-4xl mx-auto px-4 pt-8 sm:pt-12">
       {/* Breadcrumb */}
       <div className="text-sm text-slate-500 mb-6 flex items-center flex-wrap gap-y-1">
         <Link href="/archive-2026" className="hover:text-slate-300">
