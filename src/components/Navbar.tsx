@@ -73,7 +73,7 @@ function NotificationsPopover({
   const total = counts.requests + counts.messages;
 
   return (
-    <div className="w-72 rounded-2xl border border-transparent bg-slate-900/80 backdrop-blur-md shadow-2xl p-2.5">
+    <div className="w-72 rounded-2xl border border-slate-800 bg-[#0b1220] shadow-2xl p-2.5">
       <div className="flex items-center justify-between px-2.5 pt-1 pb-2">
         <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
           Alerts
@@ -88,9 +88,9 @@ function NotificationsPopover({
         <Link
           href="/requests"
           onClick={onNavigate}
-          className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-transparent transition-colors shadow-sm"
+          className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-transparent transition-colors shadow-sm"
         >
-          <span className="w-9 h-9 rounded-full bg-slate-900/75 flex items-center justify-center shrink-0">
+          <span className="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center shrink-0">
             <ClipboardList className="w-4 h-4 text-orange-400" />
           </span>
           <div className="flex-1 min-w-0">
@@ -108,9 +108,9 @@ function NotificationsPopover({
         <Link
           href="/chat"
           onClick={onNavigate}
-          className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-transparent transition-colors shadow-sm"
+          className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-transparent transition-colors shadow-sm"
         >
-          <span className="w-9 h-9 rounded-full bg-slate-900/75 flex items-center justify-center shrink-0">
+          <span className="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center shrink-0">
             <MessageCircle className="w-4 h-4 text-cyan-400" />
           </span>
           <div className="flex-1 min-w-0">
@@ -304,10 +304,12 @@ export function Navbar() {
               scrolled ? "max-w-0 opacity-0" : "max-w-[240px] opacity-100"
             }`}
           >
-            <span className="text-xl sm:text-2xl font-black tracking-tight">
+            <span className="inline-block py-1.5 -my-1.5 text-xl sm:text-2xl font-black tracking-tight">
               <span className="text-blue-500">Vi</span>
               <span className="text-white">Tenant</span>
-              <span className="text-red-500"> 2.0</span>
+              <span className="ml-0.5 inline-block -translate-y-[0.34em] rotate-[14deg] text-[0.56em] font-black leading-none tracking-normal text-red-500">
+                2.0
+              </span>
             </span>
           </span>
         </Link>
