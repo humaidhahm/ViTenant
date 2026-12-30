@@ -1,5 +1,12 @@
 """
-Train XGBoost on vit_dataset.csv -> export predictions.json to public/
+Train XGBoost + HistGradientBoosting ensemble on vit_dataset.csv -> export predictions.json to public/
+
+v4 improvements:
+  1. Lower XGBoost regularization (gamma=0, reg_lambda=0.1, reg_alpha=0) with
+     600 trees — validated on repeated 5-fold CV (+~2pp accuracy, better Brier/logloss).
+  2. Blends XGBoost 50/50 with sklearn HistGradientBoosting for more stable,
+     better-calibrated probabilities.
+  3. Reports repeated (5x5-fold) stratified CV mean +/- std instead of a single split.
 
 v3 fixes:
   1. Removed the broken 0.80 hard cap so rank 1 reflects true ~97-99% availability
@@ -30,6 +37,7 @@ import warnings
 import numpy as np
 import pandas as pd
 from scipy.ndimage import gaussian_filter1d
+from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.metrics import accuracy_score, brier_score_loss, log_loss, roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 from xgboost import XGBClassifier
@@ -279,19 +287,19 @@ def load_data():
     return reddit, helper, feedback, anchors
 
 
-def make_model(features):
+def make_xgb(features):
     # rank & log_rank must be monotone decreasing
     constraints = (-1, -1) + (0,) * (len(features) - 2)
     return XGBClassifier(
-        n_estimators=450,
+        n_estimators=600,
         max_depth=4,
         learning_rate=0.02,
         subsample=0.8,
         colsample_bytree=0.75,
         min_child_weight=3,
-        gamma=0.2,
-        reg_lambda=5.0,
-        reg_alpha=0.5,
+        gamma=0.0,
+        reg_lambda=0.1,
+        reg_alpha=0.0,
         eval_metric="logloss",
         random_state=42,
         verbosity=0,
@@ -299,8 +307,34 @@ def make_model(features):
     )
 
 
-def evaluate_cv(reddit, helper, feedback):
-    """5-fold stratified CV on held-out Reddit ground truth."""
+def make_hgb(features):
+    constraints = [-1, -1] + [0] * (len(features) - 2)
+    return HistGradientBoostingClassifier(
+        max_iter=200,
+        learning_rate=0.05,
+        max_leaf_nodes=15,
+        min_samples_leaf=10,
+        l2_regularization=1.0,
+        monotonic_cst=constraints,
+        random_state=42,
+    )
+
+
+def fit_model(X, y, w, features):
+    xgb = make_xgb(features)
+    xgb.fit(X, y, sample_weight=w)
+    hgb = make_hgb(features)
+    hgb.fit(X, y, sample_weight=w)
+    return {"xgb": xgb, "hgb": hgb}
+
+
+def predict_proba(ensemble, X):
+    p = 0.5 * ensemble["xgb"].predict_proba(X)[:, 1] + 0.5 * ensemble["hgb"].predict_proba(X)[:, 1]
+    return np.clip(p, 1e-4, 1 - 1e-4)
+
+
+def evaluate_cv(reddit, helper, feedback, repeats=5):
+    """Repeated 5-fold stratified CV on held-out Reddit ground truth."""
     rX, features = featurize(reddit)
     ry = reddit["got_it"].values
     rw = reddit["weight"].values
@@ -314,28 +348,33 @@ def evaluate_cv(reddit, helper, feedback):
     else:
         aX, ay, aw = None, None, None
 
-    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-    aucs, lls, briers, accs = [], [], [], []
-    for tr, va in skf.split(rX, ry):
-        if aX is not None:
-            X_tr = pd.concat([rX.iloc[tr], aX], ignore_index=True)
-            y_tr = np.concatenate([ry[tr], ay])
-            w_tr = np.concatenate([rw[tr], aw])
-        else:
-            X_tr, y_tr, w_tr = rX.iloc[tr], ry[tr], rw[tr]
+    repeat_metrics = []
+    for seed in range(repeats):
+        skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
+        aucs, lls, briers, accs = [], [], [], []
+        for tr, va in skf.split(rX, ry):
+            if aX is not None:
+                X_tr = pd.concat([rX.iloc[tr], aX], ignore_index=True)
+                y_tr = np.concatenate([ry[tr], ay])
+                w_tr = np.concatenate([rw[tr], aw])
+            else:
+                X_tr, y_tr, w_tr = rX.iloc[tr], ry[tr], rw[tr]
 
-        m = make_model(features)
-        m.fit(X_tr, y_tr, sample_weight=w_tr)
-        p = np.clip(m.predict_proba(rX.iloc[va])[:, 1], 1e-4, 1 - 1e-4)
-        yv = ry[va]
-        aucs.append(roc_auc_score(yv, p))
-        lls.append(log_loss(yv, p))
-        briers.append(brier_score_loss(yv, p))
-        accs.append(accuracy_score(yv, p >= 0.5))
+            model = fit_model(X_tr, y_tr, w_tr, features)
+            p = predict_proba(model, rX.iloc[va])
+            yv = ry[va]
+            aucs.append(roc_auc_score(yv, p))
+            lls.append(log_loss(yv, p))
+            briers.append(brier_score_loss(yv, p))
+            accs.append(accuracy_score(yv, p >= 0.5))
+        repeat_metrics.append([np.mean(aucs), np.mean(lls), np.mean(briers), np.mean(accs)])
 
+    m = np.array(repeat_metrics)
     print(
-        f"  CV (Reddit gold)  : AUC={np.mean(aucs):.3f} +/- {np.std(aucs):.3f} | "
-        f"LL={np.mean(lls):.3f} | Brier={np.mean(briers):.3f} | Acc={np.mean(accs):.3f}"
+        f"  CV (Reddit gold, {repeats}x5-fold): "
+        f"AUC={m[:,0].mean():.3f} +/- {m[:,0].std():.3f} | "
+        f"LL={m[:,1].mean():.3f} | Brier={m[:,2].mean():.3f} | "
+        f"Acc={m[:,3].mean():.3f} +/- {m[:,3].std():.3f}"
     )
 
 
@@ -348,8 +387,7 @@ def train_full(reddit, helper, feedback, anchors):
     y = full["got_it"].values
     w = full["weight"].values
 
-    model = make_model(features)
-    model.fit(X, y, sample_weight=w)
+    model = fit_model(X, y, w, features)
     print(f"  Full train rows   : {len(full)} | Features: {len(features)}")
     return model, features
 
@@ -396,7 +434,7 @@ def generate_predictions(model, features):
                         **blk_vec,
                     })[features]
 
-                    raw_probs = model.predict_proba(rows)[:, 1]
+                    raw_probs = predict_proba(model, rows)
                     raw_probs = gaussian_filter1d(raw_probs, sigma=60)
                     raw_probs = np.minimum.accumulate(raw_probs)
 
@@ -422,10 +460,10 @@ def main():
     print("Loading & cleaning data ...")
     reddit, helper, feedback, anchors = load_data()
 
-    print("Evaluating 5-fold CV (Reddit ground truth) ...")
+    print("Evaluating repeated 5-fold CV (Reddit ground truth) ...")
     evaluate_cv(reddit, helper, feedback)
 
-    print("Training final XGBoost model ...")
+    print("Training final XGBoost + HistGradientBoosting ensemble ...")
     model, features = train_full(reddit, helper, feedback, anchors)
 
     print("Generating predictions ...")
@@ -444,7 +482,7 @@ def main():
         output = {
             "_meta": {
                 "trainedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                "version": "v3",
+                "version": "v4",
                 "redditRows": len(reddit),
                 "helperRows": len(helper),
                 "feedbackRows": len(feedback),
